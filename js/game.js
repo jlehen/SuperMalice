@@ -52,6 +52,22 @@
 // plus] (secondes, voir World.updateVolcano) ; lavaStones : combien de pierres à chaque fois ; lavaWarn : combien de
 // temps l'ombre d'une pierre grandit par terre avant qu'elle y tombe (c'est l'annonce : plus longue, on a plus de temps
 // pour s'écarter ; les pierres visent toujours autour de l'endroit où est Malice quand le volcan gronde).
+// La Mine d'Obsidienne : fishRest : combien de temps un poisson de lave reste sous la lave entre deux sauts [au moins, au
+// plus] ; fishWarn : combien de temps ses bulles montent avant qu'il saute (c'est l'annonce). Toujours au même rythme,
+// quoi que fasse Malice : plus long en Bébé, on a seulement plus de temps pour passer. golemHear : à combien de cases un
+// golem d'obsidienne entend Malice qui court (plus près en Bébé) ; golemLoud : à partir de quelle vitesse il l'entend
+// (en Bébé, il a le sommeil lourd : la course ne le réveille pas, seulement une roulade, un wagonnet, un grand saut) ; golemWarn : le temps qu'il met à se lever (il ne fait
+// pas encore mal : on a le temps de s'éloigner) ; golemSpeed : sa vitesse ; golemNap : au bout de combien de temps il se
+// rendort. minerSee, minerWarn, minerRush : à combien de cases une taupe mineuse voit Malice devant elle, combien de
+// temps sa lampe clignote avant qu'elle fonce, et sa vitesse : comme le pingouin grincheux, en Bébé elle voit Malice de
+// plus loin et ne clignote pas beaucoup plus longtemps (quand Malice marche vers elle, elle fonce alors qu'elle est
+// encore loin), et elle fonce moins vite. raftSink : la vitesse où un radeau de pierre s'enfonce dans la lave, quand
+// Malice est dessus (pixels par seconde : en Bébé, elle peut y rester 4 secondes ; en Difficile, 2). cartToss : au bout
+// des rails qui donnent sur le vide, le butoir lance Malice par-dessus, comme si elle avait sauté (seulement en Bébé ;
+// ailleurs, il faut sauter soi-même, sur les traverses jaunes ; sinon, le wagonnet s'arrête et revient à sa gare).
+// cartEarly : un saut appuyé jusqu'à cartEarly secondes avant les traverses jaunes est gardé pour elles (plus tôt, elle
+// se tient : « Pas encore ! » ; en Bébé, toujours gardé) ; cartLate : juste après le butoir, un saut part encore avec
+// l'élan du wagonnet (voir CART).
 // Maman Aigle (le boss des Pentes du Volcan, voir js/boss/aigle.js) : aigleEggs : combien d'œufs roulent hors du nid
 // (la première manche ; au plus 3, le nid n'en a que trois) ; aigleHops : combien de fois il faut lui sauter sur le dos
 // (la deuxième) ; aigleTwigs : combien de brindilles le vent emporte du nid (la troisième) ; aigleBits : en combien de
@@ -79,6 +95,8 @@ const DIFFS = {
     rockSee: 10, rockWarn: 0.55, rockSpeed: 140, rockDizzy: 4,
     penSee: 10.5, penWarn: 0.7, penSpeed: 260, penRest: 2.6, icicleWarn: 0.65,
     lavaEvery: [7.5, 9.5], lavaStones: 1, lavaWarn: 1.7,
+    fishRest: [3.4, 4.4], fishWarn: 1.3, golemHear: 2.5, golemLoud: 490, golemWarn: 1.3, golemSpeed: 55, golemNap: 2.5,
+    minerSee: 9, minerWarn: 0.7, minerRush: 170, raftSink: 4, cartToss: true, cartEarly: Infinity, cartLate: 0.3,
     vineReach: 46,
     gustHops: 2, gustTickles: 2, gustBells: Infinity,
     aigleEggs: 2, aigleHops: 1, aigleTwigs: 3, aigleBits: 2,
@@ -98,6 +116,8 @@ const DIFFS = {
     rockSee: 8.5, rockWarn: 0.55, rockSpeed: 165, rockDizzy: 3.2,
     penSee: 9.5, penWarn: 0.65, penSpeed: 350, penRest: 2, icicleWarn: 0.55,
     lavaEvery: [5.5, 7], lavaStones: 2, lavaWarn: 1.4,
+    fishRest: [2.6, 3.4], fishWarn: 1.0, golemHear: 3.5, golemLoud: 330, golemWarn: 1.0, golemSpeed: 75, golemNap: 3.5,
+    minerSee: 8, minerWarn: 0.6, minerRush: 230, raftSink: 5.5, cartToss: false, cartEarly: 0.45, cartLate: 0.3,
     vineReach: 40,
     gustHops: 3, gustTickles: 4, gustBells: 11,
     aigleEggs: 2, aigleHops: 2, aigleTwigs: 4, aigleBits: 3,
@@ -117,6 +137,8 @@ const DIFFS = {
     rockSee: 7.5, rockWarn: 0.55, rockSpeed: 185, rockDizzy: 2.6,
     penSee: 8.5, penWarn: 0.6, penSpeed: 400, penRest: 1.6, icicleWarn: 0.5,
     lavaEvery: [4.2, 5.5], lavaStones: 2, lavaWarn: 1.2,
+    fishRest: [1.6, 2.2], fishWarn: 0.85, golemHear: 4, golemLoud: 330, golemWarn: 0.8, golemSpeed: 90, golemNap: 4.5,
+    minerSee: 7.5, minerWarn: 0.55, minerRush: 270, raftSink: 7.5, cartToss: false, cartEarly: 0.3, cartLate: 0.15,
     vineReach: 36,
     gustHops: 4, gustTickles: 5, gustBells: 8,
     aigleEggs: 3, aigleHops: 2, aigleTwigs: 5, aigleBits: 4,
@@ -136,6 +158,8 @@ const DIFFS = {
     rockSee: 6.5, rockWarn: 0.45, rockSpeed: 200, rockDizzy: 2.2,
     penSee: 8, penWarn: 0.55, penSpeed: 440, penRest: 1.3, icicleWarn: 0.45,
     lavaEvery: [3.4, 4.4], lavaStones: 3, lavaWarn: 1.05,
+    fishRest: [1.3, 1.8], fishWarn: 0.7, golemHear: 4.5, golemLoud: 330, golemWarn: 0.65, golemSpeed: 105, golemNap: 5.5,
+    minerSee: 7, minerWarn: 0.5, minerRush: 300, raftSink: 8, cartToss: false, cartEarly: 0.2, cartLate: 0.1,
     vineReach: 34,
     gustHops: 5, gustTickles: 6, gustBells: 6,
     aigleEggs: 3, aigleHops: 3, aigleTwigs: 6, aigleBits: 6,

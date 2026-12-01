@@ -41,7 +41,17 @@ const path = JSON.parse(fs.readFileSync(pathFile, 'utf8'));
       w.enemies.length = 0; w.hazards.length = 0; w.eclairs.length = 0; if (w.bombs) w.bombs.length = 0; if (w.volcan) w.volcan.length = 0;
       w.rods = []; w.flood = null; w.arena = null; if (w.storms) w.storms.length = 0; w.goal = null;
       p.energy = Game.energyMax; p.hurtT = 0; p.invuln = 0; p.dead = false; p.soak = 0;
+      // (la Mine d'Obsidienne : les wagonnets attendent à leur gare, les radeaux flottent)
+      for (const q of w.platforms) {
+        if (typeof Wagon !== 'undefined' && q instanceof Wagon) { q.x = q.home; q.vx = 0; q.state = 'wait'; q.timer = 0; q.late = 0; q.dx = 0; }
+        if (typeof Raft !== 'undefined' && q instanceof Raft) { q.depth = 0; q.update(0); q.dy = 0; }
+      }
+      p.cartAir = false;
     };
+    // un wagonnet du chemin (src : la case de son 5), et sa vitesse à l'endroit x (comme dans franchissable.js)
+    const cartOf = (m) => w.platforms.find((q) => typeof Wagon !== 'undefined' && q instanceof Wagon && q.c === m.src[0] && Math.round(q.rail / T) === m.src[1] + 1);
+    const cartV = (q, x) => Math.min(CART.speed, Math.sqrt(2 * CART.acc * Math.max(0, x - q.home)));
+    const onRaft = () => typeof Raft !== 'undefined' && p.platform instanceof Raft;
     const plats = w.platforms.filter((q) => q instanceof MovingPlatform);
     const setPlat = (t) => { for (const q of plats) { q.t = t; q.update(0); q.dx = 0; q.dy = 0; } };
     const setMill = (t) => { w.t = t; for (const m of w.mills) for (const q of m.planks) { q.place(); q.dx = 0; q.dy = 0; } };
@@ -66,9 +76,9 @@ const path = JSON.parse(fs.readFileSync(pathFile, 'utf8'));
       // --- le moment : les planches qui bougent
       if (fromM === "x") setMill(millT(e.from.j) - DT);
       else if (toM === 'x') setMill(millT(e.to.j) - (e.t || 0));
-      if (fromM && fromM !== 'x') {
+      if (fromM && fromM !== 'x' && fromM !== 'cart') {
         setPlat(e.plan.clock * 4.6 - DT);
-      } else if (toM && toM !== 'x') {
+      } else if (toM && toM !== 'x' && toM !== 'cart') {
         // (à l'aller ou au retour : on essaiera les deux)
         setPlat(platPhases(e.to.j)[0] * 4.6 - (e.t || 0));
       }
@@ -84,6 +94,11 @@ const path = JSON.parse(fs.readFileSync(pathFile, 'utf8'));
         p.lastSlope = L; p.slideAir = true;
         if (e.kind === 'slideEnd') { air = true; p.coyote = 0; } else { p.slope = L; p.onGround = true; p.coyote = 0.1; }
         p.vx = legs[0].vx0;
+      } else if (fromM === 'cart') {
+        // dans un wagonnet qui roule, à sa vitesse à cet endroit (ou qui attend à sa gare) : on en saute
+        const q = cartOf(e.from);
+        q.x = e.from.x; q.vx = cartV(q, q.x); q.state = q.vx > 0 ? 'go' : 'wait'; q.timer = 0; q.dx = 0;
+        p.x = q.x + q.w / 2 - p.w / 2; p.y = q.y - p.h; p.platform = q; p.onGround = true; p.coyote = 0.1;
       } else if (fromM) {
         const pl = fromM === 'x' ? w.mills.find((m) => m.x === e.from.src[0] * T + 24).planks.slice().sort((a, b) => Math.hypot(a.x - e.from.x, a.y - e.from.y) - Math.hypot(b.x - e.from.x, b.y - e.from.y))[0] : platOf(e.from);
         if (Math.hypot(pl.x - e.from.x, pl.y - e.from.y) > 14) note += ' (planche de départ à ' + Math.round(Math.hypot(pl.x - e.from.x, pl.y - e.from.y)) + ' px)';
@@ -97,6 +112,9 @@ const path = JSON.parse(fs.readFileSync(pathFile, 'utf8'));
         p.y = y; p.onGround = true;
       } else {
         p.y = y - 1;
+        // (sur un radeau de pierre : il s'est enfoncé d'autant que dans l'outil)
+        const rf = typeof Raft !== 'undefined' && w.platforms.find((q) => q instanceof Raft && x + p.w > q.x && x < q.x + q.w && Math.abs(q.surface - (y + p.h)) < 30);
+        if (rf) { rf.depth = Math.max(0, y + p.h - rf.surface - 2); rf.update(0); rf.dy = 0; p.y = rf.y - p.h - 1; }
         for (let k = 0; k < 40 && !p.onGround; k++) { clear(); Game.step(DT); }
         if (!p.onGround && !p.puff) { out.push({ i, e: e.kind, from: e.from, to: e.to, fail: 'pas posé au départ' }); continue; }
         p.x = x; p.vx = legs.length ? legs[0].vx0 : 0;
@@ -108,7 +126,7 @@ const path = JSON.parse(fs.readFileSync(pathFile, 'utf8'));
         if (li < legs.length - 1) return false;
         if (toM) return !!p.platform && p.onGround;
         if (toS) return !!p.slope;
-        return p.onGround && !p.platform && !p.slope;
+        return p.onGround && (!p.platform || onRaft()) && !p.slope;
       };
       for (let k = 0; k < 6000; k++) {
         clear();
@@ -199,7 +217,7 @@ const path = JSON.parse(fs.readFileSync(pathFile, 'utf8'));
         } else if (toS) {
           if (!p.slope) fail = 'pas sur la pente : arrive en ' + c + ',' + r;
           else if (Math.abs(c - e.to.c) > 2) fail = 'sur la pente, colonne ' + c;
-        } else if (p.platform) fail = 'sur une planche, en ' + c + ',' + r;
+        } else if (p.platform && !onRaft()) fail = 'sur une planche, en ' + c + ',' + r;
         else if (p.slope) fail = 'sur une pente, en ' + c + ',' + r;
         else if (Math.abs(c - e.to[0]) > 1 || Math.abs(r - e.to[1]) > 0) fail = 'arrive en ' + c + ',' + r;
       }

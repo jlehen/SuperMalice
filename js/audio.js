@@ -183,6 +183,19 @@ const Sound = (() => {
           for (let i = 0; i < 5; i++) noise({ filter: 'bandpass', f: 700 + (i % 2) * 500, d: 0.05, v: 0.2, q: 2, delay: 0.04 + i * 0.07 });
           tone({ type: 'triangle', f: 700, f2: 300, d: 0.35, v: 0.1, vib: 14, vibDepth: 120 });
           break;
+        case 'feu': // pfiou ! ça brûle : un petit « fssh » de flamme, et un cri qui monte très haut
+          noise({ filter: 'bandpass', f: 900, f2: 2400, d: 0.35, v: 0.22, q: 0.8 });
+          tone({ type: 'triangle', f: 600, f2: 1500, d: 0.3, v: 0.12, delay: 0.04, vib: 18, vibDepth: 60 });
+          break;
+        case 'reflet': // bing ! contre la pierre toute lisse, puis un petit rire moqueur qui sonne comme du verre
+          tone({ type: 'sine', f: 1300, f2: 1100, d: 0.25, v: 0.18 });
+          for (let i = 0; i < 4; i++) tone({ type: 'sine', f: 1700 - (i % 2) * 300, d: 0.07, v: 0.05, delay: 0.25 + i * 0.09 });
+          break;
+        case 'wagon': // boum ! la tête la première dans la caisse en bois, et les roues qui grincent
+          tone({ type: 'sine', f: 180, f2: 90, d: 0.2, v: 0.3 });
+          noise({ filter: 'bandpass', f: 600, d: 0.12, v: 0.2, q: 2 });
+          tone({ type: 'sawtooth', f: 1400, f2: 1100, d: 0.25, v: 0.03, delay: 0.12, vib: 25, vibDepth: 80 });
+          break;
         case 'luge': // pouf ! dans la neige, puis « Wiiii ! » : un petit cri qui monte, comme sur un toboggan
           noise({ filter: 'lowpass', f: 1400, f2: 500, d: 0.25, v: 0.3 });
           tone({ type: 'sine', f: 700, f2: 1700, d: 0.55, v: 0.12, delay: 0.05, vib: 9, vibDepth: 40 });
@@ -616,6 +629,100 @@ const Sound = (() => {
     squish() {
       noise({ filter: 'lowpass', f: 800, f2: 300, d: 0.07, v: 0.09 });
       tone({ type: 'sine', f: 520, f2: 320, d: 0.05, v: 0.035 });
+    },
+
+    // ---- La Mine d'Obsidienne ----
+    // un wagonnet démarre : clac ! (le frein qu'on lâche) et un petit « ding »
+    cartStart() {
+      noise({ filter: 'bandpass', f: 1800, d: 0.06, v: 0.25, q: 3 });
+      tone({ type: 'triangle', f: 1320, d: 0.25, v: 0.07, delay: 0.06 });
+    },
+    // contre le butoir : bonk ! (et le fer qui vibre)
+    cartBonk() {
+      tone({ type: 'sine', f: 160, f2: 80, d: 0.25, v: 0.35 });
+      noise({ filter: 'lowpass', f: 900, d: 0.15, v: 0.25 });
+      tone({ type: 'triangle', f: 620, d: 0.4, v: 0.05, vib: 9, vibDepth: 12, delay: 0.03 });
+    },
+    // ça roule : tac-tac, sur les jointures des rails (k : sa vitesse, de 0 à 1)
+    cartRoll(k) {
+      for (let i = 0; i < 2; i++) noise({ filter: 'bandpass', f: 900 + k * 500, d: 0.03, v: 0.06 + k * 0.05, q: 4, delay: i * 0.07 });
+    },
+    // éjectée du wagonnet de la taupe : pop !
+    cartPop() {
+      tone({ type: 'sine', f: 300, f2: 900, d: 0.15, v: 0.15 });
+    },
+    // éblouie par la lampe : des petites clochettes qui scintillent
+    dazzle() {
+      for (let i = 0; i < 5; i++) tone({ type: 'sine', f: 1800 + i * 260, d: 0.12, v: 0.04, delay: i * 0.06 });
+    },
+    // un radeau trop enfoncé : ça grésille (k : de 0 à 1, plus fort quand il s'enfonce)
+    raftHiss(k) {
+      noise({ filter: 'highpass', f: 3000, d: 0.25, v: 0.03 + 0.05 * clamp(k, 0, 1), a: 0.04 });
+    },
+    // les bulles du poisson de lave qui va sauter : blop
+    fishBlop() {
+      tone({ type: 'sine', f: 220, f2: 520, d: 0.09, v: 0.1 });
+    },
+    // il jaillit de la lave : splotch !
+    fishLeap() {
+      noise({ filter: 'lowpass', f: 1200, f2: 400, d: 0.22, v: 0.28 });
+      tone({ type: 'sine', f: 260, f2: 600, d: 0.15, v: 0.1 });
+    },
+    // il replonge : plof
+    fishSplash() {
+      noise({ filter: 'lowpass', f: 900, f2: 300, d: 0.2, v: 0.22 });
+    },
+    // redevenu gentil : blop-blop tout content
+    fishHappy() {
+      tone({ type: 'sine', f: 520, f2: 880, d: 0.1, v: 0.1, delay: 0.05 });
+      tone({ type: 'sine', f: 880, f2: 1320, d: 0.12, v: 0.09, delay: 0.17 });
+    },
+    // le golem ronfle : rrrr… (tout grave, comme des cailloux qui roulent)
+    golemSnore() {
+      noise({ filter: 'lowpass', f: 260, d: 0.6, v: 0.12, a: 0.25 });
+      tone({ type: 'sawtooth', f: 55, f2: 48, d: 0.6, v: 0.04, vib: 14, vibDepth: 6 });
+    },
+    // il se réveille : un grognement de pierre qui monte
+    golemWake() {
+      noise({ filter: 'lowpass', f: 400, f2: 900, d: 0.5, v: 0.25 });
+      tone({ type: 'sawtooth', f: 70, f2: 140, d: 0.5, v: 0.07 });
+    },
+    // un pas de golem : boum
+    golemStep() {
+      tone({ type: 'sine', f: 90, f2: 50, d: 0.18, v: 0.25 });
+      noise({ filter: 'lowpass', f: 300, d: 0.1, v: 0.15 });
+    },
+    // il rit : ho ho ho (tout grave)
+    golemLaugh() {
+      for (let i = 0; i < 3; i++) tone({ type: 'sawtooth', f: 130, f2: 100, d: 0.14, v: 0.06, delay: i * 0.18 });
+    },
+    // redevenu gentil : un accord tout doux, comme une cloche de cristal
+    golemHappy() {
+      for (const [f, d] of [[660, 0], [830, 0.08], [990, 0.16]]) tone({ type: 'sine', f, d: 0.6, v: 0.07, delay: d });
+    },
+    // la taupe mineuse a vu Malice : « Hé ! » (une petite voix aiguë) et la lampe qui clignote (clic clic)
+    minerAlert() {
+      tone({ type: 'square', f: 880, f2: 1100, d: 0.1, v: 0.05 });
+      for (let i = 0; i < 3; i++) noise({ filter: 'highpass', f: 4000, d: 0.02, v: 0.08, delay: 0.12 + i * 0.1 });
+    },
+    // elle fonce : « Hop hop hop ! »
+    minerRush() {
+      for (let i = 0; i < 3; i++) tone({ type: 'square', f: 760 + i * 80, d: 0.06, v: 0.04, delay: i * 0.09 });
+    },
+    // redevenue gentille : un petit air de sifflet
+    minerHappy() {
+      tone({ type: 'sine', f: 1200, f2: 1600, d: 0.15, v: 0.08 });
+      tone({ type: 'sine', f: 1600, f2: 1400, d: 0.2, v: 0.07, delay: 0.16 });
+    },
+    // les fesses en feu : un petit bond, « aïe ! » (i : le premier ou le deuxième)
+    hotHop(i) {
+      tone({ type: 'triangle', f: 700 + (i || 0) * 120, f2: 1100 + (i || 0) * 120, d: 0.12, v: 0.08 });
+      noise({ filter: 'bandpass', f: 2000, d: 0.12, v: 0.06, q: 1 });
+    },
+    // elle boude : « hmpf ! » (un petit souffle par le nez)
+    sulk() {
+      noise({ filter: 'bandpass', f: 700, f2: 400, d: 0.18, v: 0.18, q: 1.2 });
+      tone({ type: 'sine', f: 300, f2: 220, d: 0.15, v: 0.06 });
     },
 
     // ---- Le Glacier Fumant ----

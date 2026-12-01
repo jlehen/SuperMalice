@@ -151,6 +151,17 @@ const OUCH = {
   // et elle éternue des flocons de neige (« Atchoum ! »). Toute l'animation suit la vraie glissade : voir LUGE et
   // Player.updateLuge (dur est fixé quand elle s'est relevée ; on peut rebouger pendant qu'elle éternue).
   luge: { dur: 9, pose: 9, lock: 0.3, vx: 360, vy: -110, hold: 0.3, text: 'Wiiii !', color: '#c8ecff', textY: -62 },
+  // le poisson de lave : les fesses ET les cheveux en feu ! Elle saute partout en se tenant les fesses qui fument, les
+  // cheveux dressés sur la tête, qui fument aussi (voir Art.FEU : elle refait deux petits bonds sur place, toute seule)
+  feu: { dur: 1.9, pose: 1.5, lock: 1.15, vx: 0, vy: -640, hold: 0.35, text: 'Ouille, ça brûle !', color: '#ffb04a', textY: -78 },
+  // le golem d'obsidienne : dans son ventre tout brillant, son reflet lui tire la langue ! Elle boude (les bras
+  // croisés, le nez en l'air, tournée de l'autre côté : « Hmpf ! »), puis elle repart
+  reflet: { dur: 1.75, pose: 1.35, lock: 1.05, vx: 170, vy: -260, hold: 0.4, text: 'Hé !', color: '#f2ecff', textY: -70 },
+  // la taupe mineuse : elle tombe la tête la première dans son wagonnet, les jambes en l'air, et la taupe l'emmène un
+  // peu plus loin ; puis, éblouie par la lampe, des étoiles dans les yeux, elle marche en zigzag, les bras tendus.
+  // Toute l'animation suit ce qui se passe vraiment : voir WAGON et Player.updateWagon (dur est fixé quand elle est
+  // retombée sur ses pieds).
+  wagon: { dur: 9, pose: 9, lock: 0.3, vx: 0, vy: 0, hold: 0.3, text: 'Oups !', color: '#ffe08a', textY: -64 },
   // n'importe quoi d'autre
   hit: { dur: 0.45, pose: 0.45, lock: 0.25, vx: 260, vy: -430, hold: 0.3 },
 };
@@ -165,6 +176,53 @@ const SPIN = { flip: 0.24, head: 1.0, headMin: 0.45, back: 0.24 };
 // secondes), et elle a le nez tout rouge pendant Art.LUGE.nose secondes (elle éternue, voir Art.LUGE.sneezes).
 // edge : elle s'arrête à edge pixels du bord d'un trou.
 const LUGE = { dec: 420, iceDec: 170, stop: 18, edge: 4 };
+
+// La Mine d'Obsidienne : les wagonnets sur leurs rails (les cases :, voir Wagon). w : sa largeur ; speed : sa vitesse
+// quand il roule (la même dans toutes les difficultés, comme la Grande Glissade : plus lent, les trous seraient plus
+// durs à sauter en Bébé) ; acc : comment il démarre ; start : il démarre start secondes après que Malice est montée
+// dedans ; pause : au bout des rails, contre le butoir, il s'arrête un moment ; back : puis il revient tout doucement à
+// sa gare, et repart (again secondes plus tard) si Malice est encore dedans ; bed : le fond du wagonnet, au-dessus des
+// rails (là où Malice a les pieds) ; rim : le haut de ses bords ; air : en sautant d'un wagonnet qui roule, elle garde
+// son élan (comment ← et → le changent) ; hop : en sautant d'un wagonnet qui roule, il la lance bien plus haut et plus
+// loin qu'un saut en courant (et ce saut-là est toujours entier, même en lâchant le bouton tout de suite) : les trous au
+// bout des rails sont trop larges pour la marche ou la course ; zone : les traverses jaunes, au bout des rails qui
+// donnent sur le vide (en pixels, du bout des rails au milieu du wagonnet) : c'est là qu'il faut sauter. Juste avant,
+// un saut retomberait dans le trou : il n'est pas perdu, mais gardé pour les traverses jaunes (si l'on a appuyé moins
+// de cartEarly secondes avant d'y arriver ; plus tôt encore, elle se tient : « Pas encore ! »). Juste après avoir tapé
+// le butoir, un saut part encore avec l'élan du wagonnet (cartLate secondes ; en Bébé, le butoir la lance tout seul,
+// voir cartToss dans DIFFS).
+const CART = { w: 64, speed: 600, acc: 1000, start: 0.3, pause: 0.9, back: 150, again: 0.6, bed: 16, rim: 44, air: 320, hop: 1200, zone: 110 };
+// (le temps qu'elle passe en l'air, en sautant d'un wagonnet, avant de retomber à la même hauteur)
+CART.hopT = (2 * CART.hop) / PHYS.gravity;
+
+// La Mine d'Obsidienne : les radeaux de pierre sur la lave (les cases 6 côte à côte, voir Raft). Quand Malice est dessus,
+// il s'enfonce doucement (raftSink pixels par seconde, voir DIFFS) ; deep pixels plus bas, la lave touche ses pieds
+// (elle s'y brûle, comme d'habitude). Dès warn pixels, il grésille et fume (c'est l'annonce : vite, au suivant !). Il
+// remonte à rise pixels par seconde quand elle n'est plus dessus. top : son dessus quand il flotte, sous le haut de la
+// case de la surface ; h : son épaisseur.
+const RAFT = { top: 2, h: 30, deep: 16, warn: 7, rise: 16 };
+
+// Les trois ennemis de la Mine d'Obsidienne, et ce qu'ils font à Malice :
+// le poisson de lave (OUCH.feu) : h : la hauteur de son saut, en arc d'un bout à l'autre d'un trou de lave (en cases :
+// à peu près celle d'un saut de Malice, qui le croise si elle saute à ce moment-là) ; overH : quand il saute par-dessus
+// un radeau ou un pilier tout fin, plus bas (il rase la tête de Malice, si elle reste dessus) ; g : il retombe moins vite
+// que Malice (un grand arc, qu'on a le temps de voir) ; w, hgt : sa taille.
+const FISH = { h: 5.5, overH: 5, g: 1200, w: 36, hgt: 26 };
+// le golem d'obsidienne (OUCH.reflet) : w, h : sa taille ; (golemLoud, dans DIFFS : plus vite que ça, en pixels par
+// seconde, Malice fait trop de bruit : elle court, elle roule, elle file en wagonnet…) ; up : le temps qu'il met à se lever (golemWarn : il ne
+// fait pas encore mal) ; mock : le temps où son reflet tire la langue ; far : plus loin que ça (en cases), il se
+// rendort plus vite.
+const GOLEM = { w: 54, h: 88, mock: 1.5, far: 7 };
+// la taupe mineuse et son wagonnet (OUCH.wagon) : w, h : la taille des deux ensemble ; walk : sa vitesse quand elle
+// pousse tranquillement ; carry, carrySpeed : quand Malice tombe dans son wagonnet, elle l'emmène un peu plus loin ;
+// rest : elle souffle ensuite, au bout de son sol (secondes).
+const MINER = { w: 84, h: 46, walk: 46, carry: 0.75, carrySpeed: 210, rest: 1.4 };
+// La taupe mineuse : Malice, la tête la première dans le wagonnet, puis éjectée (pop : sa vitesse vers le haut) ; puis
+// éblouie par la lampe (daze secondes : des étoiles dans les yeux, elle marche en zigzag, les bras tendus, toute seule,
+// zig pixels par seconde, sans jamais aller jusqu'au bord d'un trou), et encore stars secondes avec les étoiles.
+const WAGON = { pop: 420, daze: 1.1, zig: 95, zigHz: 1.6, stars: 0.8, edge: 6 };
+// (dans un wagonnet, les pouvoirs ne voient aucune touche : voir Player.update)
+const NO_INPUT = { held: {}, pressed: {}, run: {} };
 
 // ======================= MALICE =======================
 class Player {
@@ -277,6 +335,12 @@ class Player {
     this.slideAir = false;
     this.skid = false;
     this.screeT = 0;
+    // la Mine d'Obsidienne : en l'air après avoir sauté d'un wagonnet qui roule, elle garde son élan (voir CART) ; un
+    // saut gardé pour les traverses jaunes (cartQueue) ; elle vient de retomber de haut, boum ! (thud : les golems
+    // l'entendent)
+    this.cartAir = false;
+    this.cartQueue = false;
+    this.thud = 0;
     // le personnage choisi et son pouvoir (voir heroes.js et pouvoirs.js)
     this.hero = world.game.hero || 'malice';
     this.pow = POWERS[this.hero] || {};
@@ -391,7 +455,13 @@ class Player {
     else if (this.onGround || this.grap || this.puff || this.swim || this.dive > 0 || this.pw.cloud > 0 || this.pw.wall) this.iceAir = false;
     const pow = this.pow;
     if (this.pw.poseT > 0) this.pw.poseT -= dt;
-    if (pow.update) pow.update(this, dt, I);
+    // la Mine d'Obsidienne : dans un wagonnet, elle est assise au milieu, et elle n'en sort qu'en sautant (pas de
+    // pouvoir : il faut les deux mains pour se tenir au bord ; en l'air après avoir sauté d'un wagonnet qui roule, elle
+    // garde son élan : cartAir)
+    const cart = this.platform instanceof Wagon ? this.platform : null;
+    if (pow.update) pow.update(this, dt, cart ? NO_INPUT : I);
+    if (this.onGround && !cart) this.cartAir = false;
+    if (this.grap || this.puff || this.swim || this.dive > 0 || this.pw.cloud > 0) this.cartAir = false;
 
     if (this.platform) {
       // (la plateforme ne l'emporte jamais dans un mur : contre le mur, elle glisse sous ses pieds ; ni dans un
@@ -399,7 +469,8 @@ class Player {
       const ox = this.x;
       const oy = this.y;
       this.x += this.platform.dx;
-      if (this.platform.dx && w.boxSolid(this.x, this.y, this.w, this.h)) this.x = ox;
+      if (cart) this.x = cart.x + cart.w / 2 - this.w / 2;
+      if ((this.platform.dx || cart) && w.boxSolid(this.x, this.y, this.w, this.h)) this.x = ox;
       this.y = this.platform.y - this.h;
       if (this.y < oy && w.boxSolid(this.x, this.y, this.w, this.h)) {
         this.y = oy;
@@ -409,6 +480,10 @@ class Player {
     }
 
     let dir = (I.held.right ? 1 : 0) - (I.held.left ? 1 : 0);
+    if (cart) {
+      dir = 0;
+      if (this.ball) this.unball();
+    }
     // (projetée par un sanglier, elle ne fait rien tant qu'elle n'est pas sur ses pieds : voir updateSpin)
     const tumbling = this.tumbling();
     if (this.hurtT > 0 || tumbling) dir = 0;
@@ -464,7 +539,11 @@ class Player {
     // toute trempée (la pluie d'un petit nuage grognon), elle avance moins vite
     if (this.soak > 0) top *= w.diff.soakSlow;
 
-    if (this.pound) {
+    if (cart) {
+      // dans un wagonnet : c'est lui qui l'emporte (en sautant, elle prend sa vitesse)
+      this.vx = 0;
+      if (Math.abs(cart.vx) > 1 && this.hurtT <= 0) this.facing = Math.sign(cart.vx);
+    } else if (this.pound) {
       this.vx = 0;
     } else if (this.ball && this.hurtT <= 0) {
       // en boule, elle file tout droit (voir updateRoll)
@@ -473,6 +552,15 @@ class Player {
     } else if (this.sledding()) {
       // en toboggan sur le ventre (le pingouin grincheux) : elle glisse jusqu'à s'arrêter (voir updateLuge)
       if (this.onGround) this.vx = this.lugeSpeed(dt);
+    } else if (this.zigzag()) {
+      // éblouie par la lampe d'une taupe mineuse : elle marche en zigzag toute seule (voir updateWagon)
+      if (this.onGround) this.vx = this.zigSpeed();
+    } else if (this.ouch && this.ouch.back !== undefined && !this.onGround) {
+      // touchée par un poisson de lave au-dessus de la lave : elle repart en arc vers un endroit sûr (voir feuBack)
+      this.vx = this.ouch.back;
+    } else if (this.cartAir && !this.onGround && Math.abs(this.vx) > PHYS.run * 0.7) {
+      // en l'air après avoir sauté d'un wagonnet qui roule : elle garde son élan (→ et ← le changent un peu)
+      if (dir) this.vx = approach(this.vx, dir * Math.max(CART.speed, Math.abs(this.vx)), CART.air * dt);
     } else if (tumbling && !this.onGround) {
       // projetée par le sanglier : elle garde son élan jusqu'à retomber
     } else if (pow.move && pow.move(this, dt, dir)) {
@@ -532,6 +620,23 @@ class Player {
     // saut (avec un peu de tolérance pour les enfants)
     if (I.pressed.jump) this.jumpBuf = PHYS.buffer;
     else this.jumpBuf -= dt;
+    // dans un wagonnet qui file vers le bout des rails : un saut un peu trop tôt est gardé pour les traverses jaunes, et
+    // bien trop tôt, elle se tient (voir Wagon.jumpCheck) ; jamais un saut qui la ferait tomber dans le trou
+    if (!cart) this.cartQueue = false;
+    else if (this.jumpBuf > 0 || this.cartQueue) {
+      const k = cart.jumpCheck();
+      if (k === 'go') {
+        if (this.cartQueue) this.jumpBuf = PHYS.buffer;
+        this.cartQueue = false;
+      } else {
+        if (this.jumpBuf > 0 && k === 'wait') this.cartQueue = true;
+        if (this.jumpBuf > 0 && k === 'no' && this.t - cart.noJump > 1) {
+          cart.noJump = this.t;
+          w.popText(this.cx, this.y - 26, 'Pas encore !', '#ffd23a', 20);
+        }
+        this.jumpBuf = 0;
+      }
+    }
     // dans le chocolat, on peut toujours sauter pour en sortir
     this.coyote = this.onGround || this.inChoco ? PHYS.coyote : this.coyote - dt;
     // en boule, on saute en se relevant (s'il y a la place au-dessus)
@@ -540,6 +645,12 @@ class Player {
       this.jumpBuf = 0;
       this.coyote = 0;
       this.onGround = false;
+      // (d'un wagonnet qui roule : elle part à sa vitesse, et garde son élan en l'air)
+      if (cart) {
+        this.vx = cart.jumpVx();
+        this.cartAir = true;
+        this.cartQueue = false;
+      }
       this.platform = null;
       // accroupie sur un champignon qui fait rebondir (voir springTile) : c'est chargé, son chapeau la lance
       const squat = this.squatM;
@@ -560,10 +671,14 @@ class Player {
           w.spawn({ type: 'spark', x: this.cx + rand(-14, 14), y: this.y + this.h, vx: rand(-150, 150), vy: rand(-260, -60), life: 0.6, size: rand(4, 7), color: i % 2 ? '#7ff0ff' : '#ffffff' });
         }
       } else {
-        // avec de l'élan, on saute un peu plus haut (mais jamais 5 cases)
-        const v = Math.abs(this.vx) > PHYS.run + 40 ? PHYS.runJump : PHYS.jump;
+        // avec de l'élan, on saute un peu plus haut (mais jamais 5 cases) ; d'un wagonnet qui roule, il la lance bien
+        // plus haut, et toujours entier (même en lâchant le bouton tout de suite : voir CART.hop)
+        const hop = cart && Math.abs(this.vx) > 200;
+        const v = hop ? CART.hop : Math.abs(this.vx) > PHYS.run + 40 ? PHYS.runJump : PHYS.jump;
         this.vy = -(pow.jump ? pow.jump(this, v) : v);
-        this.jumping = true;
+        // (jamais plus haut que le haut du niveau)
+        if (hop) this.vy = Math.max(this.vy, -Math.sqrt(2 * PHYS.gravity * Math.max(0, this.y)));
+        this.jumping = !hop;
         Sound.sfx.jump();
       }
       for (let i = 0; i < 5; i++) {
@@ -639,8 +754,13 @@ class Player {
     else this.squatM = null;
     if (res.wall && !this.onGround && pow.wall && !this.puff) pow.wall(this, res.wall);
 
+    if (this.thud > 0) this.thud -= dt;
     if (this.onGround && !wasGround) {
       this.land = 0.12;
+      // (retombée de plus de deux rangées plus bas : ça fait du bruit)
+      if (this.y + this.h > this.groundY + 2 * TILE + 8) this.thud = 0.25;
+      // (le retour en arc d'un coup de poisson de lave est fini)
+      if (this.ouch && this.ouch.back !== undefined) delete this.ouch.back;
       if (this.pound === 2) {
         this.pound = 0;
         w.shake(7);
@@ -1718,6 +1838,23 @@ class Player {
       this.facing = d;
       if (this.floorRoom(d, 60) < 48) this.vx = 0;
     }
+    // (la Mine d'Obsidienne : le golem la repousse un peu, jamais jusque dans un trou, et elle boude tournée de l'autre
+    // côté ; la taupe mineuse la fait tomber dans son wagonnet, voir MoleMiner.tossed)
+    if (kind === 'reflet') {
+      this.ouch.away = d;
+      if (this.floorRoom(d, 90) < 80) this.vx = 0;
+    }
+    if (kind === 'wagon') this.ouch.phase = 'cart';
+    // (le poisson de lave, en plein saut au-dessus de la lave : elle repart en arc vers un endroit sûr)
+    if (kind === 'feu' && !(this.platform instanceof Wagon)) this.feuBack();
+    // (dans un wagonnet qui roule, elle garde sa vitesse : elle y retombe ; mais s'il doit taper le butoir avant, au bout
+    // de rails qui donnent sur le vide, elle retombe sur place, sur les rails)
+    if (this.platform instanceof Wagon && kind !== 'wagon') {
+      const c = this.platform;
+      const soon = c.gap && c.state === 'go' && c.x1 - (c.x + c.w / 2) < c.vx * ((-2 * this.vy) / PHYS.gravity) + 60;
+      this.vx = soon ? 0 : c.vx;
+      this.cartAir = !soon;
+    }
     // en boule : elle se relèvera dès qu'elle aura la place (sinon elle roule, loin de ce qui l'a touchée)
     if (this.ball) {
       this.roll = 0;
@@ -1744,7 +1881,155 @@ class Player {
   // (pareil en toboggan sur le ventre, tant qu'elle n'est pas relevée : voir sledding)
   tumbling() {
     const k = this.ouch;
-    return (!!k && k.kind === 'spin' && k.phase !== 'done' && !this.dead) || this.sledding();
+    return (!!k && k.kind === 'spin' && k.phase !== 'done' && !this.dead) || this.sledding() ||
+      (!!k && k.kind === 'wagon' && k.phase !== 'stars' && !this.dead);
+  }
+
+  // ---------- Touchée par un poisson de lave (OUCH.feu) ----------
+  // Avec quelque chose sous ses pieds (le sol, une planche, un radeau, à moins de 4 rangées), elle retombe sur place.
+  // Au-dessus de la lave, jamais : elle repart en arc vers le dernier endroit sûr (ou, s'il est trop loin, la terre
+  // ferme ou le radeau le plus proche, de ce côté-là d'abord) : un coup de poisson ne la jette jamais dans la lave.
+  feuBack() {
+    const w = this.world;
+    const r0 = Math.floor((this.y + this.h) / TILE);
+    const rafts = w.platforms.filter((q) => q instanceof Raft);
+    const raftAt = (x) => rafts.find((q) => x > q.x + 4 && x < q.x + q.w - 4);
+    const floorAt = (c, r) => isSolidCh(w.tileAt(c, r)) || isLedgeCh(w.tileAt(c, r));
+    // (ce qu'il y a sous la colonne c : une rangée de sol, ou rien avant la lave)
+    const under = (c) => {
+      for (let r = Math.max(0, r0 - 3); r <= r0 + 4 && r < w.rows; r++) {
+        if (w.tileAt(c, r) === '~') return null;
+        if (floorAt(c, r) && !isSolidCh(w.tileAt(c, r - 1)) && !isSolidCh(w.tileAt(c, r - 2))) return r;
+      }
+      return null;
+    };
+    const feetC = [Math.floor((this.x + 3) / TILE), Math.floor((this.x + this.w - 3) / TILE)];
+    if (feetC.some((c) => under(c) !== null && under(c) >= r0) || raftAt(this.cx)) return;
+    // où aller : vers l'endroit sûr d'abord, au plus 7 cases
+    const s = this.safeSpot();
+    const d0 = Math.sign(s.x - this.cx) || -this.facing;
+    let tx = null;
+    let ty = null;
+    if (Math.abs(s.x - this.cx) < 7 * TILE && Math.abs(s.y - (this.y + this.h)) < 4 * TILE) {
+      tx = s.x;
+      ty = s.y;
+    } else {
+      const c0 = Math.floor(this.cx / TILE);
+      for (const d of [d0, -d0]) {
+        for (let k = 1; k <= 7 && tx === null; k++) {
+          const c = c0 + d * k;
+          const q = raftAt((c + 0.5) * TILE);
+          if (q) {
+            tx = q.x + q.w / 2;
+            ty = q.y;
+          } else {
+            const r = under(c);
+            if (r !== null) {
+              tx = (c + 0.5) * TILE;
+              ty = r * TILE;
+            }
+          }
+        }
+        if (tx !== null) break;
+      }
+    }
+    if (tx === null) return;
+    // le temps de vol : elle monte (plus haut si l'endroit est plus haut), puis retombe jusqu'à ty
+    let vy = OUCH.feu.vy;
+    const up = this.y + this.h - ty;
+    if (up > 0) vy = Math.min(vy, -Math.sqrt(2 * PHYS.gravity * (up + 40)));
+    let y = this.y + this.h;
+    let v = vy;
+    let t = 0;
+    for (; t < 3; t += STEP) {
+      v = Math.min(v + PHYS.gravity * STEP, PHYS.maxFall);
+      y += v * STEP;
+      if (v > 0 && y >= ty) break;
+    }
+    this.vy = vy;
+    this.vx = clamp((tx - this.cx) / Math.max(t, 0.2), -560, 560);
+    this.ouch.back = this.vx;
+  }
+
+  // ---------- Dans un wagonnet (la Mine d'Obsidienne) ----------
+  // En Bébé, au bout des rails qui donnent sur le vide, le butoir la lance par-dessus : comme si elle avait sauté, avec
+  // tout l'élan du wagonnet (voir cartToss dans DIFFS).
+  tossFromCart(cart) {
+    this.platform = null;
+    this.onGround = false;
+    this.coyote = 0;
+    this.vx = cart.bonkV;
+    this.vy = -Math.min(CART.hop, Math.sqrt(2 * PHYS.gravity * Math.max(0, this.y)));
+    this.jumping = false;
+    this.cartAir = true;
+    Sound.sfx.jump();
+    this.world.popText(this.cx, this.y - 16, 'Hop !', '#fff27a', 24);
+  }
+
+  // ---------- Tombée dans le wagonnet d'une taupe mineuse (OUCH.wagon) ----------
+  // Éblouie par sa lampe, elle marche en zigzag toute seule (on ne peut rien faire).
+  zigzag() {
+    const k = this.ouch;
+    return !!k && k.kind === 'wagon' && k.phase === 'daze' && !this.dead;
+  }
+
+  // Sa vitesse en zigzag : un pas en avant, un pas en arrière… jamais jusqu'au bord d'un trou.
+  zigSpeed() {
+    const k = this.ouch;
+    const v = WAGON.zig * Math.sin(k.pt * WAGON.zigHz * Math.PI * 2) * (k.zd || 1);
+    const d = Math.sign(v);
+    if (!d || this.floorRoom(d, 40) < WAGON.edge + 8) return 0;
+    return v;
+  }
+
+  // La taupe l'emmène la tête la première dans son wagonnet ('cart' : c'est elle qui la déplace, voir MoleMiner.move),
+  // puis la lâche : elle saute en l'air en faisant une cabriole ('fly'), retombe sur ses pieds, éblouie par la lampe
+  // ('daze' : des étoiles dans les yeux, elle marche en zigzag toute seule, les bras tendus), puis on peut de nouveau
+  // bouger ('stars' : elle a encore des étoiles dans les yeux un petit moment). k.pt : depuis quand elle est dans
+  // cette phase.
+  updateWagon(k, dt) {
+    if (this.dead) return;
+    const w = this.world;
+    k.pt = (k.pt || 0) + dt;
+    this.hurtT = Math.max(this.hurtT, k.phase === 'stars' ? 0 : 0.05);
+    this.invuln = Math.max(this.invuln, 0.6);
+    if (k.phase === 'cart') {
+      // (la taupe ne l'emporte pas, ou plus : elle saute hors du wagonnet)
+      if (this.carry) {
+        if (Math.random() < dt * 8) w.spawn({ type: 'spark', x: this.cx + rand(-12, 12), y: this.y + rand(0, 20), vx: rand(-40, 40), vy: rand(-90, -30), life: 0.4, size: rand(2.5, 4), color: choose(['#ffe24a', '#ffffff']) });
+        return;
+      }
+      k.phase = 'fly';
+      k.pt = 0;
+      this.vy = -WAGON.pop;
+      this.onGround = false;
+      this.platform = null;
+      Sound.sfx.cartPop();
+      return;
+    }
+    if (k.phase === 'fly') {
+      if (this.onGround && k.pt > 0.1) {
+        // éblouie par la lampe : des étoiles dans les yeux
+        k.phase = 'daze';
+        k.pt = 0;
+        k.zd = this.facing;
+        k.dur = k.t + WAGON.daze + WAGON.stars;
+        k.dazeAt = k.t;
+        this.vx = 0;
+        Sound.sfx.dazzle();
+        w.popText(this.cx, this.y - 20, 'Que de lumière !', '#fff6a0', 19);
+      }
+      return;
+    }
+    if (k.phase === 'daze' && k.pt >= WAGON.daze) {
+      k.phase = 'stars';
+      k.pt = 0;
+      this.hurtT = 0;
+    }
+    // des petites étoiles qui scintillent autour de sa tête
+    if (Math.random() < dt * 6) {
+      w.spawn({ type: 'spark', x: this.cx + rand(-16, 16), y: this.y + rand(-6, 14), vx: rand(-20, 20), vy: rand(-40, -10), life: 0.5, size: rand(2.5, 4), color: '#fff27a' });
+    }
   }
 
   // Elle monte en tournant comme une toupie (phase 'up'), se retourne en retombant ('flip'), atterrit sur la
@@ -1921,6 +2206,37 @@ class Player {
       case 'luge':
         this.updateLuge(k, dt);
         break;
+      case 'wagon':
+        this.updateWagon(k, dt);
+        break;
+      case 'feu': {
+        // les fesses et les cheveux qui fument ; elle refait deux petits bonds toute seule (pas dans un wagonnet)
+        if (Math.random() < dt * 22) {
+          const b = at(rand(-12, -6), -16);
+          const top = Heroes.headTop(this.hero, { pw: this.pw });
+          const h = at(top[0] + rand(-6, 6), top[1] + 4);
+          const p = Math.random() < 0.5 ? b : h;
+          w.spawn({ type: 'smoke', x: p.x, y: p.y, vx: rand(-20, 20), vy: rand(-80, -40), life: 0.7, size: rand(3, 5), color: choose(['#777', '#999', '#555']) });
+        }
+        if (this.onGround && !(this.platform instanceof Wagon) && Art.FEU.hops.some((h) => t >= h && (k.hopped || 0) < Art.FEU.hops.indexOf(h) + 1)) {
+          k.hopped = (k.hopped || 0) + 1;
+          this.vy = -Art.FEU.hop;
+          this.vx = 0;
+          this.onGround = false;
+          this.platform = null;
+          Sound.sfx.hotHop(k.hopped);
+          w.popText(this.cx + (k.hopped % 2 ? 14 : -14), this.y - 12, k.hopped % 2 ? 'Aïe !' : 'Ouille !', '#ffb04a', 18);
+        }
+        break;
+      }
+      case 'reflet':
+        // elle boude, tournée de l'autre côté : « Hmpf ! »
+        if (t > 0.3 && t < 1.35 && k.away) this.facing = k.away;
+        if (passed(0.45)) {
+          Sound.sfx.sulk();
+          w.popText(this.cx, this.y - 30, 'Hmpf !', '#e0d4ff', 22);
+        }
+        break;
       case 'pins':
         // elle enlève les piquants un par un : aïe ! (le piquant s'envole en tournoyant)
         Art.PIN_PULLS.forEach((time, i) => {
@@ -2021,7 +2337,9 @@ class Player {
     // (et quand elle s'ébroue comme un chien, par terre et à l'arrêt : les jambes écartées, voir Art.shaking ; si elle
     // marche, elle garde sa pose de marche, les gouttes et son corps qui se tortille suffisent)
     // (en toboggan : jusqu'à ce qu'elle soit relevée ; ensuite, elle peut marcher en éternuant)
-    const poseEnd = k && k.kind === 'luge' && k.upT !== undefined ? k.upT + Art.LUGE.up : k ? OUCH[k.kind].pose : 0;
+    // (dans le wagonnet d'une taupe mineuse : jusqu'à ce qu'elle retombe sur ses pieds ; ensuite, elle marche en zigzag)
+    const poseEnd = k && k.kind === 'luge' && k.upT !== undefined ? k.upT + Art.LUGE.up
+      : k && k.kind === 'wagon' ? (k.dazeAt === undefined ? Infinity : k.dazeAt) : k ? OUCH[k.kind].pose : 0;
     const ouching = k && (this.dead || k.t < poseEnd || (k.kind === 'croak' && this.onGround && Art.croaking(k)) ||
       (k.kind === 'shake' && this.onGround && Math.abs(this.vx) < 40 && Art.shaking(k)));
     if (k) k.shock = k.kind === 'zap' && (this.dead ? this.deathT < 0.5 : this.stunT > 0);
@@ -2040,8 +2358,11 @@ class Player {
     else if (this.slope || this.skid) pose = 'surf';
     else if (Math.abs(this.vx) > 15) pose = Math.abs(this.vx) > PHYS.run + 20 ? 'run' : 'walk';
     if (this.throwAnim > 0 && !this.onGround && !this.pound) pose = 'throw';
+    // dans un wagonnet : elle se tient au bord, à deux mains (et la caisse cache ses jambes, voir Wagon.draw)
+    const riding = this.platform instanceof Wagon && this.onGround && !this.dead;
+    if (riding && !ouching && !this.crouch) pose = 'hold';
     // les poses des pouvoirs
-    if (!this.dead && !this.won && !hanging && !ouching) {
+    if (!this.dead && !this.won && !hanging && !ouching && !riding) {
       const sp = (this.pow.pose && this.pow.pose(this)) || (this.pw.poseT > 0 ? this.pw.pose : null);
       if (sp) pose = sp;
       // le pissenlit tenu à bout de bras, au-dessus de la tête
@@ -4191,6 +4512,662 @@ class GrumpyPenguin extends Enemy {
   }
 
   mouth() { return { x: this.dir * (this.fat ? 18 : 15), y: -32 }; }
+}
+
+// Poisson de lave (la Mine d'Obsidienne) : il nage sous la lave, où on ne le voit pas. Avant chaque saut, des bulles
+// montent là où il va jaillir, avec un « blop blop » (fishWarn secondes : c'est l'annonce) ; puis il bondit en arc hors
+// de la lave (FISH.h cases de haut) et replonge 2 ou 3 cases plus loin, ou bien, plus bas (FISH.overH), par-dessus un
+// radeau ou un pilier tout fin, 3 ou 4 cases plus loin (ou tout droit, s'il n'y a pas de lave à côté) ; au saut d'après,
+// il revient. Toujours au même rythme (fishRest secondes sous la lave, au hasard entre deux valeurs :
+// plus long en Bébé) : on attend qu'il replonge, puis on passe.
+// Ce qui fait mal : le toucher pendant qu'il est en l'air (les fesses et les cheveux en feu, voir OUCH.feu). On lui saute
+// sur la tête (ou on lui lance le caramel ou les chips) : il redevient tout gentil (tout rose, il sourit, et replonge en
+// faisant des petits cœurs). Il ne saute pas pendant qu'on lit une fleur à moins de 14 cases, ni quand on ne le voit pas.
+class LavaFish extends Enemy {
+  constructor(world, cx, r) {
+    // (sa case : la surface de la lave ; sous la lave, il est caché tout en bas de sa case)
+    super(world, cx - FISH.w / 2, (r + 1) * TILE, FISH.w, FISH.hgt);
+    this.ouch = 'feu';
+    this.r = r;
+    this.surface = r * TILE + 22;
+    this.from = cx;
+    this.to = cx;
+    this.side = 1;
+    this.state = 'swim';
+    this.timer = rand(0.6, 1.6);
+    this.vx = 0;
+    this.vy = 0;
+    this.ang = 0;
+    this.blopT = 0;
+  }
+
+  // De la lave à la surface, dans cette colonne (là où il peut replonger : pas sous un radeau) ?
+  lavaAt(x) {
+    const w = this.world;
+    const c = Math.floor(x / TILE);
+    if (w.tileAt(c, this.r) !== '~' || w.tileAt(c, this.r - 1) === '~' || isSolidCh(w.tileAt(c, this.r - 1))) return false;
+    return !w.platforms.some((q) => q instanceof Raft && x > q.x - 16 && x < q.x + q.w + 16);
+  }
+
+  // Une fleur qu'on lit (ou qu'on va lire), pas trop loin ?
+  hush() {
+    const p = this.world.player;
+    return this.world.flowers.some((f) => (f.show > 0.05 || Math.abs(p.cx - f.x) < 170) && Math.abs(f.x - this.from) < 14 * TILE);
+  }
+
+  harmful() {
+    return !this.dying && this.state === 'leap';
+  }
+
+  update(dt) {
+    const w = this.world;
+    this.t += dt;
+    if (this.dying) {
+      // redevenu gentil : il retombe dans la lave en souriant, et s'en va en faisant des petits cœurs
+      this.vy = Math.min(this.vy + PHYS.gravity * dt, PHYS.maxFall);
+      this.x += this.vx * dt;
+      this.y += this.vy * dt;
+      this.ang = approach(this.ang, Math.PI / 2, dt * 4);
+      if (this.vy > 0 && this.cy > this.surface + 6) {
+        this.dead = true;
+        if (w.onScreen(this)) {
+          for (let i = 0; i < 4; i++) w.spawn({ type: 'heart', x: this.cx + rand(-14, 14), y: this.surface - 4, vx: rand(-40, 40), vy: rand(-150, -80), life: 0.9, size: 1 });
+          w.spawn({ type: 'ring', x: this.cx, y: this.surface, life: 0.4, size: 30, color: 'rgba(255,190,220,0.9)' });
+        }
+      }
+      return;
+    }
+    this.stuck = 0;
+    this.fat = false;
+    switch (this.state) {
+      case 'swim':
+        this.y = (this.r + 1) * TILE + 8;
+        this.x = this.from - this.w / 2;
+        // (pas pendant qu'on lit une fleur, et pas quand on ne le voit pas)
+        if (this.hush() || !w.onScreen({ x: this.from - 100, y: this.surface - FISH.h * TILE, w: 200, h: FISH.h * TILE }, 60)) this.timer = Math.max(this.timer, 0.4);
+        this.timer -= dt;
+        if (this.timer <= 0) {
+          // où il va replonger, de l'autre côté du saut d'avant : au milieu d'une case de lave 3 (ou 2) cases plus loin,
+          // s'il n'y a que de la lave entre les deux (un arc de FISH.h cases de haut) ; ou bien, plus bas, par-dessus un
+          // radeau ou un pilier tout fin (une seule case de large), 3 ou 4 cases plus loin (FISH.overH : il passe juste
+          // au-dessus de la tête de Malice, si elle y est, et on ne saute pas à travers son arc) ; sinon, tout droit
+          const cf = Math.floor(this.from / TILE);
+          const mid = (c) => (c + 0.5) * TILE;
+          const thin = (c) => isSolidCh(w.tileAt(c, this.r)) && !isSolidCh(w.tileAt(c, this.r - 2)) && !isSolidCh(w.tileAt(c - 1, this.r)) && !isSolidCh(w.tileAt(c + 1, this.r));
+          const raft = (c) => w.tileAt(c, this.r) === '~' && w.platforms.some((q) => q instanceof Raft && mid(c) > q.x - 16 && mid(c) < q.x + q.w + 16);
+          const target = (d) => {
+            for (const k of [3, 2]) {
+              let ok = this.lavaAt(mid(cf + d * k));
+              for (let i = 1; i < k && ok; i++) ok = this.lavaAt(mid(cf + d * i));
+              if (ok) return { x: mid(cf + d * k), h: FISH.h };
+            }
+            for (const k of [3, 4]) {
+              let ok = this.lavaAt(mid(cf + d * k));
+              let over = false;
+              for (let i = 1; i < k && ok; i++) {
+                const c = cf + d * i;
+                if (thin(c) || raft(c)) over = true;
+                else ok = this.lavaAt(mid(c));
+              }
+              if (ok && over) return { x: mid(cf + d * k), h: FISH.overH };
+            }
+            return null;
+          };
+          let to = target(this.side);
+          if (!to) {
+            this.side = -this.side;
+            to = target(this.side);
+          }
+          this.to = to ? to.x : this.from;
+          this.leapH = to ? to.h : FISH.h;
+          this.state = 'bubble';
+          this.timer = w.diff.fishWarn;
+        }
+        break;
+      case 'bubble':
+        // des bulles qui montent là où il va jaillir (et un « blop »)
+        this.timer -= dt;
+        if (Math.random() < dt * 16) {
+          w.spawn({ type: 'ring', x: this.from + rand(-14, 14), y: this.surface + rand(-2, 3), life: 0.45, size: rand(7, 13), color: 'rgba(255,240,150,0.95)' });
+        }
+        if (Math.random() < dt * 10) {
+          w.spawn({ type: 'dot', x: this.from + rand(-10, 10), y: this.surface - 2, vx: rand(-40, 40), vy: rand(-260, -140), g: 1200, life: 0.5, size: rand(2.5, 4), color: choose(['#ffe24a', '#ff9a1a']) });
+        }
+        this.blopT -= dt;
+        if (this.blopT <= 0) {
+          this.blopT = 0.28;
+          if (w.onScreen({ x: this.from, y: this.surface, w: 1, h: 1 })) Sound.sfx.fishBlop();
+        }
+        if (this.timer <= 0) this.leap();
+        break;
+      case 'leap':
+        this.vy += FISH.g * dt;
+        this.x += this.vx * dt;
+        this.y += this.vy * dt;
+        this.ang = Math.atan2(this.vy, this.vx || 0.001);
+        if (this.vy > 0 && this.cy > this.surface + 8) this.splash();
+        break;
+      default: break;
+    }
+  }
+
+  // Il jaillit de la lave.
+  leap() {
+    const w = this.world;
+    this.state = 'leap';
+    this.x = this.from - this.w / 2;
+    this.y = this.surface - this.h / 2;
+    this.vy = -Math.sqrt(2 * FISH.g * (this.leapH || FISH.h) * TILE);
+    this.vx = ((this.to - this.from) * FISH.g) / (-2 * this.vy);
+    if (w.onScreen(this, 80)) {
+      Sound.sfx.fishLeap();
+      for (let i = 0; i < 8; i++) {
+        w.spawn({ type: 'dot', x: this.from + rand(-12, 12), y: this.surface, vx: rand(-120, 120), vy: rand(-380, -160), g: 1300, life: 0.55, size: rand(2.5, 4.5), color: choose(['#ffe24a', '#ff9a1a', '#ff5a1a']) });
+      }
+    }
+  }
+
+  // Il replonge (plouf !), et le prochain saut le ramène de l'autre côté.
+  splash() {
+    const w = this.world;
+    this.state = 'swim';
+    this.from = this.to;
+    this.side = -this.side;
+    const R = w.diff.fishRest;
+    this.timer = rand(R[0], R[1]);
+    if (w.onScreen(this, 80)) {
+      Sound.sfx.fishSplash();
+      for (let i = 0; i < 6; i++) {
+        w.spawn({ type: 'dot', x: this.from + rand(-12, 12), y: this.surface, vx: rand(-100, 100), vy: rand(-300, -120), g: 1300, life: 0.5, size: rand(2.5, 4), color: choose(['#ffe24a', '#ff9a1a']) });
+      }
+    }
+  }
+
+  // Sauté dessus, ou touché par le caramel, les chips, un pouvoir : il redevient tout gentil.
+  stomp() { this.kill('stomp'); }
+
+  hitBy() {
+    this.world.game.addScore(50);
+    this.kill('nice');
+  }
+
+  kill(type) {
+    if (this.dying) return;
+    super.kill(type);
+    Sound.sfx.fishHappy();
+    this.world.popText(this.cx, this.y - 24, 'Blop !', '#ffd0e8', 20);
+    this.vx *= 0.3;
+    this.vy = Math.min(this.vy, -220);
+    if (this.state !== 'leap') this.vy = 0;
+  }
+
+  draw(ctx) {
+    if (this.state !== 'leap' && !this.dying) return;
+    Art.lavaFish(ctx, this.cx, this.cy, { ang: this.ang, t: this.t, nice: this.dying, flip: Math.cos(this.ang) < 0 });
+  }
+}
+
+// Golem d'obsidienne (la Mine d'Obsidienne) : un gros bonhomme de pierre noire toute brillante, qui dort assis (il ronfle,
+// des « z » s'envolent). Si Malice passe tout près en faisant du bruit (plus vite que golemLoud : en courant, en
+// roulade, dans un wagonnet… en écrasant le sol, ou en retombant de plus de deux rangées), à moins de golemHear cases,
+// il se réveille : « ! », il se lève en s'étirant (golemWarn secondes : c'est l'annonce, il ne fait pas encore mal, mais
+// debout, il barre le chemin), puis il marche vers elle, lourdement (golemSpeed), sans jamais tomber d'un bord, et finit
+// par se rendormir là où il est (golemNap secondes plus tard ; plus vite si elle est loin). En marchant, on passe devant
+// lui (et à travers lui, tout tassé dans son sommeil) sans le réveiller.
+// Ce qui fait mal : le toucher quand il marche (dans son ventre tout brillant, le reflet de Malice lui tire la langue :
+// elle boude, voir OUCH.reflet ; lui, il rit). On lui saute sur la tête quand il est debout (ou on lui lance le caramel,
+// les chips) : il redevient tout gentil (il se rassoit en souriant, un cœur rose brille dans sa poitrine). Lui sauter sur
+// la tête quand il dort… le réveille ! Il reste sur place pendant qu'on lit une fleur.
+class Golem extends Enemy {
+  constructor(world, cx, by) {
+    super(world, cx - GOLEM.w / 2, by - GOLEM.h, GOLEM.w, GOLEM.h);
+    this.ouch = 'reflet';
+    this.state = 'sleep';
+    this.timer = 0;
+    this.zT = rand(0.3, 1.6);
+    this.mockT = 0;
+    this.mockHero = null;
+    this.calm = 1.2;
+    this.seed = rand(0, 6);
+    this.fatSpeed = 22;
+  }
+
+  awake() {
+    return this.state === 'walk' || this.state === 'mock';
+  }
+
+  harmful() {
+    return !this.dying && this.stuck <= 0 && !this.fat && this.state === 'walk';
+  }
+
+  // Une fleur qu'on lit (ou que Malice va lire), pas trop loin ?
+  hush() {
+    const p = this.world.player;
+    return this.world.flowers.some((f) => (f.show > 0.05 || Math.abs(p.cx - f.x) < 170) && Math.abs(f.x - this.cx) < 14 * TILE &&
+      Math.abs(f.y - (this.y + this.h)) < 4 * TILE);
+  }
+
+  // Malice fait du bruit tout près : elle court, elle roule, elle file en wagonnet, elle écrase le sol, elle saute de
+  // trop haut (boum !).
+  hears(p) {
+    if (p.dead || p.won) return false;
+    const w = this.world;
+    if (Math.abs(p.cx - this.cx) > w.diff.golemHear * TILE + (this.w + p.w) / 2) return false;
+    if (Math.abs(p.y + p.h - (this.y + this.h)) > 2.2 * TILE) return false;
+    const fast = Math.abs(p.vx) > w.diff.golemLoud || (p.platform instanceof Wagon && Math.abs(p.platform.vx) > 40);
+    return fast || p.pound === 2 || (p.ball && p.onGround) || p.thud > 0;
+  }
+
+  ai(dt) {
+    const w = this.world;
+    const p = w.player;
+    const D = w.diff;
+    this.calm -= dt;
+    this.timer -= dt;
+    switch (this.state) {
+      case 'sleep':
+        this.vx = 0;
+        this.walkPhysics(dt, false);
+        // il ronfle : des « z » s'envolent
+        this.zT -= dt;
+        if (this.zT <= 0) {
+          this.zT = rand(1.1, 1.7);
+          if (w.onScreen(this)) {
+            w.popText(this.cx + this.dir * 18, this.y + 6, 'z', '#c8b8ff', 16 + randInt(0, 6));
+            if (Math.abs(p.cx - this.cx) < 420) Sound.sfx.golemSnore();
+          }
+        }
+        if (this.calm <= 0 && !this.hush() && this.hears(p)) this.wake();
+        break;
+      case 'wake':
+        // il se lève en s'étirant (il ne fait pas encore mal)
+        this.vx = 0;
+        this.walkPhysics(dt, false);
+        if (!p.dead && Math.abs(p.cx - this.cx) > 8) this.dir = Math.sign(p.cx - this.cx);
+        if (this.timer <= 0) {
+          this.state = 'walk';
+          this.timer = D.golemNap;
+        }
+        break;
+      case 'walk': {
+        // il marche vers Malice, lourdement, sans jamais tomber d'un bord
+        if (!p.dead && Math.abs(p.cx - this.cx) > 10) this.dir = Math.sign(p.cx - this.cx);
+        const hush = this.hush();
+        this.vx = hush ? 0 : this.dir * D.golemSpeed;
+        if (this.onGround && !w.groundAhead(this, 6)) this.vx = 0;
+        if (this.vx) {
+          this.legPhase += dt * 5;
+          if (Math.floor(this.legPhase / Math.PI) !== Math.floor((this.legPhase - dt * 5) / Math.PI) && w.onScreen(this)) {
+            Sound.sfx.golemStep();
+            w.shake(1.5);
+          }
+        }
+        this.walkPhysics(dt, false);
+        // il se rendort (plus vite quand Malice est loin)
+        if (Math.abs(p.cx - this.cx) > GOLEM.far * TILE || p.dead) this.timer -= dt * 2;
+        if (this.timer <= 0) this.sitDown();
+        break;
+      }
+      case 'mock':
+        // il rit : son reflet tire la langue à Malice ; puis, content de sa blague, il se rassoit et se rendort (on peut
+        // alors passer, tout doucement)
+        this.vx = 0;
+        this.walkPhysics(dt, false);
+        this.mockT -= dt;
+        if (this.mockT <= 0) {
+          this.mockHero = null;
+          this.sitDown();
+        }
+        break;
+      default:
+        this.vx = 0;
+        this.walkPhysics(dt, false);
+    }
+  }
+
+  // « ! » : il se réveille.
+  wake() {
+    const w = this.world;
+    this.state = 'wake';
+    this.timer = w.diff.golemWarn;
+    this.dir = Math.sign(w.player.cx - this.cx) || this.dir;
+    w.popText(this.cx, this.y - 16, '!', '#ff4040', 30);
+    if (w.onScreen(this)) Sound.sfx.golemWake();
+  }
+
+  // Il se rassoit et se rendort (« Rrr… »).
+  sitDown() {
+    this.state = 'sleep';
+    this.calm = 1.5;
+    this.vx = 0;
+    this.world.popText(this.cx, this.y - 10, 'Rrr…', '#c8b8ff', 18);
+  }
+
+  // Il vient de toucher Malice : il rit, et son reflet lui tire la langue.
+  tossed(p) {
+    if (p.dead) return;
+    this.state = 'mock';
+    this.mockT = GOLEM.mock;
+    this.mockHero = p.hero;
+    this.mockPw = p.pw;
+    this.world.popText(this.cx, this.y - 20, 'Ho ho ho !', '#f2ecff', 22);
+    Sound.sfx.golemLaugh();
+  }
+
+  onStuck() {
+    if (this.state !== 'sleep') this.state = 'walk';
+  }
+
+  // Debout (il se lève, ou il rit), il barre le chemin : Malice bute contre lui (on lui saute sur la tête, ou on recule).
+  nudge(p) {
+    if (this.state !== 'wake' && this.state !== 'mock') return;
+    const d = Math.sign(p.cx - this.cx) || -p.facing;
+    const nx = d > 0 ? this.x + this.w - 3 : this.x + 3 - p.w;
+    if (this.world.boxSolid(nx, p.y, p.w, p.h)) return;
+    p.x = nx;
+    if (Math.sign(p.vx) === -d) p.vx = 0;
+  }
+
+  onUnstuck() { this.calm = 0.8; }
+
+  stomp() {
+    const w = this.world;
+    // en train de dormir : hein ?! Il se réveille (on rebondit sur sa tête)
+    if (this.state === 'sleep' && !this.fat && this.stuck <= 0) {
+      w.popText(this.cx, this.y - 20, 'Hein ?!', '#ffffff', 22);
+      this.wake();
+      return;
+    }
+    this.kill('stomp');
+  }
+
+  // Il redevient tout gentil : il se rassoit en souriant, et il reste là (on peut passer devant lui).
+  kill(type) {
+    if (this.dying) return;
+    const w = this.world;
+    super.kill(type);
+    this.deathType = 'nice';
+    this.vx = 0;
+    this.vy = 0;
+    this.stuck = 0;
+    this.fat = false;
+    Sound.sfx.golemHappy();
+    w.popText(this.cx, this.y - 28, 'Merci !', '#ffd0e8', 20);
+    for (let i = 0; i < 5; i++) w.spawn({ type: 'heart', x: this.cx + rand(-18, 18), y: this.y + 10, vx: rand(-40, 40), vy: rand(-150, -80), life: 1, size: 1 });
+  }
+
+  update(dt) {
+    if (this.dying) {
+      // (redevenu gentil : il reste assis là, avec son cœur qui brille)
+      this.t += dt;
+      return;
+    }
+    super.update(dt);
+  }
+
+  draw(ctx) {
+    if (this.dying) {
+      this.drawBody(ctx, this.cx, this.y + this.h);
+      return;
+    }
+    super.draw(ctx);
+  }
+
+  drawBody(ctx, x, y) {
+    const k = this.state === 'wake' ? 1 - Math.max(0, this.timer) / this.world.diff.golemWarn : 1;
+    const st = this.dying ? 'nice' : this.stuck > 0 ? 'sleep' : this.fat ? 'walk' : this.state;
+    // (son reflet, dans son ventre tout brillant : Malice en tout petit, qui tire la langue)
+    const hero = this.mockHero;
+    const pw = this.mockPw;
+    const reflect = hero ? (c, rx, ry) => {
+      const f = Math.sign(this.world.player.cx - this.cx) || 1;
+      const sc = 0.58;
+      // (un halo clair derrière, pour bien la voir dans la pierre noire)
+      const halo = c.createRadialGradient(rx, ry - 18, 2, rx, ry - 18, 30);
+      halo.addColorStop(0, 'rgba(255,250,255,0.75)');
+      halo.addColorStop(1, 'rgba(255,250,255,0)');
+      c.fillStyle = halo;
+      c.fillRect(rx - 32, ry - 50, 64, 64);
+      Heroes.draw(c, hero, rx, ry, { facing: f, pose: 'idle', t: this.t, scale: sc, pw });
+      const [nx, ny] = Heroes.nose(hero, { pw });
+      Art.tongue(c, rx + f * (nx - 2) * sc, ry + (ny + 7) * sc, sc * 1.6 * f, this.t);
+    } : null;
+    Art.golem(ctx, x, y, { dir: this.dir, t: this.t, phase: this.legPhase, state: st, k, reflect, seed: this.seed });
+  }
+
+  mouth() { return { x: this.dir * 12, y: -70 }; }
+}
+
+// Taupe mineuse (la Mine d'Obsidienne) : une taupe avec son casque et sa lampe, qui pousse son wagonnet plein de pierres
+// qui brillent, d'un bout à l'autre de son sol (sur la roche ou sur les rails). Quand elle voit Malice devant elle, dans
+// la lumière de sa lampe (à moins de minerSee cases, à peu près à sa hauteur, sans mur ni trou entre elles), « ! » : sa
+// lampe clignote (minerWarn secondes : c'est l'annonce, elle ne bouge plus), puis elle fonce en poussant son wagonnet
+// (minerRush), jusqu'au bout de son sol ; là, elle souffle un peu (MINER.rest), et repart dans l'autre sens.
+// Ce qui fait mal : le wagonnet (ou elle) qui roule. Malice tombe la tête la première dans le wagonnet, qui l'emmène un
+// peu plus loin ; puis, éblouie par la lampe, elle marche en zigzag (voir OUCH.wagon). On saute par-dessus ; on lui
+// saute sur le casque (ou dans le wagonnet) : elle redevient toute gentille (elle éteint sa lampe, sourit et fait
+// coucou). Le caramel la colle, avec les chips elle est trop grosse pour courir. Elle reste sur place pendant qu'on lit
+// une fleur, et ne fonce pas quand Malice est tout contre elle.
+class MoleMiner extends Enemy {
+  constructor(world, cx, by) {
+    super(world, cx - MINER.w / 2, by - MINER.h, MINER.w, MINER.h);
+    this.ouch = 'wagon';
+    this.state = 'walk';
+    this.timer = 0;
+    this.calm = 1.2;
+    this.wheel = 0;
+    this.rider = null;
+    this.fatSpeed = 20;
+    this.squeakT = rand(0.5, 2);
+  }
+
+  moving() {
+    return Math.abs(this.vx) > 12;
+  }
+
+  harmful() {
+    return !this.dying && this.stuck <= 0 && !this.fat && (this.state === 'walk' || this.state === 'rush') && this.moving();
+  }
+
+  hush() {
+    const p = this.world.player;
+    return this.world.flowers.some((f) => (f.show > 0.05 || Math.abs(p.cx - f.x) < 170) && Math.abs(f.x - this.cx) < 14 * TILE &&
+      Math.abs(f.y - (this.y + this.h)) < 4 * TILE);
+  }
+
+  // Elle voit Malice devant elle, dans la lumière de sa lampe : pas trop loin, à peu près à sa hauteur, sans mur ni trou
+  // entre elles.
+  sees(p) {
+    if (p.dead || p.won || p.tumbling()) return false;
+    const w = this.world;
+    const dx = p.cx - this.cx;
+    if (Math.sign(dx) !== this.dir || Math.abs(dx) > w.diff.minerSee * TILE) return false;
+    const feet = p.y + p.h;
+    const mine = this.y + this.h;
+    if (feet < mine - 1.6 * TILE || feet > mine + 0.6 * TILE) return false;
+    const r = Math.floor((mine - 10) / TILE);
+    const rf = Math.round(mine / TILE);
+    const c0 = Math.floor(Math.min(p.cx, this.cx) / TILE);
+    const c1 = Math.floor(Math.max(p.cx, this.cx) / TILE);
+    for (let c = c0; c <= c1; c++) {
+      if (c > c0 && c < c1 && isSolidCh(w.tileAt(c, r))) return false;
+      const below = w.tileAt(c, rf);
+      if (!isSolidCh(below) && !isLedgeCh(below)) return false;
+    }
+    return true;
+  }
+
+  ai(dt) {
+    const w = this.world;
+    const p = w.player;
+    const D = w.diff;
+    this.calm -= dt;
+    this.timer -= dt;
+    const hush = this.hush();
+    switch (this.state) {
+      case 'walk': {
+        this.vx = hush ? 0 : this.dir * MINER.walk;
+        this.walkPhysics(dt, true);
+        // (tout contre elle, elle ne fonce pas : elle attendrait qu'elle s'écarte)
+        const close = Math.abs(p.cx - this.cx) < (this.w + p.w) / 2 + 20;
+        if (this.calm <= 0 && !hush && !close && this.sees(p)) {
+          this.state = 'warn';
+          this.timer = D.minerWarn;
+          this.vx = 0;
+          w.popText(this.cx + this.dir * 20, this.y - 16, '!', '#ff4040', 30);
+          if (w.onScreen(this)) Sound.sfx.minerAlert();
+        }
+        break;
+      }
+      case 'warn':
+        this.vx = 0;
+        this.walkPhysics(dt, false);
+        if (this.timer <= 0 && !hush) {
+          this.state = 'rush';
+          if (w.onScreen(this)) Sound.sfx.minerRush();
+        }
+        break;
+      case 'rush':
+        this.vx = hush ? 0 : this.dir * D.minerRush;
+        if (this.onGround && !w.groundAhead(this, 4)) {
+          this.vx = 0;
+          this.rest();
+          break;
+        }
+        if (this.walkPhysics(dt, false).wall) this.rest();
+        break;
+      case 'carry': {
+        // elle emmène Malice dans son wagonnet, un peu plus loin (pas jusqu'au bord)
+        const pr = this.rider;
+        this.vx = this.dir * MINER.carrySpeed;
+        const blocked = this.onGround && !w.groundAhead(this, 30);
+        if (blocked) this.vx = 0;
+        const res = this.walkPhysics(dt, false);
+        if (this.timer <= 0 || blocked || res.wall || !pr || pr.carry !== this) this.drop();
+        break;
+      }
+      case 'rest':
+        this.vx = 0;
+        this.walkPhysics(dt, false);
+        if (this.timer <= 0) {
+          this.state = 'walk';
+          this.calm = 0.6;
+          // (elle repart dans l'autre sens, sauf si Malice est juste derrière elle : elle continue)
+          this.dir = -this.dir;
+        }
+        break;
+      default:
+        this.vx = 0;
+        this.walkPhysics(dt, false);
+    }
+    this.wheel += (this.vx * dt) / 7.5;
+    if (this.moving()) {
+      this.legPhase += dt * (this.state === 'rush' || this.state === 'carry' ? 16 : 8);
+      this.squeakT -= dt;
+      if (this.squeakT <= 0) {
+        this.squeakT = this.state === 'rush' ? 0.22 : 0.6;
+        if (w.onScreen(this)) Sound.sfx.cartRoll(this.state === 'rush' ? 1 : 0.5);
+      }
+    }
+  }
+
+  rest() {
+    this.state = 'rest';
+    this.timer = MINER.rest;
+    this.vx = 0;
+    this.world.popText(this.cx, this.y - 18, 'Ouf !', '#ffffff', 18);
+  }
+
+  // Malice vient de tomber la tête la première dans son wagonnet : elle l'emmène un peu plus loin.
+  tossed(p) {
+    if (p.dead || !p.ouch || p.ouch.kind !== 'wagon') return;
+    this.state = 'carry';
+    this.timer = MINER.carry;
+    this.rider = p;
+    p.carry = this;
+    this.world.popText(this.cx, this.y - 24, 'Hop, dans le wagonnet !', '#ffe08a', 18);
+  }
+
+  // (c'est elle qui déplace Malice : la tête en bas, dans la caisse du wagonnet, voir Player.carry)
+  move(p) {
+    const cx = this.cx + this.dir * 18;
+    p.x = cx - p.w / 2;
+    p.y = this.y + this.h - 14 - p.h;
+    p.vx = this.vx;
+    p.vy = 0;
+    p.facing = this.dir;
+    p.onGround = false;
+  }
+
+  // Elle lâche Malice (qui saute hors du wagonnet), et souffle un peu.
+  drop() {
+    const p = this.rider;
+    this.rider = null;
+    if (p && p.carry === this) {
+      p.carry = null;
+      p.y = this.y + this.h - 40 - p.h;
+      p.vx = p.floorRoom(this.dir, 60) < 48 ? 0 : this.dir * 60;
+    }
+    this.rest();
+  }
+
+  // (par-dessus Malice tombée dans le wagonnet : le devant de la caisse)
+  drawFront(ctx) {
+    Art.moleMiner(ctx, this.cx, this.y + this.h, { dir: this.dir, t: this.t, wheel: this.wheel, front: true });
+  }
+
+  onStuck() {
+    if (this.rider) this.drop();
+    this.state = 'walk';
+  }
+
+  onFat() {
+    if (this.rider) this.drop();
+    this.state = 'walk';
+  }
+
+  onUnstuck() { this.calm = 0.8; }
+
+  stomp() { this.kill('stomp'); }
+
+  // Elle redevient toute gentille : elle éteint sa lampe, s'assoit dans son wagonnet et fait coucou (elle reste là).
+  kill(type) {
+    if (this.dying) return;
+    const w = this.world;
+    if (this.rider) this.drop();
+    super.kill(type);
+    this.deathType = 'nice';
+    this.vx = 0;
+    this.vy = 0;
+    Sound.sfx.minerHappy();
+    w.popText(this.cx, this.y - 28, 'Coucou !', '#ffe8a0', 20);
+    for (let i = 0; i < 4; i++) w.spawn({ type: 'heart', x: this.cx + rand(-18, 18), y: this.y, vx: rand(-40, 40), vy: rand(-150, -80), life: 0.9, size: 1 });
+  }
+
+  update(dt) {
+    if (this.dying) {
+      this.t += dt;
+      return;
+    }
+    super.update(dt);
+    // (tombée dans la lave, ou partie : elle lâche Malice)
+    if ((this.dead || this.dying) && this.rider) this.drop();
+  }
+
+  draw(ctx) {
+    if (this.dying) {
+      this.drawBody(ctx, this.cx, this.y + this.h);
+      return;
+    }
+    super.draw(ctx);
+  }
+
+  drawBody(ctx, x, y) {
+    const st = this.dying ? 'nice' : this.stuck > 0 ? 'stuck' : this.fat ? 'walk' : this.state;
+    Art.moleMiner(ctx, x, y, { dir: this.dir, t: this.t, phase: this.legPhase, state: st, wheel: this.wheel });
+  }
+
+  mouth() { return { x: this.dir * -8, y: -38 }; }
 }
 
 // Sanglier maléfique (le Marais aux Cabanes) : ses yeux rouges brillent, et de la fumée sort de ses naseaux.
@@ -6585,6 +7562,243 @@ class MovingPlatform {
       ctx.moveTo(mx - 4, my + 3); ctx.lineTo(mx, my + 7); ctx.lineTo(mx + 4, my + 3);
     }
     ctx.fill();
+  }
+}
+
+// Un wagonnet sur ses rails (la Mine d'Obsidienne) : il attend à sa gare (le 5 de la carte, posé sur les rails : du
+// dessous). Quand Malice saute dedans, il démarre (« Clac ! ») et roule vers la droite jusqu'au bout de ses rails, où il
+// s'arrête contre le butoir (« Bonk ! ») ; il attend un peu, puis revient tout doucement à sa gare (et repart si Malice
+// est encore dedans). On en sort en sautant : elle part à la vitesse du wagonnet, et garde son élan en l'air (voir
+// CART). C'est une plateforme : son dessus (y) est le fond du wagonnet, là où Malice a les pieds ; ses bords cachent ses
+// jambes (il est dessiné par-dessus elle quand elle est dedans, voir World.render).
+class Wagon {
+  constructor(world, cx, c, r) {
+    this.world = world;
+    this.w = CART.w;
+    this.h = CART.bed;
+    // le haut des rails, et ses rails : la suite de cases : de la rangée r
+    this.rail = r * TILE;
+    this.c = c;
+    let a = c;
+    let b = c;
+    while (world.tileAt(a - 1, r) === RAIL) a--;
+    while (world.tileAt(b + 1, r) === RAIL) b++;
+    this.x0 = a * TILE;
+    this.x1 = (b + 1) * TILE;
+    this.home = clamp(cx - CART.w / 2, this.x0 + 4, this.x1 - CART.w - 4);
+    this.end = Math.max(this.home, this.x1 - CART.w - 4);
+    this.x = this.home;
+    this.y = this.rail - CART.bed;
+    this.dx = 0;
+    this.dy = 0;
+    this.vx = 0;
+    // 'wait' : à sa gare ; 'go' : il roule ; 'stop' : contre le butoir ; 'back' : il revient à sa gare
+    this.state = 'wait';
+    this.timer = 0;
+    this.t = rand(0, 5);
+    this.wheel = 0;
+    this.bonk = 0;
+    this.rollT = 0;
+    this.late = 0;
+    // (des rails qui donnent sur le vide : au bout, les traverses jaunes ; noJump : le « Pas encore ! » déjà dit)
+    this.gap = this.gapAfter();
+    this.noJump = 0;
+  }
+
+  // Malice est dedans ?
+  get loaded() {
+    const p = this.world.player;
+    return p.platform === this && !p.dead;
+  }
+
+  // Là où le Lutin ne peut pas poser de bloc magique : tout le long de ses rails (sinon le wagonnet s'y cognerait).
+  blockZone() {
+    return { x: this.x0, y: this.rail - 110, w: this.x1 - this.x0, h: 110 };
+  }
+
+  // Au bout des rails, le vide (pas un mur ni du sol) ?
+  gapAfter() {
+    const w = this.world;
+    const c = Math.floor(this.x1 / TILE);
+    const r = Math.round(this.rail / TILE);
+    const flr = (cc, rr) => isSolidCh(w.tileAt(cc, rr)) || isLedgeCh(w.tileAt(cc, rr));
+    return !flr(c, r) && !flr(c, r + 1) && !isSolidCh(w.tileAt(c, r - 1));
+  }
+
+  // La vitesse qu'elle prend en sautant : la sienne (et juste après avoir tapé le butoir, celle d'avant, pour une enfant
+  // qui saute un tout petit peu trop tard).
+  jumpVx() {
+    return this.state === 'stop' && this.late > 0 ? this.bonkV : this.vx;
+  }
+
+  // Sur les traverses jaunes (au bout des rails qui donnent sur le vide) ?
+  inZone() {
+    return this.gap && this.x1 - (this.x + this.w / 2) <= CART.zone;
+  }
+
+  // Elle appuie sur le saut : 'go' (elle saute), 'wait' (un peu trop tôt : le saut est gardé pour les traverses jaunes)
+  // ou 'no' (bien trop tôt : elle se tient). Juste avant les traverses jaunes, un saut la ferait retomber dans le trou
+  // (le wagonnet tape le butoir pendant qu'elle est en l'air) ; avant encore, elle retombe dans le wagonnet.
+  jumpCheck() {
+    if (!this.gap || this.state !== 'go' || this.vx < 200 || this.inZone()) return 'go';
+    const d = this.x1 - (this.x + this.w / 2);
+    // (en tenant →, elle va en l'air jusqu'à la vitesse du wagonnet lancé : on compte avec celle-là)
+    if (d - (CART.w / 2 + 4) > CART.speed * CART.hopT + 12) return 'go';
+    return (d - CART.zone) / this.vx <= this.world.diff.cartEarly ? 'wait' : 'no';
+  }
+
+  update(dt) {
+    const w = this.world;
+    const ox = this.x;
+    const load = this.loaded;
+    this.t += dt;
+    this.bonk = Math.max(0, this.bonk - dt * 3);
+    if (this.late > 0) this.late -= dt;
+    switch (this.state) {
+      case 'wait':
+        this.vx = 0;
+        // Malice est montée dedans : il démarre
+        if (load) {
+          this.timer += dt;
+          if (this.timer >= CART.start) {
+            this.state = 'go';
+            if (w.onScreen(this, 100)) Sound.sfx.cartStart();
+          }
+        } else {
+          this.timer = Math.min(this.timer, 0);
+        }
+        break;
+      case 'go':
+        this.vx = approach(this.vx, CART.speed, CART.acc * dt);
+        this.x += this.vx * dt;
+        if (this.x >= this.end) {
+          // contre le butoir : bonk ! (on peut encore sauter avec son élan juste après : late)
+          this.x = this.end;
+          this.bonkV = this.vx;
+          this.late = w.diff.cartLate;
+          this.vx = 0;
+          this.state = 'stop';
+          this.timer = CART.pause;
+          this.bonk = 1;
+          if (w.onScreen(this, 100)) {
+            Sound.sfx.cartBonk();
+            w.shake(load ? 4 : 2);
+            for (let i = 0; i < 6; i++) {
+              w.spawn({ type: 'spark', x: this.x + this.w, y: this.rail - 10, vx: rand(-60, 160), vy: rand(-220, -60), life: 0.4, size: rand(3, 5), color: choose(['#ffe24a', '#ffffff', '#ff9a2a']) });
+            }
+          }
+          // (en Bébé, au bout des rails qui donnent sur le vide, le butoir la lance par-dessus : voir cartToss)
+          if (load && w.diff.cartToss && this.gap) w.player.tossFromCart(this);
+          // (la première fois qu'elle reste dedans jusqu'au butoir, on lui dit quoi faire)
+          else if (load && this.gap && !w.cartTip) {
+            w.cartTip = true;
+            this.tipT = CART.pause * 0.5;
+          }
+        }
+        break;
+      case 'stop':
+        this.vx = 0;
+        this.timer -= dt;
+        if (this.tipT > 0) {
+          this.tipT -= dt;
+          if (this.tipT <= 0 && load) w.popText(this.x + this.w / 2, this.rail - 130, 'Saute sur les traverses jaunes !', '#ffd23a', 22);
+        }
+        if (this.timer <= 0) this.state = 'back';
+        break;
+      case 'back':
+        this.vx = -CART.back;
+        this.x += this.vx * dt;
+        if (this.x <= this.home) {
+          this.x = this.home;
+          this.vx = 0;
+          this.state = 'wait';
+          // (Malice encore dedans : il repart un peu plus tard)
+          this.timer = -CART.again;
+        }
+        break;
+      default: break;
+    }
+    this.dx = this.x - ox;
+    this.dy = 0;
+    this.wheel += this.dx / 7.5;
+    // ça roule : tac-tac, tac-tac (sur les jointures des rails), et des étincelles sous les roues quand ça va vite
+    if (Math.abs(this.vx) > 60) {
+      this.rollT -= dt;
+      if (this.rollT <= 0) {
+        this.rollT = TILE / Math.abs(this.vx);
+        if (w.onScreen(this, 60)) Sound.sfx.cartRoll(Math.abs(this.vx) / CART.speed);
+      }
+      if (Math.abs(this.vx) > CART.speed * 0.8 && Math.random() < dt * 14 && w.onScreen(this, 60)) {
+        w.spawn({ type: 'spark', x: this.x + (this.vx > 0 ? 10 : this.w - 10), y: this.rail - 2, vx: -Math.sign(this.vx) * rand(60, 160), vy: rand(-120, -40), life: 0.3, size: rand(2, 3.5), color: '#ffd27a' });
+      }
+    }
+  }
+
+  draw(ctx) {
+    const zone = this.state === 'go' && this.loaded && this.inZone();
+    Art.mineCart(ctx, this.x + this.w / 2, this.rail, { w: this.w, wheel: this.wheel, t: this.t, bonk: this.bonk, zone });
+  }
+}
+
+// Un radeau de pierre sur une rivière de lave (la Mine d'Obsidienne) : les cases 6 côte à côte, dans la rangée de la
+// surface de la lave (sous lui, la lave continue). Il flotte ; quand Malice est dessus, il s'enfonce doucement
+// (raftSink, voir DIFFS) : au bout de RAFT.deep pixels, la lave lui brûle les pieds. Dès RAFT.warn, il grésille et fume
+// (vite, au suivant !). Quand elle en descend, il remonte. Il est dessiné sous la lave, qui cache son bas.
+class Raft {
+  constructor(world, x0, x1, r) {
+    this.world = world;
+    this.x = x0 + 3;
+    this.w = x1 - x0 - 6;
+    this.h = RAFT.h;
+    this.surface = r * TILE;
+    this.depth = 0;
+    this.y = this.surface + RAFT.top;
+    this.dx = 0;
+    this.dy = 0;
+    this.t = rand(0, 6);
+    this.hissT = 0;
+  }
+
+  // (dessiné avant la lave, comme les plateformes ordinaires : voir World.render)
+  get onWater() { return false; }
+
+  // Là où le Lutin ne peut pas poser de bloc magique : juste au-dessus du radeau.
+  blockZone() {
+    return { x: this.x - 6, y: this.surface - 80, w: this.w + 12, h: 110 };
+  }
+
+  update(dt) {
+    const w = this.world;
+    const p = w.player;
+    const on = p.platform === this && !p.dead;
+    this.t += dt;
+    if (on) this.depth = Math.min(RAFT.deep + 14, this.depth + w.diff.raftSink * dt);
+    else this.depth = Math.max(0, this.depth - RAFT.rise * dt);
+    // (il se balance un tout petit peu sur la lave, mais pas quand Malice est dessus)
+    const bob = Math.sin(this.t * 1.7) * 1.4 * clamp(1 - this.depth / 4, 0, 1);
+    const ny = this.surface + RAFT.top + this.depth + bob;
+    this.dy = ny - this.y;
+    this.y = ny;
+    this.dx = 0;
+    // trop enfoncé : ça grésille et ça fume
+    if (this.depth > RAFT.warn && w.onScreen(this, 40)) {
+      if (Math.random() < dt * 30) {
+        const x = Math.random() < 0.5 ? this.x + rand(0, 8) : this.x + this.w - rand(0, 8);
+        w.spawn({ type: 'smoke', x, y: this.surface + 8, vx: rand(-20, 20), vy: rand(-70, -40), life: 0.6, size: rand(3, 6), color: '#8a8088' });
+      }
+      if (on) {
+        this.hissT -= dt;
+        if (this.hissT <= 0) {
+          this.hissT = 0.3;
+          Sound.sfx.raftHiss((this.depth - RAFT.warn) / (RAFT.deep - RAFT.warn));
+        }
+      }
+    }
+  }
+
+  draw(ctx) {
+    const warn = clamp((this.depth - RAFT.warn) / (RAFT.deep - RAFT.warn), 0, 1);
+    Art.raft(ctx, this.x, this.y, this.w, this.h, { warn, t: this.t });
   }
 }
 

@@ -146,6 +146,15 @@ const Scenery = (() => {
       plat: '#5b4650', platDark: '#2f2329', platLight: '#86707b', ember: true,
       bramble: '#4a2030', brambleDark: '#12060a', thorn: '#ffd27a',
     },
+    // la Mine d'Obsidienne : la roche sombre du Cœur du Volcan, fendillée de lave (crust), chaude en dessous (glow) ; les
+    // briques sont des caisses de mineur, et les planches de vieilles planches de bois
+    mine: {
+      dirt: '#3e2c36', dirtDark: '#26181f', dirtLight: '#584250', stripe: 'rgba(255,90,20,0.09)',
+      top: '#5e4652', topDark: '#3a2830', topLight: '#806470', blades: false, crust: true, glow: true,
+      brick: '#a07448', brickDark: '#5e4224', brickLight: '#caa070', crate: true,
+      plat: '#a5764a', platDark: '#6a4a2a', platLight: '#d4a26c',
+      bramble: '#4a2030', brambleDark: '#12060a', thorn: '#ffd27a',
+    },
     // le Bord du Cratère : de la roche de volcan brune, couverte de cendre grise, fendillée de lave (crust), un peu
     // chaude en dessous (glow)
     cratere: {
@@ -551,6 +560,249 @@ const Scenery = (() => {
       if (l) g.fillRect(x0, 0, 2, T);
       if (r) g.fillRect(x1 - 2, 0, 2, T);
     });
+  }
+
+  // ---------- La Mine d'Obsidienne ----------
+  // Un mur de pierre noire toute brillante (les cases 8 du labyrinthe), m : ses bords visibles. Des facettes violettes,
+  // des reflets en biais qui se raccordent d'une case à l'autre, et une arête claire sur les bords. secret : un faux mur
+  // (les cases 7 : exactement pareil, avec en plus une toute petite fissure, pour qui regarde bien).
+  function obsidianSprite(m, v, secret) {
+    return sprite(`obs:${m.t | 0}${m.l | 0}${m.r | 0}${m.b | 0}:${v}:${secret | 0}`, TILE + PAD * 2, TILE + PAD * 2, (g) => {
+      const T = TILE;
+      g.translate(PAD, PAD);
+      const R = 7;
+      cornerRect(g, 0, 0, T, T, m.t && m.l ? R : 0, m.t && m.r ? R : 0, m.b && m.r ? R : 0, m.b && m.l ? R : 0);
+      g.save();
+      g.clip();
+      const gr = g.createLinearGradient(0, 0, T, T);
+      gr.addColorStop(0, '#2c2440');
+      gr.addColorStop(0.55, '#15101f');
+      gr.addColorStop(1, '#231a34');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, T, T);
+      // des facettes, comme une pierre taillée
+      g.fillStyle = 'rgba(110,90,170,0.25)';
+      g.beginPath();
+      const a = 8 + hash(v * 3.1) * 18;
+      g.moveTo(a, 0);
+      g.lineTo(T, a * 0.6);
+      g.lineTo(T * 0.55, T * 0.5);
+      g.closePath();
+      g.fill();
+      g.fillStyle = 'rgba(0,0,0,0.3)';
+      g.beginPath();
+      g.moveTo(0, T * 0.55);
+      g.lineTo(T * 0.45, T * 0.6);
+      g.lineTo(T * 0.2, T);
+      g.lineTo(0, T);
+      g.closePath();
+      g.fill();
+      // des reflets en biais, tout brillants (ils se raccordent d'une case à l'autre)
+      g.fillStyle = 'rgba(200,185,255,0.16)';
+      for (const k of [-26, 10]) {
+        g.beginPath();
+        g.moveTo(k + 8, 0);
+        g.lineTo(k + 14, 0);
+        g.lineTo(k + 38, T);
+        g.lineTo(k + 32, T);
+        g.closePath();
+        g.fill();
+      }
+      g.fillStyle = 'rgba(255,255,255,0.5)';
+      for (let i = 0; i < 2; i++) {
+        const sx = 6 + hash(v * 5.3 + i * 7) * 34;
+        const sy = 6 + hash(v * 2.9 + i * 3) * 34;
+        g.save();
+        g.translate(sx, sy);
+        g.rotate(0.785);
+        g.fillRect(-1.1, -1.1, 2.2, 2.2);
+        g.restore();
+      }
+      if (secret) {
+        // la petite fissure du faux mur
+        g.strokeStyle = 'rgba(190,170,255,0.45)';
+        g.lineWidth = 1.1;
+        g.beginPath();
+        const fx = 14 + hash(v * 1.7) * 18;
+        g.moveTo(fx, 6);
+        g.lineTo(fx + 5, 17);
+        g.lineTo(fx + 1, 26);
+        g.lineTo(fx + 7, 36);
+        g.stroke();
+      }
+      g.restore();
+      // l'arête claire sur les bords visibles
+      g.strokeStyle = '#7a66b8';
+      g.lineWidth = 1.6;
+      g.beginPath();
+      if (m.t) { g.moveTo(m.l ? R : 0, 1); g.lineTo(T - (m.r ? R : 0), 1); }
+      if (m.l) { g.moveTo(1, m.t ? R : 0); g.lineTo(1, T - (m.b ? R : 0)); }
+      if (m.r) { g.moveTo(T - 1, m.t ? R : 0); g.lineTo(T - 1, T - (m.b ? R : 0)); }
+      if (m.b) { g.moveTo(m.l ? R : 0, T - 1); g.lineTo(T - (m.r ? R : 0), T - 1); }
+      g.stroke();
+      if (m.t) {
+        g.fillStyle = 'rgba(220,205,255,0.55)';
+        g.fillRect(m.l ? 6 : 0, 2.5, T - (m.l ? 6 : 0) - (m.r ? 6 : 0), 1.6);
+      }
+    });
+  }
+
+  // Des rails, dans une case (les cases :) : les deux rails vus de côté (un seul trait d'acier brillant), sur des
+  // traverses de bois. ground : il y a du sol dessous (du gravier remplit la case) ; sinon, une charpente de bois en X
+  // (les poteaux qui descendent plus bas sont dessinés à part : voir trestle). left / right : un bout des rails, avec
+  // son butoir rouge et blanc. zone : juste avant un bout qui donne sur le vide, les traverses sont peintes en jaune et
+  // noir (c'est là qu'il faut sauter du wagonnet).
+  function railSprite(left, right, ground, v, zone) {
+    return sprite(`rail:${left | 0}${right | 0}${ground | 0}${zone | 0}:${v}`, TILE + PAD * 2, TILE + PAD * 2, (g) => {
+      const T = TILE;
+      g.translate(PAD, PAD);
+      g.lineJoin = 'round';
+      if (ground) {
+        // le gravier (un remblai sous les rails)
+        g.beginPath();
+        g.moveTo(left ? 6 : 0, 8);
+        g.lineTo(right ? T - 6 : T, 8);
+        g.lineTo(right ? T + 2 : T, T);
+        g.lineTo(left ? -2 : 0, T);
+        g.closePath();
+        g.fillStyle = '#4a3c44';
+        g.fill();
+        g.fillStyle = 'rgba(160,140,150,0.45)';
+        for (let i = 0; i < 9; i++) {
+          ellipsePath(g, 3 + hash(v * 3 + i) * 42, 12 + hash(v * 7 + i * 1.3) * 32, 2.2, 1.6);
+          g.fill();
+        }
+      } else {
+        // la charpente : une poutre sous les traverses, et un X
+        g.fillStyle = '#6a4424';
+        g.fillRect(0, 9, T, 6);
+        g.strokeStyle = '#5a3a1e';
+        g.lineWidth = 4;
+        g.beginPath();
+        g.moveTo(3, 14);
+        g.lineTo(T - 3, T - 4);
+        g.moveTo(T - 3, 14);
+        g.lineTo(3, T - 4);
+        g.stroke();
+        g.fillStyle = '#6a4424';
+        g.fillRect(0, T - 6, T, 5);
+      }
+      // là où il faut sauter : une large bande jaune et noire sous les rails (on la voit sous le wagonnet qui roule)
+      if (zone) {
+        g.save();
+        g.beginPath();
+        g.rect(0, 6, T, 14);
+        g.fillStyle = '#ffd23a';
+        g.fill();
+        g.clip();
+        g.strokeStyle = '#231a1a';
+        g.lineWidth = 5;
+        g.beginPath();
+        for (let k = -16; k < T + 16; k += 14) {
+          g.moveTo(k, 20);
+          g.lineTo(k + 14, 6);
+        }
+        g.stroke();
+        g.restore();
+        g.strokeStyle = '#5a4010';
+        g.lineWidth = 1.5;
+        g.strokeRect(0, 6, T, 14);
+      }
+      // les traverses (en jaune et noir, là où il faut sauter)
+      g.strokeStyle = '#3a2210';
+      g.lineWidth = 1;
+      for (const x of [4, 20, 36]) {
+        g.beginPath();
+        g.rect(x, 3, 9, 7);
+        g.fillStyle = zone ? '#ffd23a' : '#7a4e2a';
+        g.fill();
+        g.stroke();
+        if (zone) {
+          g.save();
+          g.beginPath();
+          g.rect(x, 3, 9, 7);
+          g.clip();
+          g.strokeStyle = '#2a2020';
+          g.lineWidth = 2.4;
+          g.beginPath();
+          for (let k = -8; k < 12; k += 6) {
+            g.moveTo(x + k, 10);
+            g.lineTo(x + k + 7, 3);
+          }
+          g.stroke();
+          g.restore();
+        }
+      }
+      // le rail d'acier
+      g.fillStyle = '#9a96a8';
+      g.fillRect(0, 0, T, 4);
+      g.fillStyle = '#e8e6f2';
+      g.fillRect(0, 0, T, 1.4);
+      g.fillStyle = '#4a4656';
+      g.fillRect(0, 3.4, T, 1.2);
+      // les butoirs, aux bouts
+      for (const [on, x] of [[left, 2], [right, T - 14]]) {
+        if (!on) continue;
+        roundRectPath(g, x, -16, 12, 16, 2);
+        g.fillStyle = '#d83a3a';
+        g.fill();
+        g.strokeStyle = '#5a1010';
+        g.lineWidth = 1.2;
+        g.stroke();
+        g.fillStyle = '#ffffff';
+        g.fillRect(x + 1, -11, 10, 4);
+      }
+    });
+  }
+
+  // Le panneau « HOP ! » au-dessus des traverses jaunes (x : le début des traverses jaunes ; rail : le haut des rails) :
+  // un poteau, et une pancarte jaune qui clignote doucement, avec une flèche qui monte.
+  function hopSign(ctx, x, rail, t) {
+    const y = rail - 118;
+    ctx.fillStyle = '#5a3a1e';
+    ctx.fillRect(x - 3, y + 20, 6, rail - y - 20);
+    const glow = 0.5 + 0.5 * Math.sin(t * 6);
+    ctx.save();
+    ctx.shadowColor = `rgba(255,220,60,${0.4 + 0.5 * glow})`;
+    ctx.shadowBlur = 10;
+    roundRectPath(ctx, x - 30, y - 4, 60, 26, 6);
+    ctx.fillStyle = '#ffd23a';
+    ctx.fill();
+    ctx.restore();
+    roundRectPath(ctx, x - 30, y - 4, 60, 26, 6);
+    ctx.strokeStyle = '#231a1a';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#231a1a';
+    ctx.font = '700 15px Fredoka, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('HOP !', x - 6, y + 9);
+    // la flèche qui monte vers la droite
+    ctx.beginPath();
+    ctx.moveTo(x + 15, y + 15);
+    ctx.lineTo(x + 24, y + 4);
+    ctx.lineTo(x + 24, y + 10);
+    ctx.moveTo(x + 24, y + 4);
+    ctx.lineTo(x + 18, y + 4);
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+  }
+
+  // Un poteau de bois sous les rails, de y0 jusqu'à y1 (dans la lave, son bout est tout noirci).
+  function trestle(ctx, x, y0, y1) {
+    ctx.fillStyle = '#5a3a1e';
+    ctx.fillRect(x - 4, y0, 8, y1 - y0);
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    ctx.fillRect(x - 3, y0, 2, y1 - y0);
+    ctx.strokeStyle = 'rgba(40,20,8,0.6)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let y = y0 + 40; y < y1 - 10; y += 48) {
+      ctx.moveTo(x - 4, y);
+      ctx.lineTo(x + 4, y + 3);
+    }
+    ctx.stroke();
   }
 
   // ---------- Les plaques de glace du Glacier Fumant ----------
@@ -4807,6 +5059,71 @@ const Scenery = (() => {
       }
     },
 
+    // La Mine d'Obsidienne : le fond du Cœur du Volcan (les cascades de lave au loin), un peu plus sombre, avec les vieux
+    // étais de bois de la mine (deux poteaux et une poutre), des lanternes qui pendent et se balancent, et de grands
+    // éclats d'obsidienne qui brillent.
+    mine(ctx, cx, cy, t) {
+      BG.volcano(ctx, cx, cy, t);
+      ctx.fillStyle = 'rgba(16,6,22,0.4)';
+      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+      // des éclats d'obsidienne, au fond
+      forEachItem(cx * 0.4, 330, 71, (x, i, h) => {
+        const by = 470 - cy * 0.1;
+        const s = 0.7 + h * 0.6;
+        ctx.fillStyle = '#1a1226';
+        ctx.beginPath();
+        ctx.moveTo(x - 50 * s, by + 80);
+        ctx.lineTo(x - 22 * s, by - 90 * s);
+        ctx.lineTo(x + 4 * s, by - 130 * s);
+        ctx.lineTo(x + 30 * s, by - 60 * s);
+        ctx.lineTo(x + 52 * s, by + 80);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = `rgba(170,150,255,${0.18 + 0.12 * Math.sin(t * 1.2 + i * 2)})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x - 22 * s, by - 90 * s);
+        ctx.lineTo(x + 4 * s, by - 130 * s);
+        ctx.lineTo(x + 30 * s, by - 60 * s);
+        ctx.stroke();
+      });
+      // les étais de bois, et les lanternes qui pendent à leur poutre
+      forEachItem(cx * 0.6, 300, 73, (x, i, h) => {
+        const top = 70 + h * 40 - cy * 0.25;
+        const w = 120 + h * 50;
+        ctx.fillStyle = '#3a2616';
+        ctx.fillRect(x - w / 2, top, 14, VIEW_H - top);
+        ctx.fillRect(x + w / 2 - 14, top, 14, VIEW_H - top);
+        ctx.fillRect(x - w / 2 - 12, top - 14, w + 24, 16);
+        ctx.fillStyle = 'rgba(255,190,120,0.12)';
+        ctx.fillRect(x - w / 2 + 2, top, 3, VIEW_H - top);
+        ctx.fillRect(x - w / 2 - 12, top - 14, w + 24, 3);
+        const sw = Math.sin(t * 1.4 + i) * 0.12;
+        const lx = x + Math.sin(sw) * 40;
+        const ly = top + Math.cos(sw) * 40;
+        ctx.strokeStyle = '#2a1a10';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(x, top + 2);
+        ctx.lineTo(lx, ly);
+        ctx.stroke();
+        // (la lueur de la lanterne : toujours la même, gardée en mémoire)
+        ctx.drawImage(sprite('mineGlow', 92, 92, (g) => {
+          const gl = g.createRadialGradient(46, 46, 2, 46, 46, 46);
+          gl.addColorStop(0, 'rgba(255,210,120,0.45)');
+          gl.addColorStop(1, 'rgba(255,170,60,0)');
+          g.fillStyle = gl;
+          g.fillRect(0, 0, 92, 92);
+        }), lx - 46, ly + 8 - 46, 92, 92);
+        roundRectPath(ctx, lx - 6, ly, 12, 16, 3);
+        ctx.fillStyle = '#ffd27a';
+        ctx.fill();
+        ctx.strokeStyle = '#4a2a10';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      });
+    },
+
     // La grotte : parois violettes, cristaux qui brillent au fond, stalactites et vers luisants.
     cave(ctx, cx, cy, t) {
       sky(ctx, [[0, '#140c26'], [0.5, '#24183e'], [1, '#1a1030']]);
@@ -5580,6 +5897,57 @@ const Scenery = (() => {
           ctx.fill();
         }
       }
+    } else if (theme === 'mine') {
+      if (v < 0.3) {
+        // un éclat d'obsidienne tout brillant
+        ctx.fillStyle = '#1e1630';
+        ctx.beginPath();
+        ctx.moveTo(-6, 0);
+        ctx.lineTo(-3, -12 - v * 10);
+        ctx.lineTo(4, -8 - v * 6);
+        ctx.lineTo(6, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = `rgba(200,185,255,${0.5 + 0.4 * Math.sin(t * 3 + v * 20)})`;
+        ctx.fillRect(-2, -9 - v * 6, 1.5, 5);
+      } else if (v < 0.42) {
+        // une pioche oubliée, appuyée contre un caillou
+        ctx.rotate(-0.5);
+        ctx.fillStyle = '#8a5a32';
+        ctx.fillRect(-1.5, -20, 3, 20);
+        ctx.strokeStyle = '#9a96a8';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-9, -16);
+        ctx.quadraticCurveTo(0, -23, 9, -16);
+        ctx.stroke();
+      } else if (v < 0.5) {
+        // une petite lanterne posée par terre
+        const a = 0.7 + 0.3 * Math.sin(t * 4 + v * 30);
+        const gl = ctx.createRadialGradient(0, -8, 1, 0, -8, 22);
+        gl.addColorStop(0, `rgba(255,210,120,${0.5 * a})`);
+        gl.addColorStop(1, 'rgba(255,170,60,0)');
+        ctx.fillStyle = gl;
+        circlePath(ctx, 0, -8, 22);
+        ctx.fill();
+        roundRectPath(ctx, -5, -14, 10, 14, 2);
+        ctx.fillStyle = '#ffd27a';
+        ctx.fill();
+        ctx.strokeStyle = '#4a2a10';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      } else {
+        // un petit cristal de lave qui brille
+        const a = 0.6 + 0.4 * Math.sin(t * 3 + v * 20);
+        ctx.fillStyle = `rgba(255,${120 + Math.floor(v * 80)},60,${a})`;
+        ctx.beginPath();
+        ctx.moveTo(-4, 0);
+        ctx.lineTo(-1, -10 - v * 6);
+        ctx.lineTo(4, 0);
+        ctx.closePath();
+        ctx.fill();
+      }
     } else if (theme === 'volcano') {
       // cristal qui brille
       const a = 0.6 + 0.4 * Math.sin(t * 3 + v * 20);
@@ -6147,7 +6515,7 @@ const Scenery = (() => {
     windmill, millPlank, rain,
     lightningRod, lightningRodSky, lighthouse,
     THEMES, PAD, setScale, groundSprite, screeSprite, boulderSprite, brickSprite, lutinSprite, plugSprite, platformSprite, thornSprite,
-    iceSprite, steamVent: (ctx, x, y, t, v) => Art.steamPuffs(ctx, x, y, t, v),
+    iceSprite, steamVent: (ctx, x, y, t, v) => Art.steamPuffs(ctx, x, y, t, v), obsidianSprite, railSprite, trestle, hopSign,
     rainbowSprite, bounceSprite, capSprite, capRim, stalkSprite, puddle, drawLavaRun, drawChocoRun, drawBackground, decor, fluffyCloud, cornerRect,
     drawMudRun, mudMist, stilt, cabinSprite, CABIN_H, ropeBridge,
     trunkSprite, crown, riverBed, drawWaterRun, reeds, burrowCell, burrowSunbeam, burrowLantern,

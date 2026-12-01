@@ -31,7 +31,14 @@
 //   la glace + : on y saute avec un peu plus d'élan, qu'on garde en l'air ; en s'y posant avec de l'élan, on dérape
 //     en freinant (jusqu'au bord, parfois : on tombe alors avec ce qui reste d'élan) ;
 //   les éboulis > ("glissades") : on glisse jusqu'en bas sans pouvoir s'arrêter (plus ou moins vite), on saute en
-//     gardant son élan, un rocher arrête, un trou fait tomber.
+//     gardant son élan, un rocher arrête, un trou fait tomber ;
+//   la Mine d'Obsidienne : les rails : (comme une planche), l'obsidienne 8 (solide) et les faux murs 7 (on passe à
+//     travers), les poissons de lave 2 (comptés comme de la lave), les radeaux de pierre 6 (comme une planche, mais on
+//     en saute un peu plus bas : ils se sont enfoncés ; on ne s'y pose pas tout au bord), et les wagonnets 5 : on n'y
+//     monte qu'à leur gare (en tombant dedans), on s'y laisse emporter jusqu'au butoir (et de là, il nous ramène à la
+//     gare), et on en saute à leur vitesse, en gardant son élan en l'air : le wagonnet la lance haut (CART.hop, un saut
+//     toujours entier, même pour une enfant qui lâche le bouton tout de suite) ; juste avant les traverses jaunes, on
+//     ne saute pas (le jeu garde le saut pour elles, voir Wagon.jumpCheck).
 //   Ces modèles ont été comparés au vrai moteur, saut par saut (mode full, difficulté Gentil) : ils tombent juste,
 //   sauf quand ça se joue à un pixel près (le bord d'un champignon ou d'une plaque de glace).
 //
@@ -96,6 +103,11 @@ const ICE = { acc: 650, dec: 300, turn: 760 * K.brake, top: 1.1, airAcc: 1100, a
 const VINE = { min: 40, push: 720 * K.push, damp: 0.2, max: 1.15, jump: 900 * K.jump, wait: 0.5, hold: 0.14 };
 const MILL = { r: 160, hang: 10, plankW: 96, turn: +(option('mill') || 7), steps: 40 };
 const PLATFORM = { w: 3 * T, range: 3 * T, period: 4.6, steps: 7 };
+// la Mine d'Obsidienne : les wagonnets (comme CART dans js/entities.js) ; un radeau de pierre s'enfonce quand on est
+// dessus (sink : de combien plus bas on compte qu'elle saute ; en vrai, de 0 à 16 pixels, selon le temps qu'elle y passe)
+const CART = { w: 64, speed: 600, acc: 1000, bed: 16, air: 320, hop: 1200, zone: 110 };
+CART.hopT = (2 * CART.hop) / G;
+const RAFT_SINK = { kid: 12, easy: 10, full: 4 }[mode];
 
 const approach = (v, target, step) => (v < target ? Math.min(target, v + step) : Math.max(target, v - step));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -107,14 +119,31 @@ const rows = lv.map.length, cols = lv.map[0].length;
 const errs = [];
 lv.map.forEach((row, r) => { if (row.length !== cols) errs.push(`ligne ${r} : ${row.length} colonnes au lieu de ${cols}`); });
 const grid = lv.map.map((row) => row.split(''));
+// (la Mine d'Obsidienne : un poisson de lave nage dans la lave ; un wagonnet est sur ses rails, la case du dessous)
+const carts = [];
+grid.forEach((row, r) => row.forEach((ch, c) => {
+  if (ch === '2') row[c] = '~';
+  if (ch === '5') { row[c] = '.'; carts.push({ c, r: r + 1 }); }
+}));
 // (hors de la carte : des murs sur les côtés, du ciel au-dessus, et en dessous le vide, ou la terre d'un terrier)
 const at = (c, r) => (r < 0 ? '.' : r >= rows ? (lv.terrier ? '#' : ' ') : c < 0 || c >= cols ? '#' : grid[r][c] || '.');
-const SOLID = '#BMLFKCSu+';
+// (8 : l'obsidienne du labyrinthe, solide ; 7 : un faux mur, on passe à travers ; : les rails et 6 un radeau de pierre,
+// sur lesquels on se tient comme sur une planche)
+const SOLID = '#BMLFKCSu+8';
 const LUTIN = 'LKFCS';
 const solid = (c, r) => SOLID.includes(at(c, r));
-const ledge = (c, r) => '-=ncz'.includes(at(c, r));
+const ledge = (c, r) => '-=ncz:6'.includes(at(c, r));
 const floor = (c, r) => solid(c, r) || ledge(c, r);
 const id = (c, r) => r * cols + c;
+// Un radeau de pierre (les 6 côte à côte) est un peu moins large que ses cases (3 pixels de chaque côté), et on ne s'y
+// pose qu'en le chevauchant d'au moins 3 pixels (comme Player.checkPlatforms) : 6 pixels depuis le bord de ses cases.
+function raftOk(x, c, r) {
+  if (at(c, r) !== '6') return true;
+  let a = c, b = c;
+  while (at(a - 1, r) === '6') a--;
+  while (at(b + 1, r) === '6') b++;
+  return x + W > a * T + 6 && x < (b + 1) * T - 6;
+}
 const boxSolid = (x, y) => {
   for (let r = Math.floor(y / T); r <= Math.floor((y + H - 0.01) / T); r++) {
     for (let c = Math.floor(x / T); c <= Math.floor((x + W - 0.01) / T); c++) if (solid(c, r)) return true;
@@ -130,7 +159,8 @@ function hurt(x, y) {
   for (let r = r0; r <= r1; r++) {
     for (let c = c0; c <= c1; c++) {
       const ch = at(c, r);
-      if (ch === '~' && y + H > r * T + (at(c, r - 1) === '~' ? 0 : 20)) return true;
+      // (à côté d'un radeau, sous son dessus : la lave)
+      if ((ch === '~' || ch === '6') && y + H > r * T + (at(c, r - 1) === '~' ? 0 : 20)) return true;
       if (ch === '_' && y + H > r * T + 14) return true;
       if (ch === '^' && y + H > r * T + 16) return true;
       if (ch === 'v' && y < r * T + 34) return true;
@@ -281,6 +311,29 @@ for (let r = 0; r < rows; r++) {
     }
   }
 }
+// Les wagonnets (la Mine d'Obsidienne, comme Wagon dans js/entities.js) : chacun roule sur ses rails, de sa gare
+// jusqu'au butoir. Il ne roule que quand Malice est dedans : on n'y monte qu'à sa gare (j = 0 : board), on s'y laisse
+// emporter jusqu'au butoir, d'où il nous ramène à la gare. Un endroit toutes les demi-cases ; v : sa vitesse à cet
+// endroit (il accélère depuis la gare) : en sautant, on part à cette vitesse, et on garde son élan en l'air.
+carts.forEach((cart, k) => {
+  let a = cart.c, b = cart.c;
+  while (at(a - 1, cart.r) === ':') a--;
+  while (at(b + 1, cart.r) === ':') b++;
+  const x0 = a * T, x1 = (b + 1) * T;
+  // (au bout, le vide ? comme Wagon.gapAfter)
+  const gap = !floor(b + 1, cart.r) && !floor(b + 1, cart.r + 1) && !solid(b + 1, cart.r - 1);
+  const home = clamp(cart.c * T + T / 2 - CART.w / 2, x0 + 4, x1 - CART.w - 4);
+  const end = Math.max(home, x1 - CART.w - 4);
+  const y = cart.r * T - CART.bed;
+  const base = movers.length;
+  const n = Math.max(1, Math.ceil((end - home) / (T / 2)));
+  const carrier = { kind: 'cart', src: [cart.c, cart.r - 1], rhythm: 'cart' + k, w: CART.w, x1, gap };
+  for (let j = 0; j <= n; j++) {
+    const x = home + ((end - home) * j) / n;
+    const v = Math.min(CART.speed, Math.sqrt(2 * CART.acc * (x - home)));
+    movers.push({ i: base + j, j, kind: 'cart', src: carrier.src, x, y, w: CART.w, carrier, clocks: [0], next: [j < n ? base + j + 1 : base], v, board: j === 0 });
+  }
+});
 const PERIOD = { mill: MILL.turn, platform: PLATFORM.period };
 
 // ---------------------------------------------------------------------
@@ -326,12 +379,16 @@ function steer(vx, dir, s) {
   const against = dir && Math.sign(vx) === -dir;
   // l'image où elle saute, elle a encore les pieds par terre : sur les éboulis, sur la glace, sur le sol
   if (s.ground) {
+    // (d'un wagonnet : elle part à sa vitesse)
+    if (s.air === 'cart') { s.ground = false; return vx; }
     s.ground = false;
     if (s.air === 'slide') return approach(vx, slideSpeed(s.k, dir), SLIDE.acc * DT);
     if (s.air === 'ice') return approach(vx, dir * RUN * ICE.top, (!dir ? ICE.dec : against ? ICE.turn : ICE.acc) * DT);
     return approach(vx, dir * RUN, (dir ? GROUND.acc : GROUND.dec) * (against ? 1.6 : 1) * DT);
   }
   if (s.air === 'slide' && Math.abs(vx) > REAL_RUN * 0.7) return dir ? approach(vx, slideSpeed(s.k, dir), SLIDE.air * DT) : vx;
+  // (sautée d'un wagonnet qui roule : elle garde son élan, ← et → le changent un peu)
+  if (s.air === 'cart' && Math.abs(vx) > REAL_RUN * 0.7) return dir ? approach(vx, dir * Math.max(CART.speed, Math.abs(vx)), CART.air * DT) : vx;
   if (s.boost > 0 && Math.abs(vx) > RUN && (dir === 0 || dir === Math.sign(vx))) {
     s.boost -= DT;
     return approach(vx, Math.sign(vx) * RUN, 260 * DT);
@@ -352,7 +409,8 @@ function sim(x, y, plan, touched) {
   // (still) : on suppose qu'on a attendu le bon moment.
   const rhythm = plan.onMover ? plan.onMover.carrier.rhythm : null;
   const close = (m) => Math.abs(m.x - x) < 16 * T && Math.abs(m.y - y) < 24 * T;
-  const still = movers.length ? movers.filter((m) => m.carrier.rhythm !== rhythm && close(m)) : movers;
+  // (un wagonnet : seulement à sa gare, où il attend)
+  const still = movers.length ? movers.filter((m) => m.carrier.rhythm !== rhythm && close(m) && (m.kind !== 'cart' || m.board)) : movers;
   const moving = rhythm ? carriers.filter((cr) => cr.rhythm === rhythm && close(cr.at(plan.clock))) : [];
   // (les lianes qu'elle peut croiser : pas plus de 10 cases au-dessus d'elle, mais aussi loin en dessous qu'elle peut tomber)
   const nearVines = vines.length ? vines.filter((v) => Math.abs(v.x - x) < 16 * T && y < v.y + v.len + 10 * T) : vines;
@@ -379,10 +437,12 @@ function sim(x, y, plan, touched) {
     if (vy > 0) {
       const r = Math.floor((y + H) / T);
       let land = false;
-      for (let c = c0; c <= c1; c++) if ((solid(c, r) && !underScree(x, y, c, r)) || (ledge(c, r) && prevBottom <= r * T + 0.5)) land = true;
+      for (let c = c0; c <= c1; c++) if ((solid(c, r) && !underScree(x, y, c, r)) || (ledge(c, r) && prevBottom <= r * T + 0.5 && raftOk(x, c, r))) land = true;
       if (land) return landOn(x, r, vx, t, s);
       for (const m of still) {
-        if (prevBottom > m.y + 0.5 || y + H < m.y || x + W <= m.x + 6 || x >= m.x + m.w - 6) continue;
+        // (un wagonnet qui attend à sa gare : comme Player.checkPlatforms, un pied dedans suffit)
+        const e = m.kind === 'cart' ? 3 : 6;
+        if (prevBottom > m.y + (m.kind === 'cart' ? 8 : 0.5) || y + H < m.y || x + W <= m.x + e || x >= m.x + m.w - e) continue;
         return hurt(x, m.y - H) || boxSolid(x, m.y - H) ? null : { mover: m.i, x, t };
       }
       // (comme Player.checkPlatforms, avec un peu de marge : pas tout au bord de la planche)
@@ -746,11 +806,34 @@ function exploreCell(n, k) {
   }
   // sauter (de trois endroits de la case ; pas d'un endroit où l'on serait dans un mur, ou avec déjà un pied sur
   // un champignon)
+  // (d'un radeau de pierre : il s'est un peu enfoncé, elle saute d'un peu plus bas)
+  const sunk = at(n.c, n.r + 1) === '6' ? RAFT_SINK : 0;
   for (const off of [-8, 10, 28]) {
     const x = n.c * T + off;
     if (hurt(x, y) || boxSolid(x, y) || springUnder(x, n.r + 1)) continue;
-    jumpFrom(k, x, y, iceUnder(x, n.r + 1) ? icePlans : plans, null, 'jump');
+    if (sunk && at(Math.floor((x + W / 2) / T), n.r + 1) !== '6') continue;
+    jumpFrom(k, x, y + sunk, iceUnder(x, n.r + 1) ? icePlans : plans, null, 'jump');
   }
+}
+
+// Dans un wagonnet (la Mine d'Obsidienne) : on se laisse emporter jusqu'au bout des rails (et de là, il nous ramène à
+// sa gare), ou on saute, à sa vitesse (on ne peut pas en descendre autrement).
+const cartPlans = plans.filter((p) => p.vx0 === 0);
+function exploreCart(m, k) {
+  const x = m.x + m.w / 2 - W / 2, y = m.y - H;
+  // (là où le wagonnet passe sous un plafond trop bas, il ne nous emporte pas)
+  if (hurt(x, y) || boxSolid(x, y)) return;
+  collect([id(Math.floor((x + W / 2) / T), Math.floor((y + 10) / T)), id(Math.floor((x + W / 2) / T), Math.floor((y + H - 10) / T))]);
+  for (const j of m.next) {
+    addEdge(k, MBASE + j, { kind: 'ride' });
+    todo.push({ mover: j });
+  }
+  // (juste avant les traverses jaunes, le saut attend : comme Wagon.jumpCheck ; d'un wagonnet qui roule, il la lance
+  // haut, jamais plus haut que le haut du niveau)
+  const d = m.carrier.x1 - (m.x + m.w / 2);
+  if (m.carrier.gap && m.v >= 200 && d > CART.zone && d - (CART.w / 2 + 4) <= CART.speed * CART.hopT + 12) return;
+  const hop = m.v > 200 ? { vy0: -Math.min(CART.hop, Math.sqrt(2 * G * Math.max(0, y))) } : {};
+  jumpFrom(k, x, y, cartPlans, Object.assign({ vx0: m.v, air: m.v > 0 ? 'cart' : null, onMover: m, clock: 0 }, hop), 'jump');
 }
 
 // Depuis un endroit d'une planche qui bouge : on se laisse emporter, on saute, on tombe du bord.
@@ -829,7 +912,7 @@ while (todo.length) {
   const k = keyOf(n);
   if (reach.has(k)) continue;
   reach.add(k);
-  if (n.mover !== undefined) exploreMover(movers[n.mover], k);
+  if (n.mover !== undefined) (movers[n.mover].kind === 'cart' ? exploreCart : exploreMover)(movers[n.mover], k);
   else if (n.slide) exploreSlide(n, k);
   else exploreCell(n, k);
 }
@@ -895,7 +978,7 @@ if (flowers !== lv.talk.length) console.log(`FLEURS : ${flowers} T pour ${lv.tal
 const all = lv.map.join('');
 const letters = (set) => [...set].filter((ch) => all.includes(ch)).join(' ');
 const unknown = [];
-if (letters('EORDWVYUmhsfa01')) unknown.push(`les ennemis (${letters('EORDWVYUmhsfa01')})`);
+if (letters('EORDWVYUmhsfa01234')) unknown.push(`les ennemis (${letters('EORDWVYUmhsfa01234')})`);
 if (all.includes('A')) unknown.push('les stalactites (A)');
 if (lv.boss) unknown.push('le boss');
 if (lv.storms && lv.storms.length) unknown.push('les éclairs');

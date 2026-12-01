@@ -763,6 +763,30 @@ const Music = (() => {
     return S.out({ drumV: 0.5 });
   }
 
+  // 5-2. La Mine d'Obsidienne : la marche du Cœur du Volcan devient une chanson de mineurs, plus lente : la mélodie au
+  // marimba (comme des pioches sur la pierre), le tuba une octave plus bas, la contrebasse en pizzicati sur les temps,
+  // des coups d'enclume (le bloc) sur 2 et 4, et l'orgue tout doucement en pédale. Au refrain, les cuivres reprennent la
+  // mélodie, avec le glockenspiel en écho (les éclats d'obsidienne qui brillent).
+  function volcanoMine() {
+    const S = new Song({ bpm: 112, mode: MINOR });
+    const PEDAL = [[[0, 3.95, 'P']]];
+    const STEPS = [[[0, 0.45, 'R'], [1, 0.45, '5L'], [2, 0.45, 'R'], [3, 0.45, '5L']]];
+    const D = [[[0, 'k', 0.6], [2, 'k', 0.45], [1, 'b', 0.75], [3, 'b', 0.75], [1.5, 'h', 0.25], [3.5, 'h', 0.25]]];
+    const FILL = [[0, 'k'], [1, 'b', 0.7], [1.5, 'b', 0.6], [2, 't', 0.8], [2.5, 't', 0.9], [3, 'b', 0.8], [3.5, 'b']];
+    const base = (p) => {
+      p.pattern('bass', 'pizz', 0.2, STEPS);
+      p.pattern('pedal', 'organ', 0.04, PEDAL, { bassOct: 2 });
+      p.drums(D, { fill: FILL });
+    };
+    const echo = (p) => p.melody('echo', 'glock', 0.04, { delay: 0.5, oct: 1, top: true });
+    S.part(SECT.I, (p) => { p.melody('lead', 'marimba', 0.22); base(p); });
+    S.part(SECT.A, (p) => { p.melody('lead', 'marimba', 0.22); p.melody('low', 'tuba', 0.12, { oct: -1, top: true }); base(p); });
+    S.part(SECT.A, (p) => { p.melody('lead', 'marimba', 0.22); p.melody('low', 'tuba', 0.12, { oct: -1, top: true }); echo(p); base(p); });
+    S.part(SECT.B, (p) => { p.melody('lead', 'brass', 0.17); echo(p); base(p); });
+    S.part(SECT.C2, (p) => { p.melody('lead', 'marimba', 0.22); p.melody('oct', 'brass', 0.1, { oct: -1, top: true }); base(p); });
+    return S.out({ drumV: 0.6 });
+  }
+
   // Victoire : grande marche triomphale, un ton plus haut (ré majeur), avec la vraie fin du morceau.
   function victory() {
     const S = new Song({ bpm: 140, key: 2 });
@@ -941,6 +965,7 @@ const Music = (() => {
     'boss-aigle': bossEagle(),
     'badge-grappin': swingJazz(),
     volcano: volcano(),
+    'volcano-mine': volcanoMine(),
     victory: victory(),
     cave: cave(),
     sky: sky(),

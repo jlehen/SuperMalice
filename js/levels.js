@@ -54,6 +54,20 @@
 //      la difficulté, puis tombent)
 //   1  pingouin grincheux : il se dandine ; quand il voit Malice devant lui, « ! », il plonge sur le ventre et glisse
 //      vers elle (très loin sur la glace) : on saute par-dessus. Debout, on lui saute dessus : il redevient gentil
+//   :  rails (la Mine d'Obsidienne : on marche dessus, et on les traverse par dessous, comme une planche ; au-dessus du
+//      vide, une charpente de bois les porte ; un butoir à chaque bout, et des traverses jaunes juste avant un bout
+//      qui donne sur le vide : c'est là qu'il faut sauter du wagonnet)
+//   5  wagonnet, posé sur les rails de la case du dessous : on saute dedans, il roule vers la droite jusqu'au bout de ses
+//      rails (puis il revient à sa gare) ; on en sort en sautant, avec tout son élan (voir Wagon)
+//   6  radeau de pierre : les 6 côte à côte, dans la rangée de la surface d'une rivière de lave (la lave continue
+//      dessous) ; il s'enfonce doucement quand Malice est dessus (voir Raft)
+//   8  obsidienne : la pierre noire toute brillante d'un labyrinthe (solide)
+//   7  faux mur d'obsidienne : un passage secret (on passe à travers ; il s'efface quand Malice entre). Pour une cachette,
+//      des 7 tout autour des bonbons : les cases du milieu, avec leurs bonbons, sont cachées aussi
+//   2  poisson de lave, dans la case de la surface de la lave : après des bulles, il jaillit en arc et replonge un peu plus
+//      loin (par-dessus un pilier d'une case de large, s'il y en a un), puis revient (voir LavaFish)
+//   3  golem d'obsidienne (il dort ; si Malice court tout près, il se réveille et marche vers elle : voir Golem)
+//   4  taupe mineuse (elle pousse son wagonnet sur son sol ; quand sa lampe éclaire Malice, elle fonce : voir MoleMiner)
 //   J  liane : elle pend du haut de la première case J, aussi longue que les J les uns sous les autres (mettre du
 //      bois ou un champignon juste au-dessus). On l'attrape en sautant dessus, on se balance avec ← →, et on saute
 //      pour se lancer (tous les personnages)
@@ -5329,6 +5343,305 @@ const LEVELS = [
           '..D..................####.....######',
           '######...............####.....######',
           '######~~~~~~~~~~~~~~~####~~~~~######',
+        ],
+      },
+    ],
+  },
+  {
+    world: 5,
+    name: "La Mine d'Obsidienne",
+    theme: "mine",
+    music: "volcano-mine",
+    intro: "Dans la mine, ça roule !",
+    // des wagonnets sur leurs rails (5 sur les rails :), des rivières de lave et leurs radeaux de pierre qui s'enfoncent
+    // (6), un labyrinthe de pierre noire toute brillante (8) et ses passages secrets (7), et trois ennemis : les poissons
+    // de lave (2), les golems d'obsidienne (3) et les taupes mineuses (4). Treize tableaux, de plus en plus durs, chacun
+    // avec son idée ; dans la seconde moitié, les dangers s'enchaînent. Au bout des rails, les trous sont trop larges
+    // pour la marche ou la course : il faut sauter du wagonnet. Les ennemis sont loin des drapeaux et des fleurs.
+    talk: [
+      "Bienvenue dans la Mine d'Obsidienne, Malice\u00a0! Ici, les mineurs creusent la pierre noire du volcan, celle qui brille comme un miroir. Et attention\u00a0: ça roule, ça saute et ça ronfle de partout\u00a0!",
+      "Un wagonnet\u00a0! Saute dedans\u00a0: il file tout seul jusqu'au bout des rails. Là-bas, le trou est bien trop large pour sauter à pied… Quand il roule sur les traverses jaunes, sous le panneau HOP\u00a0!, saute\u00a0: le wagonnet te lance tout là-bas\u00a0! Et si tu ne sautes pas, pas de panique\u00a0: il tape le butoir, bonk\u00a0!, et te ramène tout doucement à la gare.",
+      "Chut… Tu vois les bulles, dans la lave\u00a0? C'est un poisson de lave qui va bondir, d'un bord à l'autre du trou\u00a0! Attends qu'il replonge, puis saute vite au pilier suivant. Et si tu atterris sur sa tête, il redevient tout gentil.",
+      "Une rivière de lave, et des radeaux de pierre\u00a0! Quand tu montes dessus, ils s'enfoncent tout doucement… Quand le bord devient rouge et que ça fume, vite, saute sur le suivant\u00a0!",
+      "Chut\u00a0! Des golems d'obsidienne font la sieste. Ils ont l'oreille fine\u00a0: si tu cours, ou si tu sautes de tout là-haut, boum, ils se réveillent\u00a0! Descends tranquillement, marche par marche. Un golem debout te barre le chemin\u00a0: saute-lui sur la tête\u00a0!",
+      "Une taupe mineuse\u00a0! Quand sa lampe t'éclaire, elle fonce avec son wagonnet jusqu'au bord de son palier. Saute par-dessus… ou saute sur son casque\u00a0: elle redevient toute gentille\u00a0!",
+      "Deux voies\u00a0! Le wagonnet du bas va droit dans le mur… Saute sur la voie du haut, et monte dans l'autre wagonnet\u00a0! Attention\u00a0: au bout, un golem dort juste là où tu vas retomber. Freine tout de suite, et s'il se réveille, saute-lui sur la tête\u00a0!",
+      "Les rapides\u00a0! Les radeaux sont tout petits, et les poissons de lave sautent par-dessus… juste au-dessus de ta tête. Reste bien au milieu du radeau, et quand tu vois des bulles, attends que le poisson soit passé avant de sauter\u00a0!",
+      "Le labyrinthe d'obsidienne\u00a0! Il y a deux étages, des culs-de-sac, et des golems qui dorment dans les couloirs\u00a0: ni course, ni grand saut\u00a0! Regarde bien les murs\u00a0: ceux qui scintillent un tout petit peu ne sont pas de vrais murs… Ce sont des passages secrets\u00a0!",
+      "Un pont de rails au-dessus de la lave, en petits morceaux… et sur chaque morceau, une taupe mineuse\u00a0! Quand elle fonce, saute par-dessus, ou sur son casque. Au bout, elle souffle\u00a0: « Ouf\u00a0! ». C'est le moment de sauter au morceau suivant\u00a0!",
+      "Les rails passent au-dessus du lac des poissons de lave\u00a0! Avant de monter dans le wagonnet, regarde bien les bulles\u00a0: attends que les poissons replongent, et vas-y\u00a0! (En roulant, tu peux aussi sauter par-dessus.) Et chut… un golem dort tout près de la gare.",
+      "La grande descente\u00a0! Des wagonnets à la suite, et des trous tout grands entre eux. Sur les traverses jaunes, saute… et hop, sur les rails d'après\u00a0! Monte dans le wagonnet suivant, et c'est reparti\u00a0!",
+      "Bravo, Malice\u00a0! Tu as traversé toute la Mine d'Obsidienne. Les mineurs t'applaudissent… enfin, ils applaudiraient, s'ils n'avaient pas les pattes pleines de cailloux\u00a0!",
+    ],
+    tableaux: [
+      {
+        nom: "L'entrée de la mine",
+        // on entre dans la mine : des caisses, un petit trou de lave, un bloc lutin
+        map: [
+          '............................................',
+          '............................................',
+          '............................................',
+          '............................................',
+          '............................................',
+          '............................................',
+          '............................................',
+          '...................BLB......................',
+          '............................................',
+          '.......................B..........ooo.......',
+          '..P...T.....o.o.o.....BB.........#####......',
+          '############################..##############',
+          '############################~~##############',
+          '############################~~##############',
+        ],
+      },
+      {
+        nom: "Le premier wagonnet",
+        // un wagonnet sur des rails au-dessus de la lave : au bout, un trou bien trop large pour la course ; on saute
+        // du wagonnet sur les traverses jaunes (une fleur explique le butoir), et des bonbons dessinent le saut
+        map: [
+          '..................................................................',
+          '..................................................................',
+          '....................................o.............................',
+          '.................................o.....o..........................',
+          '..................................................................',
+          '..................................................................',
+          '..................................................................',
+          '..................................................................',
+          '..................................................................',
+          '........5...............................................y.........',
+          '.!.T..:::::::::::::::::::::::::........................###........',
+          '##################............................o.o..###############',
+          '##################~~~~~~~~~~~~~~~~~~~~~~~~~#######################',
+          '##################~~~~~~~~~~~~~~~~~~~~~~~~~#######################',
+        ],
+      },
+      {
+        nom: "Les poissons de lave",
+        // une rivière de lave et ses piliers de pierre : dans chaque trou, un poisson de lave bondit en arc d'un
+        // bord à l'autre (il croise le saut de Malice : on attend qu'il replonge)
+        map: [
+          '..................................................',
+          '..................................................',
+          '..................................................',
+          '..................................................',
+          '..................................................',
+          '..................................................',
+          '..................................................',
+          '..................................................',
+          '............o....o....y....o......................',
+          '..................................................',
+          '.!T.........##...##...##...##.............o.o.....',
+          '#########~~~##2~~##~~2##2~~##~~2##################',
+          '#########~~~##~~~##~~~##~~~##~~~##################',
+          '#########~~~##~~~##~~~##~~~##~~~##################',
+        ],
+      },
+      {
+        nom: "La rivière aux radeaux",
+        // des radeaux de pierre sur une rivière de lave : ils s'enfoncent doucement sous les pieds
+        map: [
+          '..................................................',
+          '..................................................',
+          '..................................................',
+          '..................................................',
+          '..................................................',
+          '..................................................',
+          '..................................................',
+          '.............................y....................',
+          '................o........o........o...............',
+          '..................................................',
+          '.!..T.............................................',
+          '########~~666~~666~~66~~666~~66~~666~~666~~#######',
+          '########~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#######',
+          '########~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#######',
+        ],
+      },
+      {
+        nom: "Le grand escalier des golems",
+        // des marches d'obsidienne, et des golems qui dorment au pied des marches : on descend marche par
+        // marche (sauter de tout là-haut fait boum, et les réveille), sans courir
+        map: [
+          '..........................................................................',
+          '..........................................................................',
+          '..........................................................................',
+          '..........................................................................',
+          '..........................................................................',
+          '..........................................................................',
+          '..........................................................................',
+          '...............o.o...................y.................o..................',
+          '............88888888..............8888888..............B..................',
+          '...........888888888.............888888888............BB..................',
+          '.!..T.....8888888888--.....3....88888888888....3....oBBB-...3.............',
+          '##########################################################################',
+          '##########################################################################',
+          '##########################################################################',
+        ],
+      },
+      {
+        nom: "Les taupes sur les paliers",
+        // trois paliers de roche, chacun avec sa taupe mineuse qui pousse son wagonnet d'un bord à l'autre
+        map: [
+          '..............................................................',
+          '..............................................................',
+          '..............................................................',
+          '..............................................................',
+          '..............................o.o.............................',
+          '..............................................................',
+          '................o..................4........o.................',
+          '..........................##############......................',
+          '.....................4....##############.......4..............',
+          '............########################################..........',
+          '.!..T.......########################################....o.o...',
+          '##############################################################',
+          '##############################################################',
+          '##############################################################',
+        ],
+      },
+      {
+        nom: "D'un wagonnet à l'autre",
+        // deux voies l'une au-dessus de l'autre : le wagonnet du bas va droit dans le mur, on saute sur la voie du
+        // haut ; au bout, un grand trou, et un golem qui dort là où l'on retombe (il faut freiner tout de suite)
+        map: [
+          '.......................................................................................',
+          '.......................................................................................',
+          '.............................................................o.........................',
+          '..........................................................o.....o......................',
+          '.......................................................................................',
+          '............................................o.o........................................',
+          '.......................................................................................',
+          '.......................................................................................',
+          '....................................!...5..............................................',
+          '...................................###::::::::::::::::::...............................',
+          '.!.T.....5.........................###....................................3.......o.o..',
+          '######.::::::::::::::::::::::::::::###..............................###################',
+          '######################################~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~###################',
+          '######################################~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~###################',
+        ],
+      },
+      {
+        nom: "Les rapides de lave",
+        // des radeaux tout petits sur les rapides, et des poissons de lave qui sautent par-dessus, juste au-dessus
+        // de la tête : on reste au milieu du radeau qui s'enfonce, et on saute dès que le poisson est passé
+        map: [
+          '..................................................................',
+          '..................................................................',
+          '..................................................................',
+          '..................................................................',
+          '..................................................................',
+          '..................................................................',
+          '..................................................................',
+          '..................................................................',
+          '..................o...............y...............o...............',
+          '..................................................................',
+          '.!T...............##..............##..............##.........o....',
+          '########~~66~~66~~##~~66~266~~66~~##~266~~66~266~~##~266~~########',
+          '########~~~~~~~~~~##~~~~~~~~~~~~~~##~~~~~~~~~~~~~~##~~~~~~########',
+          '########~~~~~~~~~~##~~~~~~~~~~~~~~##~~~~~~~~~~~~~~##~~~~~~########',
+        ],
+      },
+      {
+        nom: "Le labyrinthe d'obsidienne",
+        // un vrai labyrinthe sur deux étages : en bas, un couloir bas et son golem, qui finit contre un mur
+        // (un passage secret) ; en haut, la cachette (derrière un mur qui scintille), un autre golem, et un
+        // plancher qui scintille aussi : un passage secret qui passe au-dessus du dernier golem
+        map: [
+          '......................................................................',
+          '......................................................................',
+          '......................................................................',
+          '......8888888888888888888888888888888888888888888888888888888888......',
+          '......87777....................................................8......',
+          '......87o.o..............................o.....................8......',
+          '......87oQo.......o.o.o........................3........o.o....8......',
+          '......88888...8888888888888888888888...8888888888888888888887778......',
+          '...................8888888888888......................................',
+          '............8.................77....---.........o.....................',
+          '.!.T.......88.........o..3..o.77.........3.....888....3.....y.....o...',
+          '######################################################################',
+          '######################################################################',
+          '######################################################################',
+        ],
+      },
+      {
+        nom: "Le pont des taupes",
+        // des petits morceaux de rails au-dessus de la lave, et sur chacun une taupe qui pousse son wagonnet : on
+        // saute au morceau suivant pendant qu'elle souffle
+        map: [
+          '..................................................................',
+          '..................................................................',
+          '..................................................................',
+          '..................................................................',
+          '..................................................................',
+          '..................................................................',
+          '..................................................................',
+          '...................o..........o..........y..........o.............',
+          '..................................................................',
+          '..........................4..........4..........4.................',
+          '..!..T....::::::::...::::::::...::::::::...::::::::...............',
+          '##########............................................############',
+          '##########~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~############',
+          '##########~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~############',
+        ],
+      },
+      {
+        nom: "Le wagonnet au-dessus du lac",
+        // des rails au-dessus d'un lac de lave, où des poissons sautent à travers les rails : on attend à la gare
+        // qu'ils replongent, ou on saute par-dessus en roulant (et un golem dort près de la gare : on y va sans courir)
+        map: [
+          '............................................................................',
+          '............................................................................',
+          '.......................................................o....................',
+          '....................................................o.....o.................',
+          '............................................................................',
+          '..............................o.o...........................................',
+          '............................................................................',
+          '............................................................................',
+          '............................................................................',
+          '....................5.......................................................',
+          '.!T...........3..::::::::::::::::::::::::::::::::::......................o..',
+          '######################............................................o...######',
+          '######################~~~~2~~~~~2~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#############',
+          '######################~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#############',
+        ],
+      },
+      {
+        nom: "La grande descente en wagonnet",
+        // trois wagonnets à la suite, chacun plus bas que l'autre, et un îlot au milieu : on saute de l'un à
+        // l'autre par-dessus les grands trous
+        map: [
+          '.............................................................................................................',
+          '................................o.o..................................................................o.o.....',
+          '.............................................................................................................',
+          '.................................................................o.o.........................................',
+          '.............................................................................................................',
+          '.............................................................................................................',
+          '.............................................................................................................',
+          '.............................................................................................................',
+          '...........5......................................................................5..........................',
+          '..........::::::::::::::::::.............5......................................:::::::::::::::::............',
+          '..!..T...#####.........................::::::::::::::::::::::..................######........................',
+          '##############............................................................!...#######........................',
+          '##############~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~############~~~~~~~~~~~~~~~~~~~~~~~~',
+          '##############~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~############~~~~~~~~~~~~~~~~~~~~~~~~',
+        ],
+      },
+      {
+        nom: "La sortie de la mine",
+        // la sortie : une dernière fleur, et l'arrivée
+        map: [
+          '....................................',
+          '....................................',
+          '....................................',
+          '....................................',
+          '....................................',
+          '....................................',
+          '....................................',
+          '....................................',
+          '....................................',
+          '....................................',
+          '.!....T.......o.o.o.........G.......',
+          '####################################',
+          '####################################',
+          '####################################',
         ],
       },
     ],

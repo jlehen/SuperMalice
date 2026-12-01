@@ -640,6 +640,71 @@ Les gros yeux, comme les grenouilles et les petits nuages, restent sur place pen
      : le stage n'est pas sur leur chemin, mais pour l'essai (`?stage=grappin&perso=licorne`), les anneaux
      disparaissent et des plateformes apparaissent (`sansBadges`), avec d'autres phrases pour les fleurs.
 5. **Le Cœur du Volcan** — 5-1 **Le Cœur du Volcan** : la lave partout… et le bébé oiseau à sauver ! (avec Malice, il faut utiliser les deux badges)
+   - 5-2 **La Mine d'Obsidienne** (le mélange voulu par Alice) : une vieille mine dans le volcan (`theme: "mine"` : la
+     roche sombre du Cœur du Volcan, et au fond les étais de bois des mineurs, leurs lanternes qui se balancent, de
+     grands éclats d'obsidienne qui brillent). Trois idées s'y mêlent. Les **wagonnets sur rails** (`5` sur les rails
+     `:`) : on saute dedans, il démarre tout seul (« Clac ! ») et file jusqu'au bout de ses rails, bien plus vite qu'une
+     course ; on n'en sort qu'en sautant, et alors il nous **lance** très haut et très loin, avec toute sa vitesse
+     (un saut toujours entier, même en lâchant le bouton tout de suite). Au bout des rails, les trous sont **trop larges
+     pour la marche ou la course** : il faut le wagonnet. Juste avant un bout qui donne sur le vide, les **traverses
+     sont jaunes et noires**, avec une large bande jaune sous les rails et un panneau « HOP ! », et le bord du wagonnet
+     clignote en jaune : c'est là qu'il faut sauter. Un saut **un peu trop tôt** ne fait jamais tomber : il est gardé
+     pour les traverses jaunes (jusqu'à 0,45 s avant en Gentil, 0,3 s en Classique, 0,2 s en Difficile ; plus tôt
+     encore, Malice se tient au bord : « Pas encore ! ») ; un peu trop tard, juste après le butoir, ça marche encore
+     (0,3 s en Gentil, 0,15 s en Classique, 0,1 s en Difficile). Sinon, le wagonnet tape le butoir (« Bonk ! »),
+     s'arrête, et revient tout doucement à sa gare (la première fois, une bulle dit « Saute sur les traverses
+     jaunes ! », et la fleur du premier wagonnet explique le butoir). En Bébé, tous les sauts trop tôt sont gardés pour
+     les traverses jaunes, et le butoir lance Malice par-dessus le trou. Les mêmes wagonnets partout, à la même vitesse ;
+     dedans, on se tient au bord à deux mains (pas de pouvoir). Les **rivières de lave et leurs radeaux de pierre**
+     (`6`) : dès qu'on est dessus, un radeau s'enfonce doucement ; quand son bord rougit et qu'il fume, vite, au suivant
+     (il remonte quand on en descend ; en Bébé, on peut y rester 4 secondes, en Classique un peu plus de 2). Le
+     **labyrinthe de pierre noire toute brillante** (`8`), avec ses **passages secrets** (`7`) : des faux murs (et un
+     faux plancher) exactement pareils, avec une toute petite fissure, et de temps en temps une étoile qui scintille
+     dessus ; on passe à travers, et ils s'effacent (« Un passage secret ! »).
+     Trois nouveaux ennemis. Les **poissons de lave** (`2`), orange et rouges, l'air fâché : des bulles montent et
+     font « blop » là où ils vont jaillir, puis ils bondissent **en arc** hors de la lave, à peu près à la hauteur d'un
+     saut de Malice, d'un bord à l'autre de leur trou de lave (2 ou 3 cases plus loin), ou par-dessus un radeau ou un
+     pilier tout fin (3 ou 4 cases plus loin), et reviennent au saut suivant. Toujours au même rythme, quoi que fasse
+     Malice : **pour les éviter**, on attend qu'ils replongent, puis on passe (sur un radeau, on attend au milieu : le
+     poisson passe au-dessus de la tête) ; **pour s'en débarrasser**, on leur saute sur la tête quand ils retombent (ou
+     on leur lance le caramel, les chips, un pouvoir qui renverse) : ils refroidissent, tout roses, et replongent en
+     faisant des petits cœurs. Touchée en plein saut au-dessus de la lave, Malice repart en arc vers le dernier endroit
+     sûr (ou la terre ferme, le radeau le plus proche) : un poisson ne la jette jamais dans la lave. Les **golems
+     d'obsidienne** (`3`), de gros bonshommes de pierre noire toute brillante, qui font la sieste assis (des « z »
+     s'envolent) : **pour les éviter**, on passe devant eux (et à travers eux, tout tassés) en marchant ; si on court
+     tout près (ou qu'on roule, qu'on écrase le sol, qu'on passe en wagonnet, qu'on **retombe de plus de deux
+     rangées** : boum !), « ! », ils se lèvent en s'étirant : debout, ils **barrent le chemin** (ils ne font pas encore
+     mal), puis marchent vers Malice, lourdement, sans jamais tomber d'un bord, et finissent par se rendormir ; après
+     avoir fait mal, ils rient et se rassoient. **Pour s'en débarrasser**, on leur saute sur la tête quand ils sont
+     debout : ils se rassoient en souriant, un cœur rose qui brille dans la poitrine, et restent là, gentils ; sauter sur
+     la tête d'un golem qui dort… le réveille (« Hein ?! »). Les **taupes mineuses** (`4`), avec leur casque jaune, leur
+     lampe et de toutes petites lunettes, qui poussent leur wagonnet plein de pierres brillantes d'un bout à l'autre de
+     leur sol : quand leur lampe éclaire Malice devant elles, « ! », la lampe clignote, puis elles foncent jusqu'au bout
+     de leur sol, soufflent (« Ouf ! ») et repartent dans l'autre sens. **Pour les éviter**, on saute par-dessus ;
+     **pour s'en débarrasser**, on leur saute sur le casque (ou dans le wagonnet) : elles éteignent leur lampe,
+     s'assoient dans leur wagonnet et font coucou (le caramel les colle, les chips les rendent trop grosses pour courir).
+     Les trois restent sur place pendant qu'on lit une fleur. En Bébé, les poissons attendent plus longtemps sous la
+     lave et leurs bulles montent plus longtemps ; les golems ont le sommeil lourd (la course ne les réveille pas, seuls
+     les grands bruits), entendent moins loin, se lèvent plus lentement et marchent moins vite ; les taupes voient
+     Malice de plus loin (quand elle marche vers elles, elles foncent alors qu'elle est encore loin) et foncent moins
+     vite : ce n'est jamais plus dur. Treize tableaux, chacun avec son idée, de plus en plus durs, et dans la seconde
+     moitié les dangers s'enchaînent (le robot met un peu moins de 3 minutes) : l'entrée de la mine (des caisses, un
+     petit trou de lave), le premier wagonnet (au bout des rails, 12 cases de lave ; des bonbons dessinent le saut), les
+     poissons de lave (une rivière et ses piliers : dans chaque trou, un poisson bondit d'un bord à l'autre), la rivière
+     aux radeaux, le grand escalier des golems (des marches d'obsidienne et une pile de caisses, des golems au pied des
+     marches : on descend marche par marche, par les planches, sans boum), les taupes sur les paliers (trois paliers de
+     roche, une taupe sur chacun), d'un wagonnet à l'autre (le wagonnet du bas va droit dans un mur : on saute sur la
+     voie du haut et dans son wagonnet ; au bout, un grand trou, et un golem qui dort là où l'on retombe : il faut
+     freiner tout de suite), les rapides de lave (des radeaux tout petits, des poissons qui sautent par-dessus, et des
+     îlots de roche où souffler), le labyrinthe d'obsidienne (deux étages et des choix : en bas, tout droit, un couloir
+     bas et son golem finit contre un mur… qui est un passage secret ; on peut aussi monter à l'étage par un trou du
+     plancher, où un mur qui scintille cache **la cachette**, avec ses bonbons et un gros œil bonbon, puis redescendre
+     par une planche, ou continuer jusqu'au bout et tomber à travers un faux plancher, après le dernier golem), le pont
+     des taupes (des petits morceaux de rails au-dessus de la lave, une taupe sur chacun : on saute au suivant pendant
+     qu'elle souffle), le wagonnet au-dessus du lac (des poissons sautent à travers les rails : on attend à la gare
+     qu'ils replongent, ou on saute par-dessus en roulant ; et un golem dort près de la gare), la grande descente en
+     wagonnet (trois wagonnets à la suite, chacun deux rangées plus bas, par-dessus des trous de 12 cases, et un îlot
+     avec un drapeau au milieu) et la sortie. Quatorze drapeaux.
 
 **Le retour à la maison** (débloqué quand on a sauvé le bébé oiseau) : le bébé oiseau voyage sur la casquette
 de Malice, pépie de temps en temps, et c'est lui qui donne les conseils.
@@ -798,6 +863,9 @@ Chaque danger lui fait quelque chose de différent quand elle perd de l'énergie
 | Hérisson de roche qui roule | « Badaboum ! » roulée dans une **boule de cailloux** (on la voit toute petite qui tourne dedans), elle en ressort **aplatie comme une crêpe**, les bras et les jambes écartés comme une étoile de mer, toute grise de poussière ; puis elle se regonfle d'un coup : « **Pop !** » (elle peut rebouger dès qu'elle est sortie de la boule, toute plate) |
 | Pingouin grincheux qui glisse | « Wiiii ! » elle part en **toboggan sur le ventre**, les bras tendus devant elle, toute blanche de neige, jusqu'à s'arrêter (sur la glace, elle va bien plus loin ; au bord d'un trou, elle s'arrête toujours) ; elle se relève, et son **nez devient tout rouge**, qui brille un peu… « Ah… ah… **Atchoum !** » : elle **éternue des flocons de neige**, deux fois (elle peut rebouger dès qu'elle est relevée) |
 | Stalactite de glace | une grosse bosse soulève sa casquette, comme les ronces qui pendent |
+| Poisson de lave | « Ouille, ça brûle ! » **les fesses et les cheveux en feu** : des flammes sur les fesses et sur la tête, les cheveux dressés, elle saute partout en se tenant les fesses à deux mains, toute rouge, et ça fume des deux côtés (deux petits bonds sur place, tout seuls : « Aïe ! », « Ouille ! ») ; puis les flammes s'éteignent. Touchée en plein saut au-dessus de la lave, elle repart d'abord en arc vers un endroit sûr |
+| Golem d'obsidienne | « Hé ! » dans son ventre tout lisse et brillant, **son reflet lui tire la langue** (et le golem rit : « Ho ho ho ! ») ; Malice **boude** : tournée de l'autre côté, les bras croisés, le nez en l'air et les yeux fermés, un petit nuage tout gribouillé au-dessus de la tête, « Hmpf ! », puis elle repart |
+| Taupe mineuse | « Oups ! » elle tombe **la tête la première dans le wagonnet**, les jambes en l'air qui gigotent, et la taupe l'emmène un peu plus loin (« Hop, dans le wagonnet ! », jamais jusqu'au bord d'un trou) ; elle en sort d'une cabriole, **éblouie par la lampe** : des étoiles dans les yeux, elle **marche en zigzag, les bras tendus** (« Que de lumière ! »), puis on peut de nouveau la diriger |
 | Pierre de lave (le Bord du Cratère) | toute noire de suie, cheveux en pétard, elle tousse des petits nuages : « Kof kof ! » (comme les morceaux du cube) |
 | Maman Aigle qui pique (ou qui passe en rase-mottes) | comme le sanglier : « Wouaaah ! », projetée en l'air, elle tourne comme une toupie et retombe la tête en bas ; si elle portait un œuf, elle le lâche (il ne se casse jamais) ; en Classique et en Difficile, ses brindilles s'éparpillent, ou le dernier morceau du dessin s'envole |
 
@@ -879,7 +947,9 @@ La légende est en haut du fichier (`#` = sol, `~` = lave, `w` = flaque d'eau, `
 `x` = l'axe des ailes d'un moulin à vent (tout autour, rien de solide), `a` = petit nuage grognon,
 `z` = paratonnerre (une plaque de métal qu'on traverse par dessous, et qui grésille de temps en temps), `%` = bouchon en
 chocolat (seul un éclair lancé avec le bocal le fait fondre), `>` = éboulis (la pente de cailloux où l'on glisse),
-`0` = hérisson de roche, `+` = plaque de glace (on y glisse), `1` = pingouin grincheux, `i` = lucioles, `j` = fleur-lanterne,
+`0` = hérisson de roche, `+` = plaque de glace (on y glisse), `1` = pingouin grincheux, `:` = rails, `5` = wagonnet (sur
+les rails du dessous), `6` = radeau de pierre (à la surface de la lave), `8` = obsidienne (le mur du labyrinthe), `7` = faux
+mur (un passage secret), `2` = poisson de lave, `3` = golem d'obsidienne, `4` = taupe mineuse, `i` = lucioles, `j` = fleur-lanterne,
 `J` = liane, `q` = écureuil, `k` = nid, `p` = le nid secret de l'oisillon qui donne une vie…). Un niveau peut avoir un terrier
 secret sous terre (`terrier` : voir la légende), se passer la nuit (`dark: "nuit"`, avec un grand champ éclairé
 par la lune : `clairDeLune`), monter tout en haut d'un arbre creux (`grimpe`, `tronc`, `couronne` : voir le Vieux Chêne),
@@ -897,7 +967,8 @@ de la lave, et la `cachette` est un gros nuage de vapeur ; voir le Défi de la M
 ou monter au bord d'un cratère qui gronde (`theme: "cratere"`, et `volcan` : les colonnes `[début, fin]` où il crache
 des pierres de lave, `[début, fin, n]` pour en cracher `n` de plus, `[début, fin, n, k]` pour gronder plus souvent
 (`k` fois l'écart habituel) ; `glacons` : les stalactites en glace ; `nid` : le grand nid de Maman Aigle dans le décor ;
-voir le Bord du Cratère).
+voir le Bord du Cratère), ou dans une mine (`theme: "mine"` : des rails `:` et leurs wagonnets `5`, des rivières de lave
+avec leurs radeaux `6`, des murs d'obsidienne `8` et des faux murs `7` ; voir la Mine d'Obsidienne).
 Il suffit de modifier les lettres et de recharger la page.
 
 **Les tableaux.** Un long niveau peut s'écrire en petits morceaux, les `tableaux`, posés bout à bout de gauche à
@@ -916,7 +987,10 @@ niveau de `LEVELS`, 1 le suivant…). L'outil essaie tous les sauts de Malice en
 et dit si l'arrivée est atteinte, quels bonbons sont hors d'atteinte, et s'il y a des culs-de-sac. Il connaît le
 sol, les plateformes, la lave, les ronces, l'eau, les nénuphars, les pissenlits et les courants d'air, et tout ce
 qu'on rencontre dans les mondes 2 à 4 : les champignons qui font rebondir, les plateformes qui bougent et les
-planches des moulins (on suppose qu'on attend le bon moment pour y monter), les lianes, la glace et les éboulis.
+planches des moulins (on suppose qu'on attend le bon moment pour y monter), les lianes, la glace et les éboulis,
+et au monde 5 les wagonnets (on y monte à leur gare, on s'y laisse emporter, on en saute avec leur élan : il nous
+lance haut, et juste avant les traverses jaunes, le saut attend), les radeaux
+de pierre (on en saute un peu plus bas, ils se sont enfoncés), les rails, l'obsidienne et les faux murs.
 Il ne connaît pas les ennemis, ni ce qui dépend du moment (les éclairs, le vent, l'eau qui monte, les pierres de
 lave, les paratonnerres qui grésillent), ni les badges : à chaque fois, il rappelle sur une ligne « non modélisé
 dans ce niveau » ce dont son verdict ne tient pas compte. `easy` (par défaut) garde de la marge, `full` saute comme
@@ -1024,6 +1098,7 @@ On peut ajouter `&difficulte=bebe`, `&difficulte=classique` ou `&difficulte=diff
   | Le combat contre Maman Aigle | une grande chevauchée dans le ciel, comme un galop de chevaux ailés : en ré mineur et en 4/4, le rythme pointé qui galope, la mélodie au cor (les cuivres) qui sonne la charge, les cordes qui galopent dessous (« ta-ta-tam »), les timbales, et la harpe qui monte en glissando à chaque fin de mesure, comme un coup d'ailes ; au refrain, la flûte s'envole une octave plus haut ; à la fin, le glockenspiel en écho, comme une boîte à musique. Quand Malice chante sa berceuse, la musique s'arrête : « Au clair de la lune », tout doucement, au célesta et à la harpe |
   | Stage de la Moustache-Grappin | jazz swing, walking bass, substitution de triton |
   | Le Cœur du Volcan | marche épique en mineur, pédale d'orgue, timbales |
+  | La Mine d'Obsidienne | la même marche devenue une chanson de mineurs, plus lente : la mélodie au marimba (comme des pioches sur la pierre), le tuba une octave plus bas, la contrebasse en pizzicati, des coups d'enclume sur 2 et 4, l'orgue tout doucement en pédale ; au refrain, les cuivres reprennent la mélodie, et le glockenspiel en écho (les éclats d'obsidienne qui brillent) |
   | La Grotte aux Cristaux | do mineur, lent et mystérieux : la mélodie au célesta revient en écho, bourdon d'orgue, gouttes d'eau |
   | La Montagne des Nuages | ballade planante en fa majeur, flûte de pan, harpe en arpèges, nappes de cordes, carillon à vent |
   | Le Monde des Bonbons | polka de fête foraine : orgue de barbarie, tuba « oum-pa », glockenspiel, wood-blocks |

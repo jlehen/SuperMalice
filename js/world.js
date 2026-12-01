@@ -6,10 +6,17 @@ const LUTIN_BLOCKS = 'LFKCS';
 const PLUG = '%';
 // la glace du Glacier Fumant : un bloc solide où l'on glisse (voir ICE_PHYS dans entities.js, et iceUnder)
 const ICE = '+';
+// la Mine d'Obsidienne : les murs de pierre noire toute brillante du labyrinthe (solides), les faux murs des passages
+// secrets (on passe à travers : ils s'effacent quand Malice entre, voir findSecrets), et les rails des wagonnets (on
+// marche dessus, et on les traverse par dessous, comme une planche : voir Wagon)
+const OBSIDIAN = '8';
+const SECRET = '7';
+const RAIL = ':';
 // u : bloc magique du Lutin (il disparaît tout seul)
-const isSolidCh = (ch) => ch === '#' || ch === 'B' || ch === 'M' || ch === 'u' || ch === ICE || ch === PLUG || LUTIN_BLOCKS.includes(ch);
-// plateformes qu'on traverse par dessous : planche, nuage… pont arc-en-ciel, ou paratonnerre (le Phare sur la Falaise)
-const isLedgeCh = (ch) => ch === '-' || ch === '=' || ch === 'z';
+const isSolidCh = (ch) => ch === '#' || ch === 'B' || ch === 'M' || ch === 'u' || ch === ICE || ch === PLUG || ch === OBSIDIAN || LUTIN_BLOCKS.includes(ch);
+// plateformes qu'on traverse par dessous : planche, nuage… pont arc-en-ciel, paratonnerre (le Phare sur la Falaise), ou
+// rails (la Mine d'Obsidienne)
+const isLedgeCh = (ch) => ch === '-' || ch === '=' || ch === 'z' || ch === RAIL;
 // l'eau de la rivière (la Rivière aux Nénuphars)
 const WATER = '_';
 // les éboulis de la Grande Glissade : une case où passe la pente de cailloux (voir "glissades" et findScree)
@@ -247,6 +254,29 @@ class World {
           case 'h': this.enemies.push(new Hedgehog(this, mx - 20, by - 30)); break;
           // le Glacier Fumant : un pingouin grincheux (ses pieds sur le sol de la case du dessous)
           case '1': this.enemies.push(new GrumpyPenguin(this, mx, by)); break;
+          // la Mine d'Obsidienne : un poisson de lave (dans la case de la surface de la lave, qui continue dessous), un
+          // golem d'obsidienne et une taupe mineuse (leurs pieds sur le sol de la case du dessous), un wagonnet (posé sur
+          // les rails de la case du dessous), un radeau de pierre (les 6 côte à côte, à la surface de la lave)
+          case '2':
+            this.enemies.push(new LavaFish(this, mx, r));
+            this.tiles[r][c] = '~';
+            keep = true;
+            break;
+          case '3': this.enemies.push(new Golem(this, mx, by)); break;
+          case '4': this.enemies.push(new MoleMiner(this, mx, by)); break;
+          case '5': this.platforms.push(new Wagon(this, mx, c, r + 1)); break;
+          case '6': {
+            if (c === 0 || def.map[r][c - 1] !== '6') {
+              let e = c;
+              while (e + 1 < this.cols && def.map[r][e + 1] === '6') e++;
+              this.platforms.push(new Raft(this, x, (e + 1) * TILE, r));
+            }
+            this.tiles[r][c] = '~';
+            keep = true;
+            break;
+          }
+          case SECRET: keep = true; break;
+          case OBSIDIAN: keep = true; break;
           case ICE: this.ice = true; keep = true; break;
           // la Grande Glissade : un hérisson de roche, posé sur la pente (sa case reste des éboulis), ou sur le sol de la
           // case du dessous
@@ -350,7 +380,14 @@ class World {
       // (les pingouins grincheux, eux, regardent du côté où elle arrive : ils sont tous loin des drapeaux, et une bosse ou
       // un trou les sépare du drapeau d'avant)
       if (e instanceof GrumpyPenguin) e.dir = e.cx < start.x ? 1 : -1;
+      // (la Mine d'Obsidienne : les taupes mineuses et les golems aussi ; la lampe d'une taupe éclaire là où elle va)
+      if (e instanceof MoleMiner || e instanceof Golem) e.dir = e.cx < start.x ? 1 : -1;
     }
+    // la Mine d'Obsidienne : les passages secrets (les faux murs 7 qui se touchent, voir findSecrets), et les poteaux
+    // de bois sous les rails qui passent au-dessus du vide (voir findTrestles)
+    this.secrets = this.findSecrets();
+    this.trestles = this.findTrestles();
+    this.hops = this.findHops();
     // les paratonnerres (chaque suite de z côte à côte), numérotés de bas en haut
     this.rods = this.findRods();
     // le Glacier Fumant : les fumerolles, là où la glace touche la roche chaude (voir findVents)
@@ -391,7 +428,7 @@ class World {
   // (sinon Malice attraperait sans sauter celles qui flottent juste au-dessus de sa tête).
   treatY(kind, c, r) {
     const below = this.tileAt(c, r + 1);
-    if (isSolidCh(below) || below === '-' || below === 'z') return (r + 1) * TILE - ITEM_SIZE[kind] / 2 - 3;
+    if (isSolidCh(below) || below === '-' || below === 'z' || below === RAIL) return (r + 1) * TILE - ITEM_SIZE[kind] / 2 - 3;
     return r * TILE + TILE / 2;
   }
 
@@ -730,7 +767,7 @@ class World {
   // Une plateforme qu'on voit (seulement celles dont on connaît la taille : les autres sont toujours dessinées ; les
   // planches du moulin regardent elles-mêmes si on voit le moulin).
   platformSeen(pl) {
-    return !(pl instanceof MovingPlatform || pl instanceof LilyPad) || this.onScreen(pl, 120);
+    return !(pl instanceof MovingPlatform || pl instanceof LilyPad || pl instanceof Wagon || pl instanceof Raft) || this.onScreen(pl, 120);
   }
 
   // ---------- Les Grands Arbres ----------
@@ -995,6 +1032,144 @@ class World {
   updateSlime(dt) {
     for (const s of this.slime) s.t += dt;
     if (this.slime.length && this.slime[0].t >= SLIME_TIME) this.slime = this.slime.filter((s) => s.t < SLIME_TIME);
+  }
+
+  // ---------- La Mine d'Obsidienne ----------
+  // Les passages secrets : chaque groupe de faux murs 7 qui se touchent. Ils ressemblent aux murs d'obsidienne (avec une
+  // petite fissure qui scintille, pour qui regarde bien), et sont dessinés par-dessus Malice : quand elle entre dedans,
+  // ils s'effacent (k : de 1, fermé, à 0), et restent un peu transparents une fois trouvés.
+  findSecrets() {
+    const out = [];
+    const seen = new Set();
+    for (let r = 0; r < this.rows; r++) {
+      for (let c = 0; c < this.cols; c++) {
+        if (this.tiles[r][c] !== SECRET || seen.has(r * this.cols + c)) continue;
+        const cells = [];
+        const stack = [[c, r]];
+        seen.add(r * this.cols + c);
+        while (stack.length) {
+          const [cc, rr] = stack.pop();
+          cells.push([cc, rr]);
+          for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const nc = cc + dc;
+            const nr = rr + dr;
+            if (nc < 0 || nr < 0 || nc >= this.cols || nr >= this.rows || this.tiles[nr][nc] !== SECRET || seen.has(nr * this.cols + nc)) continue;
+            seen.add(nr * this.cols + nc);
+            stack.push([nc, nr]);
+          }
+        }
+        // (une cachette : les cases vides au milieu des faux murs, là où sont posés les bonbons, sont cachées aussi)
+        const xs = cells.map((q) => q[0]);
+        const ys = cells.map((q) => q[1]);
+        const [c0, c1, r0, r1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+        const all = [];
+        for (let rr = r0; rr <= r1; rr++) {
+          for (let cc = c0; cc <= c1; cc++) if (!isSolidCh(this.tiles[rr][cc])) all.push([cc, rr]);
+        }
+        out.push({ cells: all, keys: new Set(all.map(([cc, rr]) => rr * this.cols + cc)), k: 1, found: false, inside: false, x0: c0 * TILE, y0: r0 * TILE, x1: (c1 + 1) * TILE, y1: (r1 + 1) * TILE });
+      }
+    }
+    return out;
+  }
+
+  updateSecrets(dt) {
+    const p = this.player;
+    for (const s of this.secrets) {
+      let inside = false;
+      if (!p.dead && p.x + p.w > s.x0 && p.x < s.x1 && p.y + p.h > s.y0 && p.y < s.y1) {
+        inside = s.cells.some(([c, r]) => p.x + p.w > c * TILE && p.x < (c + 1) * TILE && p.y + p.h > r * TILE && p.y < (r + 1) * TILE);
+      }
+      if (inside && !s.found) {
+        s.found = true;
+        Sound.sfx.secret();
+        this.popText(p.cx, p.y - 20, 'Un passage secret !', '#fff27a', 26);
+        for (let i = 0; i < 10; i++) {
+          this.spawn({ type: 'spark', x: p.cx + rand(-30, 30), y: p.y + rand(0, 50), vx: rand(-90, 90), vy: rand(-120, -20), life: 0.6, size: rand(3, 5), color: choose(['#c8b8ff', '#ffffff', '#9a7aff']) });
+        }
+      }
+      s.inside = inside;
+      s.k = approach(s.k, inside ? 0.15 : s.found ? 0.6 : 1, dt * (inside ? 3 : 1.2));
+    }
+  }
+
+  // Les faux murs, par-dessus Malice (et tout ce qui est caché derrière).
+  drawSecrets(ctx, camX, camY) {
+    for (const s of this.secrets) {
+      if (s.x1 < camX - 10 || s.x0 > camX + VIEW_W + 10 || s.y1 < camY - 10 || s.y0 > camY + VIEW_H + 10) continue;
+      ctx.save();
+      ctx.globalAlpha = s.k;
+      for (const [c, r] of s.cells) {
+        const inS = (cc, rr) => s.keys.has(rr * this.cols + cc) || this.obsidianAt(cc, rr);
+        const m = { t: !inS(c, r - 1), l: !inS(c - 1, r), r: !inS(c + 1, r), b: !inS(c, r + 1) };
+        ctx.drawImage(Scenery.obsidianSprite(m, Math.floor(hash2(c, r) * 4), true), c * TILE - Scenery.PAD, r * TILE - Scenery.PAD, TILE + Scenery.PAD * 2, TILE + Scenery.PAD * 2);
+      }
+      // (la petite fissure qui scintille : un éclat de lumière qui la parcourt de temps en temps)
+      if (!s.found) {
+        const ph = (this.t * 0.45 + hash(s.x0 * 0.01)) % 1;
+        if (ph < 0.25) {
+          const [c, r] = s.cells[Math.floor(hash(s.y0 * 0.013) * s.cells.length)];
+          const a = Math.sin((ph / 0.25) * Math.PI);
+          ctx.globalAlpha = 0.8 * a;
+          Art.star(ctx, c * TILE + 14 + hash(c) * 20, r * TILE + 12 + hash(r) * 20, 4 + 3 * a, this.t);
+        }
+      }
+      ctx.restore();
+    }
+  }
+
+  // De la pierre noire (un mur du labyrinthe ou un faux mur) dans cette case ?
+  obsidianAt(c, r) {
+    const ch = this.tileAt(c, r);
+    return ch === OBSIDIAN || ch === SECRET;
+  }
+
+  // Les poteaux de bois sous les rails qui passent au-dessus du vide (ou de la lave) : une colonne sur deux, ils
+  // descendent jusqu'au sol, ou jusque dans la lave (au plus 9 cases). { x, y0, y1 }
+  findTrestles() {
+    const out = [];
+    for (let r = 0; r < this.rows - 1; r++) {
+      for (let c = 0; c < this.cols; c++) {
+        if (this.tiles[r][c] !== RAIL) continue;
+        const below = this.tiles[r + 1][c];
+        if (isSolidCh(below) || below === RAIL) continue;
+        // (aux deux bouts, et une colonne sur deux entre les deux)
+        const left = this.tiles[r][c - 1] !== RAIL;
+        const right = this.tiles[r][c + 1] !== RAIL;
+        if (!left && !right && c % 2) continue;
+        let rr = r + 1;
+        while (rr < this.rows && rr - r < 10 && !isSolidCh(this.tiles[rr][c]) && this.tiles[rr][c] !== '~') rr++;
+        out.push({ x: c * TILE + (left ? 10 : right ? TILE - 10 : TILE / 2), y0: (r + 1) * TILE - 6, y1: rr * TILE + (this.tiles[rr] && this.tiles[rr][c] === '~' ? 30 : 4) });
+      }
+    }
+    return out;
+  }
+
+  // Les panneaux « HOP ! » : au début des traverses jaunes (les 3 dernières cases des rails qui donnent sur le vide,
+  // voir drawTiles et CART.zone). { x, y }
+  findHops() {
+    const out = [];
+    const flr = (c, r) => isSolidCh(this.tileAt(c, r)) || isLedgeCh(this.tileAt(c, r));
+    for (let r = 0; r < this.rows - 1; r++) {
+      for (let c = 0; c < this.cols; c++) {
+        if (this.tiles[r][c] !== RAIL || this.tileAt(c + 1, r) === RAIL) continue;
+        if (flr(c + 1, r) || flr(c + 1, r + 1)) continue;
+        let a = c;
+        while (c - a < 2 && this.tileAt(a - 1, r) === RAIL) a--;
+        out.push({ x: a * TILE + 4, y: r * TILE });
+      }
+    }
+    return out;
+  }
+
+  drawTrestles(ctx, camX) {
+    for (const tr of this.trestles) {
+      if (tr.x < camX - 40 || tr.x > camX + VIEW_W + 40) continue;
+      Scenery.trestle(ctx, tr.x, tr.y0, tr.y1);
+    }
+    for (const h of this.hops) {
+      if (h.x < camX - 60 || h.x > camX + VIEW_W + 60) continue;
+      Scenery.hopSign(ctx, h.x, h.y, this.t || 0);
+    }
   }
 
   // ---------- Le Glacier Fumant ----------
@@ -1346,6 +1521,7 @@ class World {
     this.updateUpdrafts(dt);
     this.updateSlime(dt);
     if (this.ice) this.updateVents(dt);
+    if (this.secrets.length) this.updateSecrets(dt);
     if (this.rain) this.updateRain(dt);
     this.updateLight(dt);
     for (const [k, v] of this.springs) {
@@ -2015,6 +2191,8 @@ class World {
     // la Crue : l'eau du fond (derrière tout ce qui bouge ; l'eau de devant est dessinée plus loin)
     if (this.flood) this.flood.draw(ctx, false);
     this.drawDecor(ctx, camX, camY);
+    // (la Mine d'Obsidienne : les poteaux de bois sous les rails, derrière tout)
+    if (this.trestles.length || this.hops.length) this.drawTrestles(ctx, camX);
     // les moulins à vent : la tour et les ailes (leurs planches sont dessinées avec les plateformes)
     for (const m of this.mills) {
       if (m.seen(camX)) m.draw(ctx);
@@ -2063,8 +2241,9 @@ class World {
     if (this.nest && this.onScreen({ x: this.nest.x - 130, y: this.nest.y - 100, w: 260, h: 120 })) Scenery.eagleNest(ctx, this.nest.x, this.nest.y);
     if (this.goal) this.goal.draw(ctx);
     // (les nénuphars qui flottent sont dessinés par-dessus l'eau, plus loin)
+    // (un wagonnet où Malice est assise est dessiné par-dessus elle : ses bords cachent ses jambes)
     for (const pl of this.platforms) {
-      if (!pl.onWater && this.platformSeen(pl)) pl.draw(ctx);
+      if (!pl.onWater && this.platformSeen(pl) && !(pl instanceof Wagon && pl.loaded)) pl.draw(ctx);
     }
     for (const a of this.anchors) {
       if (this.onScreen(a, 100)) a.draw(ctx);
@@ -2103,6 +2282,11 @@ class World {
     const hd = this.hideout;
     if (hd && hd.x1 + 64 > camX && hd.x0 - 64 < camX + VIEW_W) Scenery.hideout(ctx, hd.x0, hd.y0, hd.x1, hd.y1, hd.k, this.t, this.hideStyle);
     this.player.draw(ctx);
+    // (la Mine d'Obsidienne : le wagonnet où elle est assise, le wagonnet de la taupe mineuse où elle est tombée la tête
+    // la première, et les faux murs des passages secrets, par-dessus elle)
+    if (this.player.platform instanceof Wagon && this.player.platform.loaded) this.player.platform.draw(ctx);
+    if (this.player.carry && this.player.carry.drawFront) this.player.carry.drawFront(ctx);
+    if (this.secrets.length) this.drawSecrets(ctx, camX, camY);
     if (this.goal && this.goal.drawFront) this.goal.drawFront(ctx);
     for (const ec of this.eclairs) ec.drawWarning(ctx);
     for (const lb of this.bombs) {
@@ -2166,7 +2350,8 @@ class World {
         const ch = this.tiles[r][c];
         // (les troncs sont dessinés avant, avec le feuillage : voir drawTrunks)
         // (les plaques des paratonnerres aussi, avec leur pointe : voir LightningRod)
-        if (ch === '.' || ch === '~' || ch === '|' || ch === WATER || ch === 'z') continue;
+        // (et les faux murs des passages secrets, par-dessus Malice : voir drawSecrets)
+        if (ch === '.' || ch === '~' || ch === '|' || ch === WATER || ch === 'z' || ch === SECRET) continue;
         if (capped && (ch === '-' || ch === 'M')) continue;
         // (les ponts de corde du marais sont dessinés à part : voir drawBridges)
         if (ch === '=' && this.cabins) continue;
@@ -2184,6 +2369,21 @@ class World {
           const ice = (cc, rr) => rr >= this.rows || (cc >= 0 && cc < this.cols && (this.tiles[rr] ? isSolidCh(this.tiles[rr][cc]) && !LUTIN_BLOCKS.includes(this.tiles[rr][cc]) && this.tiles[rr][cc] !== 'B' : false));
           const m = { t: r === 0 || !ice(c, r - 1), l: !ice(c - 1, r), r: !ice(c + 1, r), b: !ice(c, r + 1) };
           img = Scenery.iceSprite(m, Math.floor(hash2(c, r) * 4));
+        } else if (ch === OBSIDIAN) {
+          // un mur de pierre noire toute brillante (la Mine d'Obsidienne) : ses bords là où il n'y a pas d'obsidienne
+          const m = { t: !this.obsidianAt(c, r - 1), l: !this.obsidianAt(c - 1, r), r: !this.obsidianAt(c + 1, r), b: !this.obsidianAt(c, r + 1) };
+          img = Scenery.obsidianSprite(m, Math.floor(hash2(c, r) * 4), false);
+        } else if (ch === RAIL) {
+          // des rails (la Mine d'Obsidienne) : sur le sol, du gravier dessous ; au-dessus du vide, une charpente de bois ;
+          // un butoir à chaque bout
+          // (les 3 dernières cases avant un bout qui donne sur le vide sont peintes en jaune et noir : c'est là qu'il
+          // faut sauter du wagonnet)
+          const below = this.tileAt(c, r + 1);
+          let e = c;
+          while (e - c < 3 && this.tileAt(e + 1, r) === RAIL) e++;
+          const flr = (cc, rr) => isSolidCh(this.tileAt(cc, rr)) || isLedgeCh(this.tileAt(cc, rr));
+          const zone = this.tileAt(e + 1, r) !== RAIL && !flr(e + 1, r) && !flr(e + 1, r + 1);
+          img = Scenery.railSprite(this.tileAt(c - 1, r) !== RAIL, this.tileAt(c + 1, r) !== RAIL, isSolidCh(below), Math.floor(hash2(c, r) * 3), zone);
         } else if (ch === 'B') {
           img = Scenery.brickSprite(th);
         } else if (LUTIN_BLOCKS.includes(ch)) {
@@ -2362,7 +2562,10 @@ class World {
         while (e + 1 <= c1 && this.tiles[r][e + 1] === '~' && (this.tileAt(e + 1, r - 1) !== '~') === surface) e++;
         let bottom = (r + 1) * TILE;
         if (r === this.rows - 1) bottom += 40;
-        run(ctx, c * TILE, (e + 1) * TILE, r * TILE, surface, bottom, this.t);
+        // (dans la Mine d'Obsidienne, la lave est un peu plus bas dans sa case, juste là où elle brûle les pieds : on voit
+        // bien les radeaux de pierre qui flottent dessus, et s'enfoncent)
+        const drop = surface && this.theme === 'mine' ? 10 : 0;
+        run(ctx, c * TILE, (e + 1) * TILE, r * TILE + drop, surface, bottom, this.t);
         // dans le noir de la grotte, la lave éclaire
         if (this.dark && surface) {
           for (let k = c; k <= e; k++) this.lights.push({ x: k * TILE + TILE / 2, y: r * TILE + 10, r: 95, a: 0.7 });
