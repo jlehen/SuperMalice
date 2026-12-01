@@ -4983,33 +4983,354 @@ const LEVELS = [
     name: "Le Cœur du Volcan",
     theme: "volcano",
     intro: "Sauve le bébé oiseau !",
+    // Le début d'origine (quatre tableaux), puis neuf tableaux qui ont chacun leur idée : la forge des Lutins (une
+    // maison de briques : on y entre par la porte, et l'on ressort par la cheminée, d'un super saut), les champignons
+    // qui ont chaud (on rebondit au-dessus de la lave), les battements du cœur (trois bosses de roche à passer d'un
+    // super saut, et des pierres de lave entre elles), le toboggan de cendres (on accroche l'anneau en glissant), le
+    // pont de glace (en arc, cassé en cinq morceaux), les fissures (un rocher fendu où l'on passe d'une roulade), la
+    // source d'eau chaude (de pierre en pierre : ici, on ne tombe que dans l'eau, plouf, alors on ose les grands
+    // sauts), les deux falaises (un super saut, puis on se balance à l'anneau) et le grand plongeon (du haut d'un
+    // rocher, on saute dans le vide et l'on accroche l'anneau en tombant) ; puis la fin d'origine, le bébé oiseau sur
+    // son rocher. Avec Malice, il faut les deux badges : le Super Saut et la Moustache-Grappin (et la roulade du tout
+    // premier stage). Au début, des ennemis ont changé de place ou sont partis (deux coccinelles volantes, une
+    // coccinelle, deux gros yeux, un Rubik's cube) : ils tiraient sur Malice immobile aux drapeaux, ou mordaient
+    // devant la fleur du grand mur.
     storms: [],
     talk: [
       "Tu y es presque ! J'entends le bébé oiseau qui appelle à l'aide !",
       "Ce mur est très haut ! Accroupis-toi et fais un super saut.",
       "Pour traverser cette lave, accroche ta moustache aux anneaux dorés !",
+      "Oh, une vieille forge\u00a0! Les Lutins y fabriquaient leurs blocs magiques. Entre par la porte, et cogne les blocs qui flottent. Pour ressortir, monte sur l'estrade, juste sous la cheminée, accroupis-toi et fais un super saut\u00a0!",
+      "Des champignons, dans le volcan\u00a0? Ils ont tellement chaud aux pieds qu'ils font rebondir tout ce qui les touche\u00a0! Saute sur le premier, et laisse-toi rebondir de l'un à l'autre, jusqu'au rocher du milieu. Si tu gardes le saut appuyé, tu montes jusqu'au plafond\u00a0!",
+      "Écoute\u00a0: boum… boum… C'est le cœur du volcan qui bat\u00a0! Chaque battement fait une grande bosse de roche\u00a0: accroupis-toi et fais un super saut par-dessus. Et quand il gronde, il crache des pierres de lave\u00a0: regarde les ombres par terre\u00a0!",
+      "Un toboggan de cendres\u00a0! Une fois dessus, tu glisses sans pouvoir t'arrêter, tout droit vers la lave… Pas de panique\u00a0: dès que l'anneau s'entoure de pointillés, accroche ta moustache\u00a0! Puis l'anneau suivant, et hop, sur le rebord.",
+      "Un pont de glace, au-dessus de la lave\u00a0! Ça fume, ça glisse… Saute bien avant le bout de chaque morceau, et freine en arrivant\u00a0! Le morceau du milieu est le plus haut\u00a0: prends ton élan.",
+      "Oh là là, ce gros rocher est tout fendu… et bien trop haut, même pour un super saut\u00a0! Les fissures sont toutes petites\u00a0: pour rouler dedans, {ROULADE}\u00a0! Et si un gros œil te barre le chemin, roule-lui dessous\u00a0: en boule, il ne te fait pas mal\u00a0!",
+      "Une source d'eau chaude, au cœur du volcan\u00a0! Ici, pas de lave\u00a0: si tu tombes, plouf, tu ressors sur la berge, toute mouillée, avec un cœur en moins. Alors ose les grands sauts\u00a0: du gros rocher, en courant, on peut sauter par-dessus deux pierres\u00a0!",
+      "Deux falaises, et un gouffre entre elles\u00a0! Grimpe sur la première d'un super saut. Puis accroche l'anneau, et balance-toi bien\u00a0: pousse du côté où tu vas, encore et encore… et quand l'anneau dit «\u00a0Hop\u00a0!\u00a0», saute\u00a0!",
+      "Le grand plongeon\u00a0! Grimpe tout en haut du rocher, avance jusqu'au bord, et laisse-toi tomber dans le vide… L'anneau est plus bas\u00a0: dès qu'il s'entoure de pointillés, accroche ta moustache, et balance-toi jusqu'à l'îlot. Puis un super saut, et on recommence\u00a0! Courage, Malice\u00a0: le bébé oiseau est juste derrière\u00a0!",
     ],
+    // les autres personnages n'ont ni le super saut, ni la moustache-grappin (les anneaux disparaissent), ni la
+    // roulade : des plateformes en plus devant les murs trop hauts, dans la cheminée de la forge et au-dessus de la
+    // lave, et des fissures plus hautes. Les colonnes sont celles de la carte entière (un tableau glissé plus tôt
+    // dans le niveau décale celles d'après) : chaque ligne dit son tableau, et la colonne où il commence.
     sansBadges: {
-      add: [[8, 83, "---"], [9, 97, "--"], [9, 101, "--"], [9, 105, "---"]],
+      add: [
+        // le grand mur et les trois anneaux
+        [8, 83, "---"], [9, 97, "--"], [9, 101, "--"], [9, 105, "---"],
+        // la forge des Lutins (colonne 184)
+        [7, 209, "---"], [5, 209, "---"],
+        // les battements du cœur (colonne 278)
+        [9, 282, "--"], [7, 284, "--"], [9, 297, "--"], [7, 300, "--"], [9, 315, "--"], [7, 318, "--"],
+        // le toboggan de cendres (colonne 334)
+        [9, 364, "--------"],
+        // les fissures (colonne 444) : une seule grande fissure, assez haute pour sauter sur le gros œil, et deux marches
+        // qui l'y gardent (loin du drapeau)
+        [7, 451, "..........................."], [8, 451, "..........."], [8, 463, "..............."],
+        [9, 451, "..........................."],
+        [10, 451, "#"], [10, 478, "#"],
+        [9, 482, ".........."],
+        // les deux falaises (colonne 574)
+        [9, 576, "--"], [7, 578, "--"], [7, 590, "--"], [6, 594, "--"],
+        // le grand plongeon (colonne 622)
+        [9, 622, "--"], [7, 624, "--"], [4, 627, "--"], [6, 638, "--"], [8, 642, "--"], [6, 649, "--"], [4, 650, "--"],
+        [7, 660, "--"], [8, 664, "--"], [8, 668, "---"], [6, 674, "--"], [4, 675, "--"], [7, 685, "--"], [8, 689, "--"],
+        [8, 693, "--"],
+      ],
       talk: {
-        1: "Ce mur est très haut ! Monte sur la petite plateforme pour sauter par-dessus.",
-        2: "Plein de lave ! Saute de plateforme en plateforme pour traverser.",
+        1: "Ce mur est très haut ! Monte sur la petite plateforme pour sauter par-dessus.",
+        2: "Plein de lave ! Saute de plateforme en plateforme pour traverser.",
+        3: "Oh, une vieille forge\u00a0! Les Lutins y fabriquaient leurs blocs magiques. Entre par la porte, et cogne les blocs qui flottent. Pour ressortir, grimpe dans la cheminée, de barreau en barreau\u00a0!",
+        5: "Écoute\u00a0: boum… boum… C'est le cœur du volcan qui bat\u00a0! Chaque battement fait une grande bosse de roche\u00a0: monte les deux marches, et saute par-dessus. Et quand il gronde, il crache des pierres de lave\u00a0: regarde les ombres par terre\u00a0!",
+        6: "Un toboggan de cendres\u00a0! Une fois dessus, tu glisses sans pouvoir t'arrêter, tout droit vers la lave… Tout en bas, saute sur la grande plateforme\u00a0!",
+        8: "Oh là là, ce gros rocher est tout fendu\u00a0! Passe dans les fissures. Et si un gros œil te barre le chemin, saute-lui sur la tête\u00a0!",
+        10: "Deux falaises, et un gouffre entre elles\u00a0! Monte les marches, puis saute de plateforme en plateforme jusqu'à l'autre falaise.",
+        11: "Le grand plongeon\u00a0! Grimpe tout en haut du rocher par les plateformes, puis redescends de plateforme en plateforme jusqu'à l'îlot. Remonte, et recommence… Courage\u00a0: le bébé oiseau est juste derrière\u00a0!",
       },
     },
-    map: [
-      '............................................................................................................................................................................................................................',
-      '............................................................................................................................................................................................................................',
-      '............................................................................................................................................................................................................................',
-      '....................................................................................................ooo.....................................................................................................................',
-      '........................................................W.............................................................................................................................................................######',
-      '.......................................................................................oooo............@......................................................................W.......................................######',
-      '......................................................................................#####.......@........@.................................................yy.......................................................######',
-      '......................................................................................#####....................................................................................................................N......######',
-      '.........BFB..................LKL.......^.................---.................BCB.....#####..................................LSL.............................---.....................BFB.....................####.....######',
-      '......................---.............####.........H..................................#####.............................................................---.....................................---..H.......####.....######',
-      '..P..T.........E...................R..####....D.................!.....E...R........DT.#####..T..................!.....R..R........E...D...E...D...^.................!.....R.......E.......D..................####.....######',
-      '####################......########################............#################################...............########################################............############################...............####.....######',
-      '####################~~~~~~########################~~~~~~~~~~~~#################################~~~~~~~~~~~~~~~########################################~~~~~~~~~~~~############################~~~~~~~~~~~~~~~####~~~~~######',
+    tableaux: [
+      {
+        nom: "Le premier lac de lave",
+        map: [
+          '..............................................................',
+          '..............................................................',
+          '..............................................................',
+          '..............................................................',
+          '..............................................................',
+          '..............................................................',
+          '..............................................................',
+          '..............................................................',
+          '.........BFB..................LKL.......^.................---.',
+          '......................---.............####.........H..........',
+          '..P..T.........E...................R..####....D...............',
+          '####################......########################............',
+          '####################~~~~~~########################~~~~~~~~~~~~',
+        ],
+      },
+      {
+        nom: "Le grand mur",
+        map: [
+          '................................',
+          '................................',
+          '................................',
+          '................................',
+          '................................',
+          '.........................oooo...',
+          '........................#####...',
+          '........................#####...',
+          '................BCB.....#####...',
+          '........................#####...',
+          '..!............R......T.#####..T',
+          '################################',
+          '################################',
+        ],
+      },
+      {
+        nom: "Les trois anneaux",
+        map: [
+          '........................................................',
+          '........................................................',
+          '........................................................',
+          '......ooo...............................................',
+          '........................................................',
+          '.........@..............................................',
+          '....@........@..........................................',
+          '........................................................',
+          '...............................LSL......................',
+          '........................................................',
+          '..................!............R....E...D...E...D...^...',
+          '#...............########################################',
+          '#~~~~~~~~~~~~~~~########################################',
+        ],
+      },
+      {
+        nom: "La dernière lave du début",
+        map: [
+          '..................................',
+          '..................................',
+          '..................................',
+          '..................................',
+          '..................................',
+          '..................................',
+          '.......yy.........................',
+          '..................................',
+          '.......---.....................BFB',
+          '..---.............................',
+          '..............!........R..........',
+          '............######################',
+          '~~~~~~~~~~~~######################',
+        ],
+      },
+      {
+        nom: "La forge des Lutins",
+        // une maison de briques, trop haute pour un super saut depuis dehors : on entre par la porte, on écrase les
+        // blocs du plafond, et l'on ressort par la cheminée (un trou de 3 cases dans le toit), d'un super saut depuis
+        // l'estrade ; les autres grimpent par deux barreaux dans la cheminée
+        map: [
+          '................................................',
+          '..........................y.....................',
+          '.........o.o.o.o.o.o.o..........................',
+          '.......BBBBBBBBBBBBBBBBBB...BBB.................',
+          '.......B......................B.................',
+          '.......B......................B.................',
+          '.......B......................B.................',
+          '.......B.......LKL............B.................',
+          '.......B......................B.................',
+          '........................BBBBB.B.................',
+          '..T.................E...BBBBB.B......!..........',
+          '###########..############################...####',
+          '###########~~############################~~~####',
+        ],
+      },
+      {
+        nom: "Les champignons qui ont chaud",
+        // un lac de lave, et quatre champignons (deux cases de large) sur des piliers de roche, avec au milieu un
+        // pilier pour souffler : on rebondit de l'un à l'autre ; en gardant le saut, on monte jusqu'aux sucettes,
+        // tout en haut
+        map: [
+          '..............................................',
+          '........................yyyy..................',
+          '..............................................',
+          '..............................................',
+          '.............o....o....o....o....o............',
+          '..............................................',
+          '..............................................',
+          '..............................................',
+          '...............MM........MM...................',
+          '..........MM...##...##...##...MM..............',
+          '..T.......##...##...##...##...##..............',
+          '########..##...##...##...##...##....##########',
+          '########~~##~~~##~~~##~~~##~~~##~~~~##########',
+        ],
+      },
+      {
+        nom: "Les battements du cœur",
+        // la roche dessine les battements d'un cœur : trois grandes bosses (5, 6 et 6 cases de haut), chacune suivie
+        // d'un petit trou de lave ; on les passe d'un super saut. Entre les bosses, le cœur gronde et crache des
+        // pierres de lave (volcan) ; les autres montent par deux marches devant chaque bosse
+        volcan: [[15, 22], [31, 39, 1]],
+        map: [
+          '........................................................',
+          '........................................................',
+          '........................................................',
+          '........................................................',
+          '.........................oo................oo...........',
+          '.........oo..............##................##...........',
+          '.........##..............##................##...........',
+          '.........##..............##................##...........',
+          '.........##..............##................##...........',
+          '.........##.......o.o....##........o.o.....##...........',
+          '..T.!....##..............##.......E........##...........',
+          '############..##############..################...#######',
+          '############~~##############~~################~~~#######',
+        ],
+      },
+      {
+        nom: "Le toboggan de cendres",
+        // deux marches, puis une pente de cendres où l'on glisse sans pouvoir s'arrêter, tout droit vers un grand
+        // trou de lave : en glissant, on attrape l'anneau, puis le suivant, et l'on saute sur le rebord d'en face ;
+        // les autres sautent sur une grande plateforme
+        glissades: [[12, 7, 27, 10]],
+        map: [
+          '......................................................',
+          '......................................................',
+          '......................................................',
+          '......................................................',
+          '................................yy....................',
+          '..............o.......................................',
+          '.................o............@....@..................',
+          '.........###>>>>....o..o..............................',
+          '.........#######>>>>..................................',
+          '......##############>>>>..............####............',
+          '.T.!..##################>>>>..........####............',
+          '############################..........################',
+          '############################~~~~~~~~~~################',
+        ],
+      },
+      {
+        nom: "Le pont de glace",
+        // une rivière de lave, et par-dessus, un pont de glace en arc, cassé en cinq morceaux : ça glisse, et ça fume
+        // là où la glace touche la lave (pas de pingouin : son toboggan jetterait Malice dans la lave)
+        map: [
+          '........................................................',
+          '........................................................',
+          '........................................................',
+          '........................................................',
+          '........................................................',
+          '.......................oo.........oo....................',
+          '.............o..............................o...........',
+          '........................................................',
+          '..........................++++++++......................',
+          '...............++++++++.............++++++++............',
+          '.T.!.++++++++.................................+++++.....',
+          '#####..............................................#####',
+          '#####~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#####',
+        ],
+      },
+      {
+        nom: "Les fissures",
+        // un gros rocher tout fendu, bien trop haut pour un super saut : on passe dedans, par des fissures d'une
+        // case de haut, d'une roulade (le badge du tout premier stage), avec une petite salle au milieu (un bloc lutin
+        // au plafond) ; dans la deuxième fissure, un gros œil : en boule, on roule dessous sans avoir mal. Puis un
+        // petit rocher fendu, et sa niche à sucette. Les autres ont des fissures plus hautes (sansBadges)
+        map: [
+          '..........................................................',
+          '..........................................................',
+          '..........................................................',
+          '...........###################.........########...........',
+          '.........#######################.......########...........',
+          '........#########################.....##########..........',
+          '.......###########################....##########..........',
+          '.......###########################....##########..........',
+          '.......###########L###############.o.o##########..oo......',
+          '.......######o.o.o.###############....##########..........',
+          '..T.!...o.o.................E.............y.......##......',
+          '######################################################..##',
+          '######################################################~~##',
+        ],
+      },
+      {
+        nom: "La source d'eau chaude",
+        // une source d'eau chaude, et des pierres de toutes les hauteurs : ici, on ne tombe que dans l'eau (plouf : un
+        // cœur en moins, et l'on ressort sur la berge), alors on ose : les sucettes au ras de l'eau, et le raccourci du
+        // gros rocher, d'un grand saut en courant par-dessus deux pierres (les bonbons en arc). La Sirène y nage
+        map: [
+          '........................................................................',
+          '........................................................................',
+          '........................................................................',
+          '........................yy..............................................',
+          '........................................................................',
+          '.....................o......o.o.o.o.....................................',
+          '................o.....................o.....o.o............o.o..........',
+          '..........o...........#####.....................................o.......',
+          '............###.......#####........##.........##.o...o.###..............',
+          '........##..###...##..#####...##...##...###...##.......###...##.........',
+          '..T.!...##..###...##..#####...##.y.##...###.y.##...##..###.y.##.........',
+          '######__##__###___##__#####___##___##___###___##___##__###___##___######',
+          '######__##__###___##__#####___##___##___###___##___##__###___##___######',
+        ],
+      },
+      {
+        nom: "Les deux falaises",
+        // d'un super saut sur la première falaise ; entre les deux, un gouffre de 9 cases (trop large même en
+        // courant) : on s'accroche à l'anneau, on se balance, et l'on saute au « Hop ! » sur l'autre falaise, plus
+        // haute d'une case
+        map: [
+          '................................................',
+          '................................................',
+          '.................@..............................',
+          '................................................',
+          '..........................y.y.y.................',
+          '........ooo............###########..............',
+          '......########.........###########..............',
+          '......########.........###########..............',
+          '......########.........##############...........',
+          '......########.........##############...........',
+          '.T.!..########.........##############...........',
+          '##############.........#########################',
+          '##############~~~~~~~~~#########################',
+        ],
+      },
+      {
+        nom: "Le grand plongeon",
+        // le dernier grand lac : d'une marche (un super saut), on monte sur un haut rocher, et l'on saute dans le vide ;
+        // l'anneau est plus bas, on l'accroche en tombant, et l'on se balance jusqu'à l'îlot. D'un super saut, sur le
+        // deuxième rocher, et l'on recommence : un anneau en tombant, un autre en l'air, et le rebord d'en face. Les
+        // autres ont des plateformes
+        map: [
+          '....................................................................................',
+          '....................................................................................',
+          '........o.o.o..................y.y......................o.o.o.......................',
+          '.......#######................######...................######.......................',
+          '.......#######.o..............######.o......o..........######.o......o..............',
+          '.......#######..o.............######..o.......@..o.....######..o.......@..y.........',
+          '....##########.....@..........######.....@.............######.....@.................',
+          '....##########........o.o.....######................!..######................oo.....',
+          '....##########...........###########...............##########...............########',
+          '....##########...........###########...............##########...............########',
+          '.T.!##########...........###########...............##########...............########',
+          '##############...........###########...............##########...............########',
+          '##############~~~~~~~~~~~###########~~~~~~~~~~~~~~~##########~~~~~~~~~~~~~~~########',
+        ],
+      },
+      {
+        nom: "Le nid du bébé oiseau",
+        map: [
+          '....................................',
+          '....................................',
+          '....................................',
+          '....................................',
+          '..............................######',
+          '..............................######',
+          '..............................######',
+          '.......................N......######',
+          '.....................####.....######',
+          '........---..H.......####.....######',
+          '..D..................####.....######',
+          '######...............####.....######',
+          '######~~~~~~~~~~~~~~~####~~~~~######',
+        ],
+      },
     ],
   },
   {
