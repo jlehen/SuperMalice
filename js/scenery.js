@@ -155,6 +155,16 @@ const Scenery = (() => {
       plat: '#a5764a', platDark: '#6a4a2a', platLight: '#d4a26c',
       bramble: '#4a2030', brambleDark: '#12060a', thorn: '#ffd27a',
     },
+    // le Piano de Basalte : de grandes colonnes de basalte, à six côtés, toutes sombres (basalt : chaque case est une
+    // colonne, son dessus un hexagone, voir drawBasalt), avec des reflets de lave (glow) ; les briques sont des blocs de
+    // basalte, et les planches de vieilles planches de bois
+    basalte: {
+      dirt: '#36323f', dirtDark: '#201d28', dirtLight: '#4c4858', stripe: 'rgba(0,0,0,0.2)',
+      top: '#5c586e', topDark: '#36324a', topLight: '#7c7892', blades: false, basalt: true, glow: true,
+      brick: '#4a4658', brickDark: '#25222e', brickLight: '#6e6a84',
+      plat: '#a5764a', platDark: '#6a4a2a', platLight: '#d4a26c',
+      bramble: '#4a2030', brambleDark: '#12060a', thorn: '#ffd27a',
+    },
     // le Bord du Cratère : de la roche de volcan brune, couverte de cendre grise, fendillée de lave (crust), un peu
     // chaude en dessous (glow)
     cratere: {
@@ -251,9 +261,10 @@ const Scenery = (() => {
     }
     if (th.bark) drawBark(g, false);
     if (th.masonry) drawMasonry(g, th, m, v);
+    if (th.basalt) drawBasalt(g, th, m, v);
     // strates
     g.fillStyle = th.stripe;
-    for (const sy of th.fluffy || th.bark || th.masonry ? [] : [12, 36]) {
+    for (const sy of th.fluffy || th.bark || th.masonry || th.basalt ? [] : [12, 36]) {
       g.beginPath();
       g.moveTo(0, sy);
       for (let x = 0; x <= T; x += 8) g.lineTo(x, sy + Math.sin((x / T) * TAU) * 2.5);
@@ -289,7 +300,7 @@ const Scenery = (() => {
       }
     }
     // cailloux
-    for (let i = 0; i < (th.fluffy || th.biscuit || th.bark || th.masonry ? 0 : 3); i++) {
+    for (let i = 0; i < (th.fluffy || th.biscuit || th.bark || th.masonry || th.basalt ? 0 : 3); i++) {
       const px = 7 + hash(v * 5.3 + i) * 34;
       const py = (m.t ? 20 : 6) + hash(v * 9.7 + i * 2) * (m.t ? 22 : 36);
       const r = 2.5 + hash(v * 3.1 + i * 5) * 3;
@@ -352,10 +363,84 @@ const Scenery = (() => {
     }
   }
 
+  // Une colonne de basalte (le Piano de Basalte) : chaque case est une colonne à six côtés ; on en voit trois faces (celle
+  // du milieu plus claire), avec des reflets de lave sur les arêtes, et de temps en temps un joint (la colonne est faite
+  // de gros blocs posés les uns sur les autres).
+  function drawBasalt(g, th, m, v) {
+    const T = TILE;
+    const l = T * 0.24;
+    const r = T * 0.76;
+    g.fillStyle = th.dirtDark;
+    g.fillRect(0, 0, l, T);
+    g.fillRect(r, 0, T - r, T);
+    g.fillStyle = 'rgba(0,0,0,0.18)';
+    g.fillRect(r, 0, T - r, T);
+    g.fillStyle = th.dirt;
+    g.fillRect(l, 0, r - l, T);
+    g.fillStyle = 'rgba(255,255,255,0.05)';
+    g.fillRect(l, 0, 4, T);
+    g.strokeStyle = 'rgba(255,120,40,0.3)';
+    g.lineWidth = 1.2;
+    g.beginPath();
+    g.moveTo(l, 0);
+    g.lineTo(l, T);
+    g.moveTo(r, 0);
+    g.lineTo(r, T);
+    g.stroke();
+    g.strokeStyle = 'rgba(8,6,12,0.7)';
+    g.lineWidth = 1.4;
+    g.beginPath();
+    g.moveTo(0.5, 0);
+    g.lineTo(0.5, T);
+    g.moveTo(T - 0.5, 0);
+    g.lineTo(T - 0.5, T);
+    if (hash(v * 7.3) < 0.45 && !m.t) {
+      const jy = 10 + hash(v * 3.9) * 28;
+      g.moveTo(0, jy + 3);
+      g.lineTo(l, jy);
+      g.lineTo(r, jy);
+      g.lineTo(T, jy + 3);
+    }
+    g.stroke();
+  }
+
   function drawTopCap(g, th, m, v) {
     const T = TILE;
     const lipL = m.l ? -3 : 0;
     const lipR = m.r ? T + 3 : T;
+    if (th.basalt) {
+      // le dessus d'une colonne de basalte : un hexagone vu un peu d'en haut (un peu plus haut ou plus bas que ses
+      // voisines : comme une chaussée de géants), avec un reflet de lave sur le bord
+      const l = T * 0.24;
+      const r = T * 0.76;
+      const dy = (hash(v * 5.1) - 0.5) * 3;
+      g.beginPath();
+      g.moveTo(0, 4 + dy);
+      g.lineTo(l, -3 + dy);
+      g.lineTo(r, -3 + dy);
+      g.lineTo(T, 4 + dy);
+      g.lineTo(r, 10 + dy);
+      g.lineTo(l, 10 + dy);
+      g.closePath();
+      g.fillStyle = th.top;
+      g.fill();
+      g.strokeStyle = '#14111c';
+      g.lineWidth = 1.3;
+      g.stroke();
+      g.strokeStyle = 'rgba(255,255,255,0.25)';
+      g.lineWidth = 1.1;
+      g.beginPath();
+      g.moveTo(3, 3.5 + dy);
+      g.lineTo(l + 1, -1.5 + dy);
+      g.lineTo(r - 1, -1.5 + dy);
+      g.stroke();
+      g.strokeStyle = 'rgba(255,130,50,0.45)';
+      g.beginPath();
+      g.moveTo(l + 2, 9 + dy);
+      g.lineTo(r - 2, 9 + dy);
+      g.stroke();
+      return;
+    }
     if (th.masonry) {
       // une dalle de pierre bien plate, qui dépasse un peu
       g.fillStyle = th.topDark;
@@ -5124,6 +5209,58 @@ const Scenery = (() => {
       });
     },
 
+    // Le Piano de Basalte : le fond du Cœur du Volcan (les cascades de lave au loin), un peu plus sombre, avec de grands
+    // orgues de basalte : des colonnes à six côtés serrées les unes contre les autres, de toutes les hauteurs, que la lave
+    // éclaire par en dessous (et sur leur dessus, de temps en temps, une lueur de couleur, comme une note qui sonne).
+    basalte(ctx, cx, cy, t) {
+      BG.volcano(ctx, cx, cy, t);
+      ctx.fillStyle = 'rgba(14,10,24,0.42)';
+      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+      const COLS = ['#ff4a4a', '#ff9a2a', '#ffe23a', '#5ad84a', '#3ad0e0', '#9a72ff', '#ff6ad0'];
+      for (const [par, sp, seed, dark, base] of [[0.25, 380, 81, '#1c1726', 300], [0.45, 300, 83, '#141019', 360]]) {
+        forEachItem(cx * par, sp, seed, (x, i, h) => {
+          const by = base - cy * par * 0.4;
+          const n = 4 + Math.floor(h * 4);
+          const cw = 26 + h * 8;
+          for (let k = 0; k < n; k++) {
+            const hh = 90 + hash(i * 3.3 + k * 1.7 + seed) * 170;
+            const px = x + (k - n / 2) * cw;
+            const top = by - hh;
+            ctx.fillStyle = dark;
+            ctx.fillRect(px, top + 5, cw - 2, VIEW_H - top);
+            ctx.fillStyle = 'rgba(255,255,255,0.04)';
+            ctx.fillRect(px + cw * 0.24, top + 5, cw * 0.5, VIEW_H - top);
+            // le dessus, et le reflet de la lave sur les arêtes
+            ctx.fillStyle = 'rgba(120,110,150,0.35)';
+            ctx.beginPath();
+            ctx.moveTo(px, top + 5);
+            ctx.lineTo(px + cw * 0.24, top);
+            ctx.lineTo(px + cw * 0.74, top);
+            ctx.lineTo(px + cw - 2, top + 5);
+            ctx.lineTo(px + cw * 0.74, top + 9);
+            ctx.lineTo(px + cw * 0.24, top + 9);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = 'rgba(255,110,40,0.18)';
+            ctx.fillRect(px + cw * 0.74, top + 8, 1.5, VIEW_H - top);
+            // une note qui sonne au loin
+            const ph = (t * 0.35 + hash(i * 5.1 + k * 2.3 + seed)) % 1;
+            if (ph < 0.12) {
+              ctx.globalAlpha = Math.sin((ph / 0.12) * Math.PI) * 0.5;
+              ctx.fillStyle = COLS[(i * 3 + k) % 7];
+              ctx.fillRect(px + 3, top + 2, cw - 8, 6);
+              ctx.globalAlpha = 1;
+            }
+          }
+        });
+      }
+      const gl = ctx.createLinearGradient(0, VIEW_H - 160, 0, VIEW_H);
+      gl.addColorStop(0, 'rgba(255,100,20,0)');
+      gl.addColorStop(1, 'rgba(255,100,20,0.3)');
+      ctx.fillStyle = gl;
+      ctx.fillRect(0, VIEW_H - 160, VIEW_W, 160);
+    },
+
     // La grotte : parois violettes, cristaux qui brillent au fond, stalactites et vers luisants.
     cave(ctx, cx, cy, t) {
       sky(ctx, [[0, '#140c26'], [0.5, '#24183e'], [1, '#1a1030']]);
@@ -5896,6 +6033,39 @@ const Scenery = (() => {
           circlePath(ctx, Math.sin(t * 2 + k) * 3, -4 - ph * 26, 3 + ph * 6);
           ctx.fill();
         }
+      }
+    } else if (theme === 'basalte') {
+      if (v < 0.35) {
+        // un petit tronçon de colonne de basalte, tombé par terre
+        ctx.fillStyle = '#2a2632';
+        ctx.beginPath();
+        ctx.moveTo(-8, 0);
+        ctx.lineTo(-8, -8);
+        ctx.lineTo(-4, -11);
+        ctx.lineTo(4, -11);
+        ctx.lineTo(8, -8);
+        ctx.lineTo(8, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,130,50,0.35)';
+        ctx.fillRect(3, -8, 1.2, 8);
+      } else if (v < 0.55) {
+        // une petite note de musique gravée dans la pierre, qui brille
+        const a = 0.35 + 0.3 * Math.sin(t * 2 + v * 20);
+        ctx.font = '700 14px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = `rgba(255,170,90,${a})`;
+        ctx.fillText(v < 0.45 ? '♪' : '♫', 0, -3);
+      } else {
+        // un petit cristal de lave qui brille
+        const a = 0.6 + 0.4 * Math.sin(t * 3 + v * 20);
+        ctx.fillStyle = `rgba(255,${120 + Math.floor(v * 80)},60,${a})`;
+        ctx.beginPath();
+        ctx.moveTo(-4, 0);
+        ctx.lineTo(-1, -10 - v * 6);
+        ctx.lineTo(4, 0);
+        ctx.closePath();
+        ctx.fill();
       }
     } else if (theme === 'mine') {
       if (v < 0.3) {

@@ -402,6 +402,54 @@ const Heroes = (() => {
       ctx.restore();
       return;
     }
+    // une braise qui sautille lui a sauté sur le nez : il louche dessus, « Ah… ah… » (la tête en arrière), puis
+    // « Atchoum ! » (tout son corps part en avant d'un coup, autour de ses pieds), et la braise s'envole ; le bout du nez
+    // reste un peu rouge. Voir Art.nezShape (Malice louche pour de vrai : voir l'œil 'cross' dans art.js ; les autres,
+    // de petits traits montrent qu'ils regardent leur nez)
+    const nez = o.ouch && o.ouch.kind === 'nez' && !o.nezDone ? Art.nezShape(o.ouch) : null;
+    if (nez) {
+      const sc = o.scale || 1;
+      const f = o.facing || 1;
+      ctx.save();
+      if (nez.jerk) {
+        ctx.translate(x, y);
+        ctx.rotate(f * nez.jerk);
+        ctx.translate(-x, -y);
+      }
+      draw(ctx, id, x, y, Object.assign({}, o, { nezDone: true }));
+      // (le nez suit sa tête : comme dans rig)
+      const R = rig(o.pose || 'idle', o.t || 0, o.ph || 0, o.pose === 'ouch' ? o.ouch : null, null);
+      const [nx, ny0] = nose(id, o);
+      const ny = ny0 + R.bob + (R.crouch || 0) * 0.8;
+      const c = Math.cos(R.lean);
+      const sn = Math.sin(R.lean);
+      const px = x + f * (nx * c - ny * sn) * sc;
+      const py = y + (nx * sn + ny * c) * sc;
+      if (nez.nose > 0) Art.redNose(ctx, px, py, 3.4 * sc, nez.nose, o.t || 0);
+      if (nez.ember > 0) {
+        ctx.save();
+        ctx.translate(px + f * 6.5 * sc, py + 0.5 * sc);
+        ctx.scale(0.42 * sc * nez.ember, 0.42 * sc * nez.ember);
+        Art.ember(ctx, 0, 12, { t: o.t || 0, state: 'hop', heat: 1, look: -f * 100 });
+        ctx.restore();
+      }
+      if (nez.cross && id !== 'malice') {
+        ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+        ctx.lineWidth = 1.6 * sc;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        for (let i = 0; i < 3; i++) {
+          const k = (i + 0.5) / 3;
+          const qx = px - f * (14 - 10 * k) * sc;
+          const qy = py - (18 - 8 * k) * sc;
+          ctx.moveTo(qx, qy);
+          ctx.lineTo(qx + f * 2.5 * sc, qy + 1.2 * sc);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
     // tombé la tête la première dans le wagonnet d'une taupe mineuse : la tête en bas, les jambes en l'air ; puis éjecté,
     // il fait une cabriole (autour du milieu de son corps), voir Art.wagonTurn
     const flip = o.ouch && o.ouch.kind === 'wagon' && !o.flipped ? Art.wagonTurn(o.ouch) : 0;

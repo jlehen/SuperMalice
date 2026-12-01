@@ -705,6 +705,59 @@ Les gros yeux, comme les grenouilles et les petits nuages, restent sur place pen
      qu'ils replongent, ou on saute par-dessus en roulant ; et un golem dort près de la gare), la grande descente en
      wagonnet (trois wagonnets à la suite, chacun deux rangées plus bas, par-dessus des trous de 12 cases, et un îlot
      avec un drapeau au milieu) et la sortie. Quatorze drapeaux.
+   - 5-3 **Le Piano de Basalte** : une salle du volcan aux grandes colonnes de basalte, à six côtés, toutes sombres,
+     avec des reflets de lave (`theme: "basalte"` : le sol est une chaussée de géants, des colonnes plus ou moins hautes ;
+     au fond, de grands orgues de basalte, où une note s'allume de temps en temps). Les **touches de basalte** (`9`) :
+     de grosses colonnes qui **montent et descendent**, comme les touches d'un piano, au-dessus de la lave ; chacune a
+     sa note (son nom gravé, DO, RÉ, MI…, et sa couleur, comme les tubes de musique de l'école : do rouge, ré orange,
+     mi jaune, fa vert, sol bleu ciel, la violet, si rose) et **la joue quand on se pose dessus** (« ♪ », et la touche
+     s'allume). Une touche qui monte sous les pieds de Malice la soulève, et ses côtés sont des murs. Toutes les
+     touches d'un tableau forment un piano (`piano`), et chaque piano joue à sa façon, une idée par tableau :
+     **trois vagues**, chacune la sienne (les touches montent et descendent les unes après les autres : la première
+     touche, toute douce ; **la gamme qui monte**, huit touches de plus en plus hautes jusqu'en haut d'une falaise, et
+     la gamme jouée en entier, dans l'ordre, allume la partition gravée au-dessus et fait apparaître une sucette ;
+     **la vague géante**, deux fois plus haute, où la touche suivante est parfois bien trop haute : on attend qu'elle
+     redescende vers soi ; une île avec une braise au milieu, et un poisson de lave caché dans la vague ; en Bébé, les
+     vagues vont plus lentement, et plus vite en Difficile) ; **l'escalier qui se joue** (`monte` : les touches dorment
+     en bas, et la note de chacune fait monter la suivante, « Ding ! » ; tout en haut, une touche attend que Malice en
+     descende, puis encore quelques secondes, et redescend tout doucement ; montée sans personne, elle redescend vite,
+     et la fleur dit de rejouer la touche d'avant) ; **la porte qui chante** (trois touches do, ré, mi qui ne bougent
+     pas, et une porte de basalte `/` : quand on joue **« Au clair de la lune »**, do do do ré mi ré, do mi ré ré do,
+     elle s'enfonce dans le sol en grondant et ouvre **la cachette**, avec ses bonbons et un gros œil bonbon ; une
+     fausse note éteint la partition, « plonk », et on recommence ; resauter sur la même note ne compte pas, sauf si
+     l'air la demande : on apprend à jouer un air, avant le Professeur Fumerolle) ; **la touche-ascenseur**
+     (`ascenseur` : elle monte tant que Malice est dessus, en chantant la gamme, une note de plus à chaque case, et
+     redescend quand elle en est partie : en haut d'une grande falaise, une niche à bonbons en chemin, puis une seconde,
+     qui sort d'un trou de lave près d'un poisson) ; **l'écho de la rivière** (`echo` : la note d'une des trois touches
+     de la rive fait monter au loin, dans la rivière, les touches de la même couleur, un peu après et tout doucement,
+     comme un écho : on joue les trois, puis on traverse sur les échos avant qu'ils ne replongent) ; **l'accord qui
+     ouvre le pont** (`accord` : trois touches do, mi, sol, qui restent allumées un moment quand on les joue ; les trois
+     allumées ensemble, l'accord sonne, « Un accord ! », et un pont de quatre grandes touches sort du lac de lave, pour
+     toujours) ; **la grande pédale** (la note de sol fait monter une grande colonne jusqu'à un pont de basalte :
+     **le raccourci**, plein de bonbons, au-dessus du chemin des braises) ; **en duo avec les braises** (`fixe` : trois
+     claviers posés dans le sol ; sur chacun, une braise sautille et fait chanter les touches, elle aussi) ; et **le
+     grand final, la chanson dessinée** : les touches dessinent « Frère Jacques », chacune aussi haute que sa note (do
+     tout en bas, la tout en haut) ; on la joue en la traversant (en entier, dans l'ordre : « Bravo ! » et une sucette),
+     avec deux poissons de lave entre les couplets.
+     Le nouvel ennemi : les **braises qui sautillent** (`;`), de petites boules de feu toutes rondes, avec deux yeux
+     malicieux et des petites flammes sur la tête, qui font de petits bonds sur leur bout de sol (jamais plus loin).
+     Après quelques bonds, elles soufflent : toutes grises, elles refroidissent (« pfff », de la fumée), puis se
+     rallument (« Fwoush ! »). Quand Malice arrive devant elles, sur leur sol, elles se ramassent en grésillant, toutes
+     jaunes (c'est l'annonce), puis font un grand saut là où elle était, et retombent toutes grises. **Pour les éviter**,
+     on saute par-dessus leurs petits bonds (ils sont tout bas), ou on s'écarte quand elles grésillent (une marche juste
+     avant leur sol permet de les attendre). **Pour s'en débarrasser**, on leur saute dessus quand elles sont **toutes
+     grises** (ou on leur lance le caramel, les chips, un pouvoir qui renverse) : « Pschitt ! », elles deviennent toutes
+     roses et souriantes, et s'envolent tout doucement comme de petites lanternes ; toutes chaudes, leur sauter dessus
+     brûle le nez ! Elles restent tranquilles pendant qu'on lit une fleur. En Bébé, elles voient Malice de moins loin,
+     grésillent plus longtemps avant de sauter, soufflent plus souvent (tous les deux bonds ; en Difficile, tous les six)
+     et restent grises plus longtemps, et on peut même leur sauter dessus toutes chaudes (sauf pendant leur grand
+     saut) ; les touches qui montent attendent plus longtemps en haut, leur « Ding ! » dure
+     plus longtemps, et les touches d'un accord brillent plus longtemps. Le niveau reprend aussi les **poissons de lave**
+     de la Mine. Treize tableaux, chacun avec son idée, de plus en plus durs, et dans la seconde moitié les dangers
+     s'enchaînent (le robot met environ 3 minutes) : l'entrée de la salle aux colonnes, la première touche, la gamme qui
+     monte, les braises qui sautillent, l'escalier qui se joue, la porte qui chante, la touche-ascenseur, l'écho de la
+     rivière, l'accord qui ouvre le pont, la grande pédale (deux chemins), la vague géante et l'île, en duo avec les
+     braises, et le grand final. Douze drapeaux.
 
 **Le retour à la maison** (débloqué quand on a sauvé le bébé oiseau) : le bébé oiseau voyage sur la casquette
 de Malice, pépie de temps en temps, et c'est lui qui donne les conseils.
@@ -865,6 +918,7 @@ Chaque danger lui fait quelque chose de différent quand elle perd de l'énergie
 | Stalactite de glace | une grosse bosse soulève sa casquette, comme les ronces qui pendent |
 | Poisson de lave | « Ouille, ça brûle ! » **les fesses et les cheveux en feu** : des flammes sur les fesses et sur la tête, les cheveux dressés, elle saute partout en se tenant les fesses à deux mains, toute rouge, et ça fume des deux côtés (deux petits bonds sur place, tout seuls : « Aïe ! », « Ouille ! ») ; puis les flammes s'éteignent. Touchée en plein saut au-dessus de la lave, elle repart d'abord en arc vers un endroit sûr |
 | Golem d'obsidienne | « Hé ! » dans son ventre tout lisse et brillant, **son reflet lui tire la langue** (et le golem rit : « Ho ho ho ! ») ; Malice **boude** : tournée de l'autre côté, les bras croisés, le nez en l'air et les yeux fermés, un petit nuage tout gribouillé au-dessus de la tête, « Hmpf ! », puis elle repart |
+| Braise qui sautille | « Aïe, mon nez ! » la braise saute **sur son nez** ! Malice **louche dessus**, toute étonnée (« … »), pendant qu'elle fume un peu ; « Ah… ah… » (la tête en arrière, les yeux qui se ferment) ; « **Atchoum !** » : elle éternue si fort que **la braise s'envole** en tournoyant, toute contente, et disparaît en petites étincelles ; le bout du nez reste un peu rouge |
 | Taupe mineuse | « Oups ! » elle tombe **la tête la première dans le wagonnet**, les jambes en l'air qui gigotent, et la taupe l'emmène un peu plus loin (« Hop, dans le wagonnet ! », jamais jusqu'au bord d'un trou) ; elle en sort d'une cabriole, **éblouie par la lampe** : des étoiles dans les yeux, elle **marche en zigzag, les bras tendus** (« Que de lumière ! »), puis on peut de nouveau la diriger |
 | Pierre de lave (le Bord du Cratère) | toute noire de suie, cheveux en pétard, elle tousse des petits nuages : « Kof kof ! » (comme les morceaux du cube) |
 | Maman Aigle qui pique (ou qui passe en rase-mottes) | comme le sanglier : « Wouaaah ! », projetée en l'air, elle tourne comme une toupie et retombe la tête en bas ; si elle portait un œuf, elle le lâche (il ne se casse jamais) ; en Classique et en Difficile, ses brindilles s'éparpillent, ou le dernier morceau du dessin s'envole |
@@ -949,7 +1003,8 @@ La légende est en haut du fichier (`#` = sol, `~` = lave, `w` = flaque d'eau, `
 chocolat (seul un éclair lancé avec le bocal le fait fondre), `>` = éboulis (la pente de cailloux où l'on glisse),
 `0` = hérisson de roche, `+` = plaque de glace (on y glisse), `1` = pingouin grincheux, `:` = rails, `5` = wagonnet (sur
 les rails du dessous), `6` = radeau de pierre (à la surface de la lave), `8` = obsidienne (le mur du labyrinthe), `7` = faux
-mur (un passage secret), `2` = poisson de lave, `3` = golem d'obsidienne, `4` = taupe mineuse, `i` = lucioles, `j` = fleur-lanterne,
+mur (un passage secret), `2` = poisson de lave, `3` = golem d'obsidienne, `4` = taupe mineuse, `9` = touche de basalte
+(les `9` les uns sous les autres : le chemin de son dessus), `/` = porte de basalte, `;` = braise qui sautille, `i` = lucioles, `j` = fleur-lanterne,
 `J` = liane, `q` = écureuil, `k` = nid, `p` = le nid secret de l'oisillon qui donne une vie…). Un niveau peut avoir un terrier
 secret sous terre (`terrier` : voir la légende), se passer la nuit (`dark: "nuit"`, avec un grand champ éclairé
 par la lune : `clairDeLune`), monter tout en haut d'un arbre creux (`grimpe`, `tronc`, `couronne` : voir le Vieux Chêne),
@@ -968,15 +1023,22 @@ ou monter au bord d'un cratère qui gronde (`theme: "cratere"`, et `volcan` : le
 des pierres de lave, `[début, fin, n]` pour en cracher `n` de plus, `[début, fin, n, k]` pour gronder plus souvent
 (`k` fois l'écart habituel) ; `glacons` : les stalactites en glace ; `nid` : le grand nid de Maman Aigle dans le décor ;
 voir le Bord du Cratère), ou dans une mine (`theme: "mine"` : des rails `:` et leurs wagonnets `5`, des rivières de lave
-avec leurs radeaux `6`, des murs d'obsidienne `8` et des faux murs `7` ; voir la Mine d'Obsidienne).
+avec leurs radeaux `6`, des murs d'obsidienne `8` et des faux murs `7` ; voir la Mine d'Obsidienne), ou dans la salle
+aux colonnes de basalte (`theme: "basalte"` : des touches `9` et des portes `/` ; chaque tableau qui a des touches
+peut avoir son `piano` : `notes` (« do ré mi fa sol la si », en MAJUSCULES une octave plus haut), `periode` et
+`decalage` (la vague), ou bien, à la place de la vague, `monte` (la note de chaque touche fait monter la suivante),
+`echo` (les premières touches, les voix, font monter au loin celles de leur note), `accord` (les trois premières jouées
+ensemble font monter les autres, le pont, pour toujours), `ascenseur` (la touche monte avec Malice dessus) ou `fixe`
+(elles ne bougent pas) ; `air` (un petit air à jouer pour ouvrir les portes du tableau), `partition` et `recompense`
+(là où l'air est gravé, et où apparaît la sucette) ; voir le Piano de Basalte).
 Il suffit de modifier les lettres et de recharger la page.
 
 **Les tableaux.** Un long niveau peut s'écrire en petits morceaux, les `tableaux`, posés bout à bout de gauche à
 droite (à la place de `map`) : chaque tableau a un nom, une idée, et sa petite carte. C'est comme ça que sont écrits
 les niveaux des mondes 1 à 4 (sauf les stages, et ceux où l'on grimpe, écrits en étages) : pour inventer un
 passage, on glisse un tableau de plus entre deux autres. Les colonnes écrites dans un tableau (`updrafts`, `storms`,
-`winds`, `galeries`, `clairDeLune`, `arene`, et au Volcan `glissades`, `volcan`, `nid`) se comptent depuis son bord
-gauche. D'habitude, tous les tableaux d'un niveau ont le même nombre de lignes ; dans un niveau qui descend ou qui
+`winds`, `galeries`, `clairDeLune`, `arene`, au Volcan `glissades`, `volcan`, `nid`, et la `partition` et la
+`recompense` d'un `piano`) se comptent depuis son bord gauche. D'habitude, tous les tableaux d'un niveau ont le même nombre de lignes ; dans un niveau qui descend ou qui
 monte (la Grande Glissade, le Bord du Cratère), ils n'ont pas tous la même hauteur : `entree` et `sortie` donnent la rangée du sol par où l'on y entre, à gauche, et
 par où l'on en sort, à droite (comptée depuis la première ligne du tableau), et chaque tableau est posé à sa hauteur,
 son entrée au niveau de la sortie du tableau d'avant ; ses rangées (`glissades`, `updrafts`, `storms`, `nid`) se
@@ -990,7 +1052,12 @@ qu'on rencontre dans les mondes 2 à 4 : les champignons qui font rebondir, les 
 planches des moulins (on suppose qu'on attend le bon moment pour y monter), les lianes, la glace et les éboulis,
 et au monde 5 les wagonnets (on y monte à leur gare, on s'y laisse emporter, on en saute avec leur élan : il nous
 lance haut, et juste avant les traverses jaunes, le saut attend), les radeaux
-de pierre (on en saute un peu plus bas, ils se sont enfoncés), les rails, l'obsidienne et les faux murs.
+de pierre (on en saute un peu plus bas, ils se sont enfoncés), les rails, l'obsidienne et les faux murs, et les
+touches de basalte (des planches qui bougent : on suit la vague de leur piano pendant un saut ; une touche qu'une
+note fait monter n'est là-haut qu'une fois cette note atteinte, la touche d'avant, sa voix pour un écho, les trois
+touches de l'accord pour le pont ; l'ascenseur monte avec Malice dessus, et on ne s'y pose que tout en bas ; les
+touches qui ne bougent pas sont du sol) et les portes de basalte (ouvertes quand toutes les notes de l'air sont
+atteintes).
 Il ne connaît pas les ennemis, ni ce qui dépend du moment (les éclairs, le vent, l'eau qui monte, les pierres de
 lave, les paratonnerres qui grésillent), ni les badges : à chaque fois, il rappelle sur une ligne « non modélisé
 dans ce niveau » ce dont son verdict ne tient pas compte. `easy` (par défaut) garde de la marge, `full` saute comme
@@ -1099,6 +1166,7 @@ On peut ajouter `&difficulte=bebe`, `&difficulte=classique` ou `&difficulte=diff
   | Stage de la Moustache-Grappin | jazz swing, walking bass, substitution de triton |
   | Le Cœur du Volcan | marche épique en mineur, pédale d'orgue, timbales |
   | La Mine d'Obsidienne | la même marche devenue une chanson de mineurs, plus lente : la mélodie au marimba (comme des pioches sur la pierre), le tuba une octave plus bas, la contrebasse en pizzicati, des coups d'enclume sur 2 et 4, l'orgue tout doucement en pédale ; au refrain, les cuivres reprennent la mélodie, et le glockenspiel en écho (les éclats d'obsidienne qui brillent) |
+  | Le Piano de Basalte | la même marche passée en majeur (tout en do majeur, comme les notes des touches de basalte, qui chantent toujours juste par-dessus : les accords de la♭ et de si♭ deviennent fa et sol, et les notes de la mélodie qui n'étaient pas en do majeur remontent d'un demi-ton) et devenue un morceau de piano : la mélodie au piano, la main gauche qui monte et redescend en arpèges (comme la vague des touches), la contrebasse, le célesta en écho ; au refrain, le glockenspiel monte en arpège à chaque mesure, et les timbales grondent tout doucement |
   | La Grotte aux Cristaux | do mineur, lent et mystérieux : la mélodie au célesta revient en écho, bourdon d'orgue, gouttes d'eau |
   | La Montagne des Nuages | ballade planante en fa majeur, flûte de pan, harpe en arpèges, nappes de cordes, carillon à vent |
   | Le Monde des Bonbons | polka de fête foraine : orgue de barbarie, tuba « oum-pa », glockenspiel, wood-blocks |

@@ -12,8 +12,13 @@ const ICE = '+';
 const OBSIDIAN = '8';
 const SECRET = '7';
 const RAIL = ':';
+// le Piano de Basalte : les touches de basalte (le chemin de leur dessus : voir BasaltKey), les portes de basalte (un mur,
+// jusqu'à ce qu'on joue l'air du piano : voir BasaltDoor) et les braises qui sautillent (voir Ember)
+const KEY_CH = '9';
+const PORTE = '/';
+const BRAISE = ';';
 // u : bloc magique du Lutin (il disparaît tout seul)
-const isSolidCh = (ch) => ch === '#' || ch === 'B' || ch === 'M' || ch === 'u' || ch === ICE || ch === PLUG || ch === OBSIDIAN || LUTIN_BLOCKS.includes(ch);
+const isSolidCh = (ch) => ch === '#' || ch === 'B' || ch === 'M' || ch === 'u' || ch === ICE || ch === PLUG || ch === OBSIDIAN || ch === PORTE || LUTIN_BLOCKS.includes(ch);
 // plateformes qu'on traverse par dessous : planche, nuage… pont arc-en-ciel, paratonnerre (le Phare sur la Falaise), ou
 // rails (la Mine d'Obsidienne)
 const isLedgeCh = (ch) => ch === '-' || ch === '=' || ch === 'z' || ch === RAIL;
@@ -208,6 +213,13 @@ class World {
     // avant les ennemis : les hérissons de roche se posent sur la pente)
     this.scree = def.glissades ? this.findScree(def.glissades) : null;
     this.screeHit = null;
+    // le Piano de Basalte : les pianos (un par tableau, "piano" dans levels.js), leurs touches (avant les braises, qui
+    // ne sautent jamais dessus), et les portes de basalte
+    this.pianos = [];
+    this.keys = [];
+    this.portes = [];
+    if (def.map.some((row) => row.includes(KEY_CH))) this.findKeys(def);
+    const embers = [];
 
     let start = { x: 3 * TILE, y: 11 * TILE };
     const flowerSpots = [];
@@ -277,6 +289,11 @@ class World {
           }
           case SECRET: keep = true; break;
           case OBSIDIAN: keep = true; break;
+          // le Piano de Basalte : une case du chemin d'une touche (déjà trouvée, voir findKeys), une porte de basalte (elle
+          // reste dans les cases : voir findPortes), une braise (ses pieds sur le sol de la case du dessous)
+          case KEY_CH: break;
+          case PORTE: keep = true; break;
+          case BRAISE: embers.push([mx, by]); break;
           case ICE: this.ice = true; keep = true; break;
           // la Grande Glissade : un hérisson de roche, posé sur la pente (sa case reste des éboulis), ou sur le sol de la
           // case du dessous
@@ -339,6 +356,8 @@ class World {
     }
     // (le sol du départ, P : dans un niveau où l'on grimpe, on y marche comme dans un niveau ordinaire, voir Checkpoint)
     this.startFloor = start.y;
+    for (const [ex, ey] of embers) this.enemies.push(new Ember(this, ex, ey));
+    this.portes = this.findPortes();
     // (le boss cache l'arrivée jusqu'à ce qu'il soit battu, et appelle ses aides)
     if (this.boss) this.boss.setup();
     // les fleurs parlent dans l'ordre, de gauche à droite (pendant le retour, c'est le bébé oiseau) ;
@@ -583,6 +602,22 @@ class World {
           res.wall = -1;
         }
       }
+      // (le Piano de Basalte : les côtés des touches de basalte sont des murs ; une touche à peine plus haute que ses
+      // pieds, on y monte en marchant : voir KEY.step, et BasaltKey)
+      if (!res.wall && this.keys.length) {
+        for (const k of this.keys) {
+          if (b.x + b.w <= k.x || b.x >= k.x + k.w || b.y + b.h <= k.y + KEY.step || b.y >= k.bottom) continue;
+          const mid = b.x + b.w / 2;
+          if (b.vx > 0 && mid < k.x + k.w / 2) {
+            b.x = k.x - b.w;
+            res.wall = 1;
+          } else if (b.vx < 0 && mid > k.x + k.w / 2) {
+            b.x = k.x + k.w;
+            res.wall = -1;
+          }
+          if (res.wall) break;
+        }
+      }
       if (res.wall) b.vx = 0;
     }
     const prevBottom = b.y + b.h;
@@ -767,7 +802,7 @@ class World {
   // Une plateforme qu'on voit (seulement celles dont on connaît la taille : les autres sont toujours dessinées ; les
   // planches du moulin regardent elles-mêmes si on voit le moulin).
   platformSeen(pl) {
-    return !(pl instanceof MovingPlatform || pl instanceof LilyPad || pl instanceof Wagon || pl instanceof Raft) || this.onScreen(pl, 120);
+    return !(pl instanceof MovingPlatform || pl instanceof LilyPad || pl instanceof Wagon || pl instanceof Raft || pl instanceof BasaltKey) || this.onScreen(pl, 120);
   }
 
   // ---------- Les Grands Arbres ----------
@@ -1172,6 +1207,66 @@ class World {
     }
   }
 
+  // ---------- Le Piano de Basalte ----------
+  // Les touches de basalte : dans chaque colonne, chaque suite de 9 les uns sous les autres est le chemin du dessus d'une
+  // touche ; côte à côte, avec le même chemin, c'est la même touche (plus large). Chaque touche va dans le piano de son
+  // tableau ("pianos", voir levels.js), et y est numérotée de gauche à droite (sa note : la suivante de "notes").
+  findKeys(def) {
+    const runs = [];
+    for (let c = 0; c < this.cols; c++) {
+      for (let r = 0; r < this.rows; r++) {
+        if (def.map[r][c] !== KEY_CH || (r > 0 && def.map[r - 1][c] === KEY_CH)) continue;
+        let r1 = r;
+        while (r1 + 1 < this.rows && def.map[r1 + 1][c] === KEY_CH) r1++;
+        const prev = runs.find((q) => q.c1 === c - 1 && q.r0 === r && q.r1 === r1);
+        if (prev) prev.c1 = c;
+        else runs.push({ c0: c, c1: c, r0: r, r1 });
+      }
+    }
+    const defs = def.pianos || [];
+    this.pianos = defs.map((d) => new Piano(this, d));
+    let other = null;
+    runs.sort((a, b) => a.c0 - b.c0);
+    for (const q of runs) {
+      let pn = this.pianos.find((p) => q.c0 >= p.c0 && q.c0 <= p.c1);
+      if (!pn) {
+        if (!other) this.pianos.push(other = new Piano(this, {}));
+        pn = other;
+      }
+      const k = new BasaltKey(this, pn, pn.keys.length, q.c0, q.c1, q.r0, q.r1);
+      pn.keys.push(k);
+      this.keys.push(k);
+      this.platforms.push(k);
+    }
+  }
+
+  // Les portes de basalte : chaque groupe de cases / qui se touchent.
+  findPortes() {
+    const out = [];
+    const seen = new Set();
+    for (let r = 0; r < this.rows; r++) {
+      for (let c = 0; c < this.cols; c++) {
+        if (this.tiles[r][c] !== PORTE || seen.has(r * this.cols + c)) continue;
+        const cells = [];
+        const stack = [[c, r]];
+        seen.add(r * this.cols + c);
+        while (stack.length) {
+          const [cc, rr] = stack.pop();
+          cells.push([cc, rr]);
+          for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const nc = cc + dc;
+            const nr = rr + dr;
+            if (nc < 0 || nr < 0 || nc >= this.cols || nr >= this.rows || this.tiles[nr][nc] !== PORTE || seen.has(nr * this.cols + nc)) continue;
+            seen.add(nr * this.cols + nc);
+            stack.push([nc, nr]);
+          }
+        }
+        out.push(new BasaltDoor(this, cells));
+      }
+    }
+    return out;
+  }
+
   // ---------- Le Glacier Fumant ----------
   // De la glace sous les pieds ? (la case sous le milieu de son corps ; au bord, à moitié dans le vide, la case
   // sous l'autre pied)
@@ -1476,7 +1571,9 @@ class World {
   update(dt) {
     this.t += dt;
     const p = this.player;
+    for (const pn of this.pianos) pn.update(dt);
     for (const pl of this.platforms) pl.update(dt);
+    for (const d of this.portes) d.update(dt);
     for (const rod of this.rods) rod.update(dt);
     p.update(dt);
     if (this.arena) this.keepInArena(p);
@@ -2193,6 +2290,8 @@ class World {
     this.drawDecor(ctx, camX, camY);
     // (la Mine d'Obsidienne : les poteaux de bois sous les rails, derrière tout)
     if (this.trestles.length || this.hops.length) this.drawTrestles(ctx, camX);
+    // (le Piano de Basalte : les partitions gravées au-dessus des pianos)
+    for (const pn of this.pianos) pn.draw(ctx);
     // les moulins à vent : la tour et les ailes (leurs planches sont dessinées avec les plateformes)
     for (const m of this.mills) {
       if (m.seen(camX)) m.draw(ctx);
@@ -2228,6 +2327,7 @@ class World {
     this.drawLutinShine(ctx, camX, camY);
     this.drawMagic(ctx);
     for (const rod of this.rods) rod.draw(ctx);
+    for (const d of this.portes) d.draw(ctx);
     for (const cp of this.checkpoints) {
       if (this.flagSeen(cp)) cp.draw(ctx);
     }
@@ -2351,7 +2451,8 @@ class World {
         // (les troncs sont dessinés avant, avec le feuillage : voir drawTrunks)
         // (les plaques des paratonnerres aussi, avec leur pointe : voir LightningRod)
         // (et les faux murs des passages secrets, par-dessus Malice : voir drawSecrets)
-        if (ch === '.' || ch === '~' || ch === '|' || ch === WATER || ch === 'z' || ch === SECRET) continue;
+        // (et les portes de basalte, qui s'enfoncent dans le sol : voir BasaltDoor)
+        if (ch === '.' || ch === '~' || ch === '|' || ch === WATER || ch === 'z' || ch === SECRET || ch === PORTE) continue;
         if (capped && (ch === '-' || ch === 'M')) continue;
         // (les ponts de corde du marais sont dessinés à part : voir drawBridges)
         if (ch === '=' && this.cabins) continue;
@@ -2564,7 +2665,8 @@ class World {
         if (r === this.rows - 1) bottom += 40;
         // (dans la Mine d'Obsidienne, la lave est un peu plus bas dans sa case, juste là où elle brûle les pieds : on voit
         // bien les radeaux de pierre qui flottent dessus, et s'enfoncent)
-        const drop = surface && this.theme === 'mine' ? 10 : 0;
+        // (de même dans la rivière chantante du Piano de Basalte)
+        const drop = surface && (this.theme === 'mine' || this.theme === 'basalte') ? 10 : 0;
         run(ctx, c * TILE, (e + 1) * TILE, r * TILE + drop, surface, bottom, this.t);
         // dans le noir de la grotte, la lave éclaire
         if (this.dark && surface) {

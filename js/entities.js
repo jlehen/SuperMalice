@@ -162,6 +162,9 @@ const OUCH = {
   // Toute l'animation suit ce qui se passe vraiment : voir WAGON et Player.updateWagon (dur est fixé quand elle est
   // retombée sur ses pieds).
   wagon: { dur: 9, pose: 9, lock: 0.3, vx: 0, vy: 0, hold: 0.3, text: 'Oups !', color: '#ffe08a', textY: -64 },
+  // la braise qui sautille : elle saute sur le nez de Malice ! Malice louche dessus (« … »), puis « Ah… ah… », la tête
+  // en arrière, et « Atchoum ! » : la braise s'envole (voir Art.NEZ et Player.updateOuch)
+  nez: { dur: 2.1, pose: 1.55, lock: 0.45, vx: 120, vy: -280, hold: 0.4, text: 'Aïe, mon nez !', color: '#ffb04a', textY: -74 },
   // n'importe quoi d'autre
   hit: { dur: 0.45, pose: 0.45, lock: 0.25, vx: 260, vy: -430, hold: 0.3 },
 };
@@ -223,6 +226,34 @@ const MINER = { w: 84, h: 46, walk: 46, carry: 0.75, carrySpeed: 210, rest: 1.4 
 const WAGON = { pop: 420, daze: 1.1, zig: 95, zigHz: 1.6, stars: 0.8, edge: 6 };
 // (dans un wagonnet, les pouvoirs ne voient aucune touche : voir Player.update)
 const NO_INPUT = { held: {}, pressed: {}, run: {} };
+
+// Le Piano de Basalte : les touches de basalte (les cases 9, voir BasaltKey et Piano). step : une touche moins de step
+// pixels plus haut que ses pieds, Malice y monte toute seule en marchant (plus haut, son côté est un mur) ; wait, rise,
+// fall : une touche qu'une note fait monter (« monte », voir levels.js) attend wait secondes (« Ding ! » : elle tremble,
+// on a le temps de monter dessus ; voir aussi keyWait dans DIFFS), puis elle monte à rise pixels par seconde ; elle
+// redescend à fall pixels par seconde (tout doucement : elle ne fait jamais tomber Malice) ; empty : montée sans
+// personne dessus, elle redescend au bout de empty secondes (et vite, à rise pixels par seconde) ; echo : l'écho d'une
+// note arrive echo secondes après elle ; lift : l'ascenseur monte à lift pixels par seconde, et attend liftWait
+// secondes quand Malice en est partie, avant de redescendre.
+const KEY = { step: 8, wait: 0.6, rise: 160, fall: 60, empty: 1.5, echo: 0.5, lift: 110, liftWait: 1.2 };
+// Les notes : do ré mi fa sol la si (en minuscules ; en MAJUSCULES, une octave plus haut). Chaque note a sa couleur,
+// comme les tubes de musique de l'école (do rouge, ré orange, mi jaune, fa vert, sol bleu ciel, la violet, si rose) :
+// la touche, et la partition gravée au-dessus du piano, ont la couleur de leur note.
+const NOTE_PC = { do: 0, re: 2, 'ré': 2, mi: 4, fa: 5, sol: 7, la: 9, si: 11 };
+const NOTE_COLORS = { 0: '#ff4a4a', 2: '#ff9a2a', 4: '#ffe23a', 5: '#5ad84a', 7: '#3ad0e0', 9: '#9a72ff', 11: '#ff6ad0' };
+// « sol » → { midi, pc, name : « SOL », color }
+function parseNote(s) {
+  const low = s.toLowerCase();
+  const pc = NOTE_PC[low] !== undefined ? NOTE_PC[low] : 0;
+  const up = s !== low;
+  return { midi: 72 + pc + (up ? 12 : 0), pc, name: low.toUpperCase(), color: NOTE_COLORS[pc], up };
+}
+// La braise qui sautille (le Piano de Basalte, voir Ember) : w, h : sa taille ; hop : la hauteur d'un petit bond
+// (pixels : on saute facilement par-dessus) ; walk : sa vitesse en sautillant ; hops : combien de petits bonds avant de
+// souffler un peu (si DIFFS ne dit rien : voir emberHops ; elle refroidit : emberCool) ; big : la hauteur de son grand
+// saut sur Malice (pixels) ; far : jusqu'où il va (cases) ; g : sa pesanteur ; heat : le temps qu'elle met à se rallumer (« Fwoush ! ») ; calm :
+// au début et à la reprise d'un drapeau, elle ne saute pas sur Malice tout de suite.
+const EMBER = { w: 24, h: 22, hop: 24, walk: 60, hops: 3, big: 100, far: 3.2, g: 1900, heat: 0.45, calm: 1.5 };
 
 // ======================= MALICE =======================
 class Player {
@@ -1739,6 +1770,8 @@ class Player {
 
   checkPlatforms() {
     if (this.vy < 0) return;
+    // (sur deux touches de basalte côte à côte à la fois : sur la plus haute ; les autres plateformes, la première)
+    let best = null;
     for (const p of this.world.platforms) {
       // (un nénuphar qui a coulé, on passe à travers : on tombe dans l'eau)
       if (p.sunk) continue;
@@ -1746,13 +1779,20 @@ class Player {
         const bottom = this.y + this.h;
         // (pas si elle s'y retrouverait la tête dans un plafond)
         if (bottom >= p.y && this.prevBottom <= p.y + 8 && !(bottom > p.y && this.world.boxSolid(this.x, p.y - this.h, this.w, this.h))) {
-          this.y = p.y - this.h;
-          this.vy = 0;
-          this.onGround = true;
-          this.platform = p;
-          return;
+          if (!(p instanceof BasaltKey)) {
+            if (!best) best = p;
+            break;
+          }
+          if (!best || p.y < best.y) best = p;
         }
       }
+    }
+    if (best) {
+      this.y = best.y - this.h;
+      this.vy = 0;
+      this.onGround = true;
+      this.platform = best;
+      return;
     }
     this.platform = null;
   }
@@ -1844,6 +1884,8 @@ class Player {
       this.ouch.away = d;
       if (this.floorRoom(d, 90) < 80) this.vx = 0;
     }
+    // (le Piano de Basalte : la braise la fait reculer d'un petit bond, jamais dans un trou)
+    if (kind === 'nez' && this.floorRoom(d, 60) < 50) this.vx = 0;
     if (kind === 'wagon') this.ouch.phase = 'cart';
     // (le poisson de lave, en plein saut au-dessus de la lave : elle repart en arc vers un endroit sûr)
     if (kind === 'feu' && !(this.platform instanceof Wagon)) this.feuBack();
@@ -2226,6 +2268,29 @@ class Player {
           this.platform = null;
           Sound.sfx.hotHop(k.hopped);
           w.popText(this.cx + (k.hopped % 2 ? 14 : -14), this.y - 12, k.hopped % 2 ? 'Aïe !' : 'Ouille !', '#ffb04a', 18);
+        }
+        break;
+      }
+      case 'nez': {
+        // la braise sur le nez : elle louche dessus (la braise fume un peu), « Ah… ah… », puis « Atchoum ! » : la braise
+        // s'envole (voir Art.NEZ)
+        const N = Art.NEZ;
+        const [nx, ny] = Heroes.nose(this.hero, { pw: this.pw });
+        if (t > N.land && t < N.sneeze && Math.random() < dt * 7) {
+          const q = at(nx + 2, ny - 10);
+          w.spawn({ type: 'smoke', x: q.x, y: q.y, vx: rand(-10, 10), vy: -45, life: 0.6, size: rand(2.5, 4), color: '#999' });
+        }
+        if (passed(N.land + 0.05)) w.popText(this.cx + f * 16, this.y - 40, '…', '#ffffff', 24);
+        if (passed(N.ah)) {
+          Sound.sfx.sneezeAh();
+          w.popText(this.cx - f * 8, this.y - 20, 'Ah… ah…', '#ffe6c0', 18);
+        }
+        if (passed(N.sneeze)) {
+          Sound.sfx.sneeze();
+          w.popText(this.cx + f * 22, this.y - 30, 'Atchoum !', '#ffffff', 24);
+          const q = at(nx + 4, ny - 4);
+          w.gags.push(new FlyingEmber(w, q.x, q.y, f));
+          for (let i = 0; i < 6; i++) w.spawn({ type: 'dot', x: q.x, y: q.y, vx: f * rand(80, 220), vy: rand(-80, 40), g: 300, life: 0.4, size: rand(1.5, 2.5), color: '#ffffff' });
         }
         break;
       }
@@ -5170,6 +5235,307 @@ class MoleMiner extends Enemy {
   mouth() { return { x: this.dir * -8, y: -38 }; }
 }
 
+// Braise qui sautille (le Piano de Basalte) : une petite boule de feu toute ronde, avec deux yeux, qui fait de petits
+// bonds sur son bout de sol (jamais plus loin : ni dans un trou, ni sur une touche). Tous les emberHops petits bonds,
+// elle souffle un peu : elle refroidit (toute grise, des petites fumées, les yeux mi-clos : emberCool secondes), puis
+// « Fwoush ! », elle se rallume. Quand Malice arrive devant elle, sur son sol (à moins de emberSee cases), elle se
+// ramasse en grésillant, toute jaune (emberWarn secondes : c'est l'annonce), puis hop ! un grand saut là où était
+// Malice ; en retombant, elle refroidit.
+// Comment l'éviter : sauter par-dessus pendant ses petits bonds (ils sont tout bas), ou s'écarter quand elle grésille.
+// Comment s'en débarrasser : lui sauter dessus quand elle est toute grise (refroidie), ou lui lancer le caramel, les chips
+// (et les pouvoirs qui renversent) : « Pschitt ! », elle redevient toute gentille, rose et souriante, et s'envole tout
+// doucement comme une petite lanterne. Toute chaude, lui sauter dessus brûle le nez ! (voir OUCH.nez : elle saute sur
+// le nez de Malice, qui louche dessus et éternue : la braise s'envole). Elle reste tranquille pendant qu'une fleur parle.
+// (w.diff : emberSee, emberWarn, emberCool, emberHops, voir DIFFS dans game.js)
+class Ember extends Enemy {
+  constructor(world, cx, by) {
+    super(world, cx - EMBER.w / 2, by - EMBER.h, EMBER.w, EMBER.h);
+    this.ouch = 'nez';
+    this.ground = by;
+    this.range = this.findRange(cx, by);
+    this.dir = -1;
+    // 'hop' : petits bonds ; 'cool' : refroidie, elle souffle ; 'heat' : elle se rallume ; 'crouch' : elle se ramasse
+    // (l'annonce) ; 'big' : le grand saut sur Malice
+    this.state = 'hop';
+    this.timer = rand(0.2, 0.8);
+    this.hopsLeft = world.diff.emberHops || EMBER.hops;
+    this.calm = EMBER.calm;
+    this.squash = 0;
+    this.heatK = 1;
+    this.target = null;
+    this.hissT = 0;
+  }
+
+  // Son bout de sol : les cases de sol de sa rangée autour d'elle, avec rien au-dessus (ni plafond, ni touche qui bouge :
+  // les touches qui ne bougent pas, au ras de son sol, en sont, et elle les fait chanter).
+  findRange(cx, by) {
+    const w = this.world;
+    const r = Math.round(by / TILE);
+    const c0 = Math.floor(cx / TILE);
+    const keyAt = (c) => w.keys.some((k) => c >= k.c0 && c <= k.c1 && !(k.role === 'fixe' && k.yLow === r * TILE));
+    const ok = (c) => isSolidCh(w.tileAt(c, r)) && !isSolidCh(w.tileAt(c, r - 1)) && !isSolidCh(w.tileAt(c, r - 2)) && !isSolidCh(w.tileAt(c, r - 3)) && !keyAt(c) &&
+      w.tileAt(c, r - 1) !== '^' && w.tileAt(c, r - 1) !== '~';
+    let a = c0;
+    let b = c0;
+    while (a > c0 - 8 && ok(a - 1)) a--;
+    while (b < c0 + 8 && ok(b + 1)) b++;
+    return { x0: a * TILE + 4, x1: (b + 1) * TILE - 4 };
+  }
+
+  // Une fleur qu'on lit, pas trop loin : elle ne bouge plus.
+  hush() {
+    return this.world.flowers.some((f) => f.show > 0.05 && Math.abs(f.x - this.cx) < 14 * TILE);
+  }
+
+  get hot() {
+    return this.state !== 'cool' && !this.dying;
+  }
+
+  // Toute chaude, elle brûle ; refroidie, on peut la toucher (et lui sauter dessus).
+  harmful() {
+    return this.hot && this.stuck <= 0 && !this.fat;
+  }
+
+  // Toute chaude : lui sauter dessus brûle (voir World.interactions ; en Bébé, emberStomp : seulement pendant son grand
+  // saut, sinon on peut lui sauter dessus même chaude).
+  prickly() {
+    return this.hot && this.stuck <= 0 && !this.fat && (!this.world.diff.emberStomp || this.state === 'big');
+  }
+
+  // Elle est petite : le caramel, les chips et les tirs des pouvoirs la touchent un peu plus haut.
+  shotBox() {
+    return { x: this.x - 4, y: this.y - 20, w: this.w + 8, h: this.h + 20 };
+  }
+
+  // Malice devant elle, sur son sol (pas sur une touche plus haut) ?
+  sees(p) {
+    if (p.dead || p.won || this.calm > 0 || p.tumbling() || this.hush()) return false;
+    const feet = p.y + p.h;
+    if (Math.abs(feet - this.ground) > 10 || !p.onGround) return false;
+    if (p.cx < this.range.x0 - TILE || p.cx > this.range.x1 + TILE) return false;
+    return Math.abs(p.cx - this.cx) < this.world.diff.emberSee * TILE;
+  }
+
+  // Un bond : vers x, de la hauteur h (pixels).
+  jumpTo(x, h) {
+    const vy = -Math.sqrt(2 * EMBER.g * h);
+    const air = (-2 * vy) / EMBER.g;
+    const tx = clamp(x, this.range.x0 + this.w / 2, this.range.x1 - this.w / 2);
+    this.vy = vy;
+    this.vx = (tx - this.cx) / air;
+    this.onGround = false;
+    this.squash = -0.25;
+  }
+
+  ai(dt) {
+    const w = this.world;
+    const p = w.player;
+    const D = w.diff;
+    this.calm -= dt;
+    this.squash = approach(this.squash, 0, dt * 3);
+    const hush = this.hush();
+    // en l'air
+    if (!this.onGround) {
+      this.vy = Math.min(this.vy + EMBER.g * dt, 900);
+      this.x = clamp(this.x + this.vx * dt, this.range.x0, this.range.x1 - this.w);
+      this.y += this.vy * dt;
+      if (this.vy > 0 && this.y + this.h >= this.ground) {
+        this.y = this.ground - this.h;
+        this.vy = 0;
+        this.vx = 0;
+        this.onGround = true;
+        this.squash = 0.35;
+        if (this.state === 'big') {
+          // boum : elle retombe, et refroidit
+          if (w.onScreen(this)) {
+            Sound.sfx.emberLand(true);
+            for (let i = 0; i < 6; i++) w.spawn({ type: 'spark', x: this.cx, y: this.ground - 4, vx: rand(-160, 160), vy: rand(-180, -40), life: 0.4, size: rand(3, 5), color: choose(['#ffd23a', '#ff8a1a']) });
+          }
+          this.cool(D.emberCool);
+        } else if (w.onScreen(this)) Sound.sfx.emberLand(false);
+        // (sur une touche de basalte qui ne bouge pas : elle joue aussi !)
+        const k = w.keys.find((q) => q.role === 'fixe' && this.cx > q.x + 2 && this.cx < q.x + q.w - 2 && Math.abs(q.y - this.ground) < 2);
+        if (k) k.piano.sing(k, k.note, this.state === 'big' || this.state === 'cool' ? 0.7 : 0.4);
+      }
+      return;
+    }
+    switch (this.state) {
+      case 'hop':
+        this.timer -= dt;
+        if (hush) break;
+        if (this.sees(p)) {
+          // « ! » : elle se ramasse en grésillant (c'est l'annonce)
+          this.state = 'crouch';
+          this.timer = D.emberWarn;
+          this.target = clamp(p.cx, this.range.x0 + this.w / 2, this.range.x1 - this.w / 2);
+          this.dir = Math.sign(p.cx - this.cx) || this.dir;
+          if (w.onScreen(this)) Sound.sfx.emberHiss();
+          break;
+        }
+        if (this.timer <= 0) {
+          if (this.hopsLeft <= 0) {
+            this.cool(D.emberCool * 0.8);
+            break;
+          }
+          this.hopsLeft--;
+          // un petit bond (demi-tour au bout de son sol)
+          const step = EMBER.walk * 0.45;
+          if ((this.dir > 0 && this.x + this.w + step > this.range.x1) || (this.dir < 0 && this.x - step < this.range.x0)) this.dir = -this.dir;
+          this.jumpTo(this.cx + this.dir * step, EMBER.hop);
+          this.timer = 0.08;
+        }
+        break;
+      case 'crouch':
+        this.timer -= dt;
+        this.hissT -= dt;
+        if (this.hissT <= 0) {
+          this.hissT = 0.07;
+          if (w.onScreen(this)) w.spawn({ type: 'spark', x: this.cx + rand(-10, 10), y: this.y + rand(0, 8), vx: rand(-40, 40), vy: rand(-140, -60), life: 0.35, size: rand(2, 4), color: choose(['#fff27a', '#ffb02a']) });
+        }
+        if (hush) {
+          this.state = 'hop';
+          this.timer = 0.6;
+          break;
+        }
+        if (this.timer <= 0) {
+          this.state = 'big';
+          this.jumpTo(this.target, EMBER.big);
+          if (w.onScreen(this)) Sound.sfx.emberJump();
+        }
+        break;
+      case 'cool':
+        this.timer -= dt;
+        if (Math.random() < dt * 5 && w.onScreen(this)) w.spawn({ type: 'smoke', x: this.cx + rand(-6, 6), y: this.y + 2, vx: rand(-10, 10), vy: -40, life: 0.6, size: rand(2.5, 4), color: '#888' });
+        this.heatK = approach(this.heatK, 0, dt * 3);
+        if (this.timer <= 0) {
+          this.state = 'heat';
+          this.timer = EMBER.heat;
+          if (w.onScreen(this)) Sound.sfx.emberHeat();
+        }
+        break;
+      case 'heat':
+        // « Fwoush ! » elle se rallume (déjà chaude)
+        this.timer -= dt;
+        this.heatK = approach(this.heatK, 1, dt / EMBER.heat);
+        if (this.timer <= 0) {
+          this.state = 'hop';
+          this.heatK = 1;
+          this.hopsLeft = this.world.diff.emberHops || EMBER.hops;
+          this.timer = 0.3;
+        }
+        break;
+      default: break;
+    }
+    if (this.state !== 'cool') this.heatK = approach(this.heatK, 1, dt * 3);
+  }
+
+  cool(t) {
+    this.state = 'cool';
+    this.timer = t;
+    if (this.world.onScreen(this)) Sound.sfx.emberCool();
+  }
+
+  // (le caramel la colle par terre : elle refroidit ; avec les chips, trop lourde, elle se dandine)
+  onStuck() { this.state = 'cool'; this.timer = 0; }
+
+  update(dt) {
+    const w = this.world;
+    if (this.dying) {
+      // redevenue gentille : toute rose, elle s'envole doucement comme une petite lanterne
+      this.t += dt;
+      this.dieT += dt;
+      this.vy = approach(this.vy, -70, dt * 300);
+      this.x += Math.sin(this.dieT * 3) * 18 * dt;
+      this.y += this.vy * dt;
+      if (Math.random() < dt * 6) w.spawn({ type: 'spark', x: this.cx + rand(-6, 6), y: this.y + this.h, vx: rand(-15, 15), vy: rand(10, 40), life: 0.6, size: rand(2, 3.5), color: choose(['#ffb0d8', '#fff2a0']) });
+      if (this.dieT > 2.4 || this.y < w.cam.y - 60) this.dead = true;
+      return;
+    }
+    super.update(dt);
+  }
+
+  // Sautée dessus quand elle est refroidie, ou touchée par le caramel, les chips, un pouvoir : gentille.
+  stomp() { this.kill('stomp'); }
+
+  hitBy() {
+    this.world.game.addScore(50);
+    this.kill('nice');
+  }
+
+  kill(type) {
+    if (this.dying) return;
+    const w = this.world;
+    this.dying = true;
+    this.deathType = 'nice';
+    this.dieT = 0;
+    this.stuck = 0;
+    this.fat = false;
+    this.vx = 0;
+    this.vy = type === 'stomp' ? 40 : -120;
+    w.game.addScore(100);
+    w.popText(this.cx, this.y - 10, '+100', '#ffffff');
+    w.popText(this.cx, this.y - 34, 'Pschitt !', '#ffc8e8', 20);
+    Sound.sfx.emberHappy();
+    for (let i = 0; i < 3; i++) w.spawn({ type: 'heart', x: this.cx + rand(-10, 10), y: this.y, vx: rand(-30, 30), vy: rand(-120, -60), life: 0.9, size: 1 });
+    w.spawn({ type: 'ring', x: this.cx, y: this.cy, life: 0.35, size: 30, color: 'rgba(255,180,220,0.9)' });
+  }
+
+  // Elle a touché Malice : hop, sur son nez ! (elle y reste jusqu'à ce que Malice éternue : voir OUCH.nez ; avec le
+  // bouclier de Gizmo, elle rebondit seulement)
+  tossed(p) {
+    if (p.ouch && p.ouch.kind === 'nez') {
+      this.dead = true;
+      p.ouch.ember = true;
+    } else {
+      this.cool(this.world.diff.emberCool);
+    }
+  }
+
+  draw(ctx) {
+    const st = this.dying ? 'nice' : this.stuck > 0 || this.state === 'cool' ? 'cool' : this.state;
+    const s = this.squash;
+    Art.ember(ctx, this.cx, this.y + this.h, { t: this.t, state: st, heat: this.heatK, sx: 1 + s, sy: 1 - s, dir: this.dir, look: this.world.player.cx - this.cx });
+    if (this.stuck > 0) Art.caramelGoo(ctx, this.cx, this.y + this.h + 1, this.w, 16, this.t, 1);
+  }
+}
+
+// La braise que Malice a éternuée (OUCH.nez) : elle s'envole en tournoyant, toute contente, et disparaît en petites
+// étincelles (elle ne touche plus à rien).
+class FlyingEmber {
+  constructor(world, x, y, dir) {
+    this.world = world;
+    this.x = x;
+    this.y = y;
+    this.vx = dir * 260;
+    this.vy = -300;
+    this.t = 0;
+    this.dead = false;
+  }
+
+  update(dt) {
+    const w = this.world;
+    this.t += dt;
+    this.vy += 380 * dt;
+    this.vx *= Math.max(0, 1 - dt * 1.2);
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+    if (Math.random() < dt * 20) w.spawn({ type: 'spark', x: this.x, y: this.y, vx: rand(-30, 30), vy: rand(-30, 30), life: 0.35, size: rand(2, 3.5), color: choose(['#ffd23a', '#ff8a1a', '#fff2a0']) });
+    if (this.t > 1.1) {
+      this.dead = true;
+      for (let i = 0; i < 8; i++) w.spawn({ type: 'spark', x: this.x, y: this.y, vx: rand(-120, 120), vy: rand(-120, 80), life: 0.4, size: rand(2.5, 4), color: choose(['#ffd23a', '#ff8a1a', '#ffffff']) });
+    }
+  }
+
+  draw(ctx) {
+    ctx.save();
+    ctx.globalAlpha = clamp((1.1 - this.t) / 0.3, 0, 1);
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.t * 9);
+    Art.ember(ctx, 0, 9, { t: this.t, state: 'fly', heat: 1, sx: 0.8, sy: 0.8, dir: 1, look: 0 });
+    ctx.restore();
+  }
+}
+
 // Sanglier maléfique (le Marais aux Cabanes) : ses yeux rouges brillent, et de la fumée sort de ses naseaux.
 // Il se promène en reniflant. Quand il voit Malice (devant ou derrière lui, à peu près à la même hauteur, sans
 // mur entre eux), « ! » : il se tourne vers elle et gratte le sol, en soufflant de la fumée (c'est l'annonce).
@@ -7799,6 +8165,406 @@ class Raft {
   draw(ctx) {
     const warn = clamp((this.depth - RAFT.warn) / (RAFT.deep - RAFT.warn), 0, 1);
     Art.raft(ctx, this.x, this.y, this.w, this.h, { warn, t: this.t });
+  }
+}
+
+// Un piano de basalte (le Piano de Basalte) : les touches d'un tableau (voir "piano" dans levels.js), de gauche à
+// droite. Chaque touche joue sa note quand Malice s'y pose. Sa façon de jouer (kind) :
+// - « vague » : elles montent et descendent toutes seules, l'une après l'autre, toujours au même rythme (periode
+//   secondes pour un aller-retour ; chacune decalage secondes après celle de gauche ; plus ou moins lentement selon la
+//   difficulté, voir keyTempo dans DIFFS) : sa propre horloge, t ;
+// - « monte » : chaque note fait monter la touche suivante (voir BasaltKey) ;
+// - « echo » : les premières touches (les voix) restent en bas ; la note d'une voix fait monter, au loin, les touches
+//   de la même note (son écho, un peu après, tout doucement) ;
+// - « accord » : les trois premières touches restent en bas ; chacune reste allumée un moment quand on la joue (chordT,
+//   voir DIFFS) ; les trois allumées ensemble, l'accord sonne, et les autres touches (le pont) sortent de la lave, pour
+//   toujours ;
+// - « ascenseur » : la touche monte tant que Malice est dessus (en chantant une note de plus à chaque case), et
+//   redescend quand elle en est partie ;
+// - « fixe » : elles ne bougent pas (une braise qui sautille dessus les fait chanter aussi).
+// Avec un « air » (un petit air connu, note par note), quand Malice joue les notes dans l'ordre, la partition gravée
+// au-dessus du piano s'allume, note après note (une fausse note, et l'on recommence) ; l'air en entier : bravo ! les
+// portes de basalte du tableau (/) s'ouvrent, et une sucette apparaît (« recompense »).
+class Piano {
+  constructor(world, def) {
+    this.world = world;
+    this.c0 = def.c0 === undefined ? -Infinity : def.c0;
+    this.c1 = def.c1 === undefined ? Infinity : def.c1;
+    const tempo = (world.diff && world.diff.keyTempo) || 1;
+    this.periode = (def.periode || 4) * tempo;
+    this.decalage = (def.decalage === undefined ? 0.5 : def.decalage) * tempo;
+    this.kind = def.monte ? 'monte' : def.echo ? 'echo' : def.accord ? 'accord' : def.ascenseur ? 'ascenseur' : def.fixe ? 'fixe' : 'vague';
+    this.monte = this.kind === 'monte';
+    // (combien de premières touches restent toujours en bas : la première de « monte », les voix de « echo », l'accord)
+    this.still = { monte: 1, echo: def.echo || 0, accord: 3, fixe: Infinity }[this.kind] || 0;
+    this.notes = (def.notes || 'do ré mi fa sol la si DO RÉ MI FA SOL LA SI').split(/\s+/).filter(Boolean).map(parseNote);
+    this.air = def.air ? def.air.split(/\s+/).filter(Boolean).map(parseNote) : null;
+    this.partition = def.partition ? { x: (def.partition[0] + 0.5) * TILE, y: (def.partition[1] + 0.5) * TILE } : null;
+    this.reward = def.recompense ? { x: (def.recompense[0] + 0.5) * TILE, y: (def.recompense[1] + 0.5) * TILE } : null;
+    this.keys = [];
+    this.t = 0;
+    // (l'air : combien de notes jouées dans l'ordre ; done : joué en entier ; flash : la partition qui brille)
+    this.progress = 0;
+    this.heard = [];
+    this.done = false;
+    this.flash = 0;
+    this.missT = 0;
+    // (l'accord a sonné)
+    this.chordDone = false;
+  }
+
+  // La hauteur de la touche i, de 0 (tout en bas) à 1 (tout en haut), en « vague ».
+  level(i) {
+    const ph = this.t / this.periode - (i * this.decalage) / this.periode;
+    return (1 - Math.cos(ph * Math.PI * 2)) / 2;
+  }
+
+  update(dt) {
+    this.t += dt;
+    this.flash = Math.max(0, this.flash - dt);
+    this.missT = Math.max(0, this.missT - dt);
+  }
+
+  // La touche chante la note n (k : plus ou moins fort) et brille, sans rien faire d'autre (l'écho, l'ascenseur, une
+  // braise qui joue).
+  sing(key, n, k = 1) {
+    const w = this.world;
+    key.glow = Math.max(key.glow, k);
+    if (!w.onScreen(key, 80)) return;
+    Sound.sfx.keyNote(n.midi, k);
+    w.spawn({ type: 'note', text: choose(['♪', '♫']), x: key.x + key.w / 2 + rand(-10, 10), y: key.y - 30, vx: rand(-20, 20), vy: -70, life: 1.1, size: 16 + 10 * k, color: n.color });
+  }
+
+  // Malice vient de se poser sur cette touche : sa note, et ce qu'elle fait.
+  played(key) {
+    const w = this.world;
+    const n = key.note;
+    key.glow = 1;
+    Sound.sfx.keyNote(n.midi);
+    const top = key.y;
+    w.spawn({ type: 'note', text: choose(['♪', '♫']), x: key.x + key.w / 2 + rand(-10, 10), y: top - 30, vx: rand(-20, 20), vy: -70, life: 1.1, size: 26, color: n.color });
+    w.spawn({ type: 'ring', x: key.x + key.w / 2, y: top + 2, life: 0.35, size: key.w * 0.6, color: n.color });
+    const still = key.i < this.still;
+    // « monte » : la touche suivante monte
+    if (this.kind === 'monte') {
+      const next = this.keys[this.keys.indexOf(key) + 1];
+      if (next) next.raise();
+    }
+    // « écho » : au loin, les touches de la même note
+    if (this.kind === 'echo' && still) {
+      for (const k of this.keys) if (k.i >= this.still && k.note.midi === n.midi) k.raise({ echo: true });
+    }
+    // « accord » : elle reste allumée un moment ; les trois ensemble, l'accord sonne
+    if (this.kind === 'accord' && still && !this.chordDone) {
+      key.held = w.diff.chordT;
+      if (this.keys.slice(0, this.still).every((k) => k.held > 0)) this.chord();
+    }
+    if (this.air && !this.done) this.listen(n);
+  }
+
+  // L'accord sonne : les trois notes ensemble, et le pont sort de la lave (une touche après l'autre).
+  chord() {
+    const w = this.world;
+    const ks = this.keys.slice(0, this.still);
+    this.chordDone = true;
+    Sound.sfx.keyChord(ks.map((k) => k.note.midi));
+    const last = ks[ks.length - 1];
+    w.popText((ks[0].x + last.x + last.w) / 2, Math.min(...ks.map((k) => k.y)) - 60, 'Un accord !', '#fff27a', 26);
+    for (const k of ks) {
+      k.glow = 1;
+      for (let i = 0; i < 5; i++) w.spawn({ type: 'note', text: i % 2 ? '♪' : '♫', x: k.x + k.w / 2, y: k.y - 10, vx: rand(-90, 90), vy: rand(-200, -100), life: 1, size: 22, color: k.note.color });
+    }
+    this.keys.slice(this.still).forEach((k, j) => k.raise({ forever: true, delay: 0.4 + j * 0.25 }));
+  }
+
+  // L'air : la note qu'elle vient de jouer va-t-elle avec la partition ?
+  listen(n) {
+    const A = this.air;
+    // (la même note encore une fois, alors que l'air en attend une autre : elle a seulement resauté sur place)
+    if (this.heard.length && this.heard[this.heard.length - 1] === n.midi && (this.progress >= A.length || A[this.progress].midi !== n.midi)) return;
+    this.heard.push(n.midi);
+    if (this.heard.length > A.length) this.heard.shift();
+    // (le plus long début de l'air qui finit les notes entendues)
+    let best = 0;
+    for (let k = Math.min(A.length, this.heard.length); k > 0; k--) {
+      let ok = true;
+      for (let i = 0; i < k && ok; i++) ok = this.heard[this.heard.length - k + i] === A[i].midi;
+      if (ok) { best = k; break; }
+    }
+    if (best < this.progress && this.progress > 1) {
+      // une fausse note : la partition s'éteint (on recommence au début)
+      this.missT = 0.6;
+      Sound.sfx.melodyMiss();
+    }
+    this.progress = best;
+    if (best === A.length) this.success();
+  }
+
+  success() {
+    const w = this.world;
+    this.done = true;
+    this.flash = 2;
+    Sound.sfx.melodyOk();
+    const at = this.partition || { x: (this.keys[0].x + this.keys[this.keys.length - 1].x + TILE) / 2, y: this.keys[0].yHigh - TILE * 2 };
+    w.popText(at.x, at.y + 70, 'Bravo !', '#fff27a', 30);
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      w.spawn({ type: 'note', text: i % 2 ? '♪' : '♫', x: at.x, y: at.y, vx: Math.cos(a) * 160, vy: Math.sin(a) * 160 - 40, life: 1.2, size: 24, color: this.air[i % this.air.length].color });
+    }
+    // les portes de basalte du piano s'ouvrent
+    for (const d of w.portes) if (d.c0 >= this.c0 && d.c0 <= this.c1) d.open();
+    if (this.reward) {
+      const it = new Item(w, 'lollipop', this.reward.x, this.reward.y + TILE * 0.95, true);
+      w.items.push(it);
+      for (let i = 0; i < 10; i++) w.spawn({ type: 'spark', x: this.reward.x, y: this.reward.y, vx: rand(-160, 160), vy: rand(-180, 60), life: 0.6, size: rand(3, 6), color: choose(['#fff59a', '#ff9fd8', '#ffffff']) });
+    }
+  }
+
+  // La partition gravée sur une plaque de basalte, au-dessus du piano : les notes de l'air (de leur couleur, plus ou
+  // moins haut selon la note), qui s'allument quand on les joue.
+  draw(ctx) {
+    if (!this.air || !this.partition) return;
+    const w = this.world;
+    const P = this.partition;
+    const n = this.air.length;
+    const W = Math.max(200, n * 30 + 40);
+    if (!w.onScreen({ x: P.x - W / 2, y: P.y - 50, w: W, h: 100 }, 20)) return;
+    Art.partition(ctx, P.x, P.y, this.air, this.done ? n : this.progress, { t: w.t, flash: this.flash, miss: this.missT });
+  }
+}
+
+// Une touche de basalte (le Piano de Basalte) : une grosse colonne de pierre noire à six côtés, qui monte et descend.
+// Sur la carte, ses cases 9 (les unes sous les autres ; côte à côte quand elles vont aussi haut et aussi bas) sont le
+// chemin de son dessus : tout en haut, le haut de la première case 9 ; tout en bas, le bas de la dernière (là, elle est
+// au ras de la colonne de roche qui la porte, juste dessous). C'est une plateforme : on se pose sur son dessus, elle
+// nous emporte ; ses côtés sont des murs (voir World.moveBody), et quand elle monte sous les pieds de Malice, elle la
+// soulève. Quand Malice s'y pose, elle joue sa note (voir Piano.played).
+// Son rôle (role), selon son piano : 'vague', elle monte et descend toute seule (voir Piano.level) ; 'fixe', elle reste
+// tout en bas (la première de « monte », les voix de « écho », l'accord, et « fixe ») ; 'dort', elle reste en bas
+// jusqu'à ce qu'une note la fasse monter (« Ding ! » : raise) ; tout en haut, elle attend keyUp secondes après que
+// Malice en est descendue (voir DIFFS), puis elle redescend tout doucement (une touche de « monte » qui est montée
+// sans personne redescend vite, au bout de KEY.empty secondes) ; 'lift', l'ascenseur.
+class BasaltKey {
+  constructor(world, piano, i, c0, c1, r0, r1) {
+    this.world = world;
+    this.piano = piano;
+    this.i = i;
+    this.c0 = c0;
+    this.c1 = c1;
+    this.x = c0 * TILE;
+    this.w = (c1 - c0 + 1) * TILE;
+    this.yHigh = r0 * TILE;
+    this.yLow = (r1 + 1) * TILE;
+    // le bas de son corps : la roche qui la porte (ou, sinon, tout en bas du niveau)
+    let r = r1 + 1;
+    while (r < world.rows && !isSolidCh(world.tileAt(c0, r))) r++;
+    this.bottom = r < world.rows ? r * TILE + TILE / 2 : world.height + 40;
+    this.note = piano.notes[i % piano.notes.length];
+    this.role = piano.kind === 'vague' ? 'vague' : piano.kind === 'ascenseur' ? 'lift' : i < piano.still ? 'fixe' : 'dort';
+    this.y = this.yLow;
+    this.dx = 0;
+    this.dy = 0;
+    // ('dort' : 'low', 'ding', 'rise', 'up', 'fall' ; 'lift' : 'low', 'rise', 'up', 'fall')
+    this.state = 'low';
+    this.upT = 0;
+    this.on = false;
+    this.glow = 0;
+    this.t = rand(0, 5);
+    this.dingT = 0;
+    // (rode : Malice y est montée depuis qu'elle monte ; echoed : c'est l'écho d'une voix ; forever : le pont de
+    // l'accord, qui ne redescend plus ; held : la touche d'un accord, encore allumée ; floor : l'ascenseur, la case où
+    // il en est)
+    this.rode = false;
+    this.echoed = false;
+    this.forever = false;
+    this.held = 0;
+    this.floor = 0;
+    // (une note jouée pendant qu'elle redescendait vite : elle remontera, une fois en bas)
+    this.again = null;
+  }
+
+  // (pour World.onScreen : tout le corps de la colonne)
+  get h() { return this.bottom - this.y; }
+
+  // Là où le Lutin ne peut pas poser de bloc magique : tout le chemin de la touche, et au-dessus.
+  blockZone() {
+    return { x: this.x, y: this.yHigh - 70, w: this.w, h: this.yLow - this.yHigh + 70 };
+  }
+
+  // Une note la fait monter (o.echo : c'est l'écho d'une voix ; o.forever : elle ne redescendra plus ; o.delay : le
+  // « Ding ! » dure autant).
+  raise(o = {}) {
+    const w = this.world;
+    if (o.forever) this.forever = true;
+    if (this.state === 'up') {
+      // (tout en haut, sans personne dessus : une touche de « monte » ne refait pas durer son attente)
+      if (this.rode || this.piano.kind !== 'monte') this.upT = Math.max(this.upT, w.diff.keyUp);
+      return;
+    }
+    if (this.state === 'rise' || this.state === 'ding') return;
+    // (elle redescend vite, sans personne : elle va d'abord tout en bas, puis remonte, et on a le temps d'y sauter)
+    if (this.state === 'fall' && !this.rode) {
+      this.again = o;
+      return;
+    }
+    this.again = null;
+    this.state = 'ding';
+    this.rode = this.on;
+    this.echoed = !!o.echo;
+    this.dingT = o.delay !== undefined ? o.delay : o.echo ? KEY.echo : w.diff.keyWait || KEY.wait;
+    if (!o.echo && w.onScreen(this, 60)) Sound.sfx.keyRise();
+  }
+
+  update(dt) {
+    const w = this.world;
+    const p = w.player;
+    const oy = this.y;
+    this.t += dt;
+    this.glow = Math.max(0, this.glow - dt * 1.6);
+    this.held = Math.max(0, this.held - dt);
+    if (this.role === 'dort') {
+      if (this.on) this.rode = true;
+      switch (this.state) {
+        case 'ding':
+          // « Ding ! » elle tremble un peu, et des étincelles de sa couleur : elle va monter
+          this.dingT -= dt;
+          if (Math.random() < dt * 14 && w.onScreen(this, 60)) w.spawn({ type: 'spark', x: this.x + rand(4, this.w - 4), y: this.y, vx: rand(-60, 60), vy: rand(-160, -60), life: 0.5, size: rand(3, 5), color: this.note.color });
+          if (this.dingT <= 0) {
+            this.state = 'rise';
+            // (l'écho : la note de la voix, au loin, tout doucement)
+            if (this.echoed) this.piano.sing(this, this.note, 0.45);
+            else if (this.forever && w.onScreen(this, 60)) Sound.sfx.keyRise();
+          }
+          break;
+        case 'rise':
+          this.y = Math.max(this.yHigh, this.y - KEY.rise * dt);
+          if (this.y <= this.yHigh) {
+            this.state = 'up';
+            this.upT = this.forever ? Infinity : this.piano.kind === 'monte' && !this.rode ? KEY.empty : w.diff.keyUp;
+          }
+          break;
+        case 'up':
+          if (this.on) this.upT = Math.max(this.upT, w.diff.keyUp);
+          else this.upT -= dt;
+          if (this.upT <= 0) this.state = 'fall';
+          break;
+        case 'fall':
+          // (tout doucement avec Malice dessus ; vite si personne n'y est monté)
+          this.y = Math.min(this.yLow, this.y + (this.rode ? KEY.fall : KEY.rise) * dt);
+          if (this.y >= this.yLow) {
+            this.state = 'low';
+            if (this.again) this.raise(this.again);
+          }
+          break;
+        default:
+          this.y = this.yLow;
+      }
+    } else if (this.role === 'lift') {
+      // l'ascenseur : il monte avec Malice dessus ; sans elle, il attend un peu, puis redescend
+      if (this.on) {
+        this.y = Math.max(this.yHigh, this.y - KEY.lift * dt);
+        this.state = this.y > this.yHigh ? 'rise' : 'up';
+        this.upT = KEY.liftWait;
+      } else if (this.y < this.yLow) {
+        this.upT -= dt;
+        if (this.upT <= 0) {
+          this.state = 'fall';
+          this.y = Math.min(this.yLow, this.y + KEY.fall * dt);
+        } else this.state = 'up';
+      } else this.state = 'low';
+      // (une note de plus à chaque case qu'il monte : il chante la gamme)
+      const fl = Math.floor((this.yLow - this.y) / TILE + 0.02);
+      if (fl !== this.floor) {
+        this.note = this.piano.notes[(this.i + fl) % this.piano.notes.length];
+        if (fl > this.floor && this.on) this.piano.sing(this, this.note, 0.8);
+        this.floor = fl;
+      }
+    } else if (this.role === 'vague') {
+      this.y = this.yLow - (this.yLow - this.yHigh) * this.piano.level(this.i);
+    } else this.y = this.yLow;
+    this.dy = this.y - oy;
+    this.dx = 0;
+    const feet = p.y + p.h;
+    const over = p.x + p.w > this.x + 3 && p.x < this.x + this.w - 3;
+    // elle monte sous ses pieds : elle la soulève (sauf si Malice se cognerait la tête au plafond)
+    if (this.dy < 0 && over && !p.dead && !p.won && p.platform !== this && p.vy >= -60 && feet <= oy + 1 && feet > this.y - 0.01 &&
+      !p.grap && !p.puff && !p.swim && !w.boxSolid(p.x, this.y - p.h, p.w, p.h)) {
+      p.platform = this;
+      p.y = this.y - p.h;
+      p.vy = 0;
+      p.onGround = true;
+    }
+    // (posée sur la roche juste sous son dessus, à moins de KEY.step pixels, quand elle est presque tout en bas : la
+    // roche l'a arrêtée avant la touche, qui allait passer à travers elle ; elle est sur la touche, comme sur une marche)
+    if (over && !p.dead && !p.won && p.onGround && !p.platform && p.vy >= 0 && feet > this.y + 0.01 && feet <= this.y + KEY.step &&
+      !w.boxSolid(p.x, this.y - p.h, p.w, p.h)) {
+      p.platform = this;
+      p.y = this.y - p.h;
+      p.vy = 0;
+    }
+    // Malice vient de s'y poser : sa note
+    const on = !p.dead && p.onGround && over && (p.platform === this || (!p.platform && Math.abs(feet - this.y) < 2));
+    if (on && !this.on) this.piano.played(this);
+    this.on = on;
+  }
+
+  draw(ctx) {
+    const w = this.world;
+    const moves = this.role === 'dort' || this.role === 'lift';
+    const up = moves ? clamp((this.yLow - this.y) / Math.max(1, this.yLow - this.yHigh), 0, 1) : 0;
+    // (« Ding ! » : elle tremble un peu ; la touche d'un accord reste allumée un moment, et pour toujours quand il a sonné)
+    const sh = this.state === 'ding' ? Math.sin(this.t * 70) * 1.5 : 0;
+    const lit = this.role === 'fixe' && this.piano.kind === 'accord' ? (this.piano.chordDone ? 0.8 : this.held > 0 ? 0.35 + 0.35 * Math.min(1, this.held) : 0) : 0;
+    Art.basaltKey(ctx, this.x + sh, this.y, this.w, Math.min(this.bottom, w.height + 10) - this.y, {
+      note: this.note, glow: Math.max(this.glow, lit, this.state === 'ding' ? 0.5 : 0), t: this.t, monte: moves, lift: this.role === 'lift', up, base: this.yLow,
+    });
+  }
+}
+
+// Une porte de basalte (/ sur la carte : les cases / qui se touchent) : un mur, tant qu'on n'a pas joué l'air du piano
+// de son tableau ; alors elle s'enfonce dans le sol en grondant (voir Piano.success).
+class BasaltDoor {
+  constructor(world, cells) {
+    this.world = world;
+    this.cells = cells;
+    const xs = cells.map((q) => q[0]);
+    const ys = cells.map((q) => q[1]);
+    this.c0 = Math.min(...xs);
+    this.c1 = Math.max(...xs);
+    this.r0 = Math.min(...ys);
+    this.r1 = Math.max(...ys);
+    this.x = this.c0 * TILE;
+    this.y = this.r0 * TILE;
+    this.w = (this.c1 - this.c0 + 1) * TILE;
+    this.h = (this.r1 - this.r0 + 1) * TILE;
+    // k : de 0 (fermée) à 1 (tout enfoncée)
+    this.k = 0;
+    this.opening = false;
+    this.rumbleT = 0;
+  }
+
+  open() {
+    if (this.opening) return;
+    this.opening = true;
+    // (elle ne bloque plus tout de suite : on n'attend pas qu'elle ait fini de s'enfoncer)
+    for (const [c, r] of this.cells) this.world.tiles[r][c] = '.';
+    Sound.sfx.doorOpen();
+    this.world.shake(3);
+  }
+
+  update(dt) {
+    if (!this.opening || this.k >= 1) return;
+    this.k = Math.min(1, this.k + dt / 1.4);
+    this.rumbleT -= dt;
+    if (this.rumbleT <= 0 && this.k < 1) {
+      this.rumbleT = 0.12;
+      this.world.spawn({ type: 'dust', x: this.x + rand(0, this.w), y: this.y + this.h, vx: rand(-60, 60), vy: rand(-80, -20), life: 0.5, size: rand(5, 9) });
+    }
+  }
+
+  draw(ctx) {
+    if (this.k >= 1 || !this.world.onScreen(this, 40)) return;
+    Art.basaltDoor(ctx, this.x, this.y, this.w, this.h, this.k, this.world.t);
   }
 }
 

@@ -42,7 +42,7 @@
     const withBird = P.has('oiseau');
     // poses communes, puis les poses spéciales des pouvoirs
     const POSES = ['idle', 'walk', 'run', 'jump', 'fall', 'pound', 'crouch', 'throw', 'hang', 'hurt', 'win', 'hold', 'float', 'vine', 'slip',
-      'ouch:butt', 'ouch:ko', 'ouch:soot', 'ouch:zap', 'ouch:wet', 'ouch:slime', 'ouch:dirt', 'ouch:pins', 'ouch:spin', 'ouch:croak', 'ouch:shake', 'ouch:hail', 'ouch:crepe', 'ouch:luge', 'ouch:feu', 'ouch:reflet', 'ouch:wagon', 'surf', 'star', 'power1', 'power2'];
+      'ouch:butt', 'ouch:ko', 'ouch:soot', 'ouch:zap', 'ouch:wet', 'ouch:slime', 'ouch:dirt', 'ouch:pins', 'ouch:spin', 'ouch:croak', 'ouch:shake', 'ouch:hail', 'ouch:crepe', 'ouch:luge', 'ouch:feu', 'ouch:reflet', 'ouch:wagon', 'ouch:nez', 'surf', 'star', 'power1', 'power2'];
     // les poses spéciales des pouvoirs (voir pouvoirs.js), et Malice en boule (la roulade)
     const POWER_POSES = {
       malice: ['roll'], lutin: ['magic'], bonbon: ['ball'], ronaxel: ['kick', 'siu'], poussin: ['flap'], luisy: ['glide'],
@@ -117,6 +117,8 @@
           if (c.p === 'ouch:feu') Object.assign(o.ouch, { t: (t % 1.4) * 0.8, dur: 1.9 });
           // (le golem d'obsidienne : un petit sursaut, puis elle boude, les bras croisés)
           if (c.p === 'ouch:reflet') Object.assign(o.ouch, { t: t % 1.6, dur: 1.75 });
+          // (la braise qui sautille : sur le nez, il louche dessus, « Ah… ah… », « Atchoum ! », et elle s'envole)
+          if (c.p === 'ouch:nez') Object.assign(o.ouch, { t: t % 2.3, dur: 2.1 });
           // (la taupe mineuse : la tête en bas dans le wagonnet, une cabriole, puis éblouie, elle marche les bras tendus)
           if (c.p === 'ouch:wagon') {
             Object.assign(o.ouch, { t: t % 3.1, dur: 3.1 });

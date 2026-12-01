@@ -11,8 +11,11 @@
 // (le niveau de l'adresse doit être celui du chemin : LEVELS[6] est le 2-2 ; ajouter « verbose » pour le détail)
 //
 // Pendant le rejeu, les ennemis, les éclairs, l'eau qui monte et les autres dangers qui bougent sont enlevés :
-// on ne vérifie que la géométrie des sauts. Un écart de quelques pixels au bord d'un champignon ou d'une planche
-// n'est pas grave ; un saut du chemin qui retombe ailleurs, ou dans la lave, mérite qu'on regarde.
+// on ne vérifie que la géométrie des sauts. Les planches qui bougent sont mises là où l'outil les attend (les touches de
+// basalte aussi : tout leur piano au bon moment ; et pour un saut d'une case à l'autre, la touche qui est sur le chemin
+// tout en bas, comme l'outil qui suppose qu'on attend le bon moment). Un écart de quelques pixels au bord d'un
+// champignon ou d'une planche n'est pas grave ; un saut du chemin qui retombe ailleurs, ou dans la lave, mérite qu'on
+// regarde.
 // Node 22 ou plus (il utilise fetch et WebSocket), sans rien installer.
 const fs = require('fs');
 const [port, url, pathFile, verbose] = process.argv.slice(2);
@@ -47,6 +50,22 @@ const path = JSON.parse(fs.readFileSync(pathFile, 'utf8'));
         if (typeof Raft !== 'undefined' && q instanceof Raft) { q.depth = 0; q.update(0); q.dy = 0; }
       }
       p.cartAir = false;
+      // (le Piano de Basalte : les touches qu'une note fait monter, et les ascenseurs, sont en bas ; les portes fermées
+      // restent fermées)
+      for (const k of w.keys || []) if (k.role === 'dort' || k.role === 'lift') { k.state = 'low'; k.y = k.yLow; k.dy = 0; k.upT = 0; k.rode = false; k.forever = false; }
+    };
+    // une touche de basalte du chemin (src : la case du haut de son chemin), et son piano ; setKey : la touche à cet
+    // endroit (« vague » : tout son piano à ce moment-là, clock ; les autres : elle reste là, tout en haut de ce qu'on
+    // veut)
+    const keyOf = (m) => (w.keys || []).find((k) => k.c0 === m.src[0] && k.yHigh === m.src[1] * T);
+    const setKey = (m, clock, y) => {
+      const k = keyOf(m);
+      if (!k) return null;
+      const pn = k.piano;
+      if (k.role !== 'vague') { k.state = 'up'; k.upT = 999; k.y = y; k.dy = 0; return k; }
+      pn.t = clock * pn.periode;
+      for (const q of pn.keys) { q.y = q.yLow - (q.yLow - q.yHigh) * pn.level(q.i); q.dy = 0; }
+      return k;
     };
     // un wagonnet du chemin (src : la case de son 5), et sa vitesse à l'endroit x (comme dans franchissable.js)
     const cartOf = (m) => w.platforms.find((q) => typeof Wagon !== 'undefined' && q instanceof Wagon && q.c === m.src[0] && Math.round(q.rail / T) === m.src[1] + 1);
@@ -76,9 +95,27 @@ const path = JSON.parse(fs.readFileSync(pathFile, 'utf8'));
       // --- le moment : les planches qui bougent
       if (fromM === "x") setMill(millT(e.from.j) - DT);
       else if (toM === 'x') setMill(millT(e.to.j) - (e.t || 0));
-      if (fromM && fromM !== 'x' && fromM !== 'cart') {
+      // (d'une case à l'autre : la touche du dessus d'une de ces cases y est tout en bas, au bon moment ; une touche entre
+      // les deux, tout en bas à mi-chemin, comme l'outil qui suppose qu'on attend le bon moment)
+      const lowAt = (k, dt) => { if (k.role === 'vague') { k.piano.t = k.i * k.piano.decalage - dt; for (const q of k.piano.keys) { q.y = q.yLow - (q.yLow - q.yHigh) * k.piano.level(q.i); q.dy = 0; } } };
+      const keyCell = (cell) => Array.isArray(cell) && (w.keys || []).find((k) => cell[0] >= k.c0 && cell[0] <= k.c1 && (cell[1] + 1) * T === k.yLow);
+      if (!fromM && !toM && w.keys && w.keys.length) {
+        const kt = keyCell(e.to), kf = keyCell(e.from);
+        if (kt) lowAt(kt, e.t || 0);
+        else if (kf) lowAt(kf, 0);
+        else {
+          const x0 = Math.min(e.from[0], e.to[0]) * T, x1 = (Math.max(e.from[0], e.to[0]) + 1) * T;
+          const k = w.keys.find((q) => q.x + q.w > x0 && q.x < x1);
+          if (k) lowAt(k, (e.t || 0) / 2);
+        }
+      }
+      // (d'une touche à l'autre : celle d'arrivée aussi, si elle ne fait pas la vague avec celle de départ)
+      const kF = fromM === 'key' && keyOf(e.from), kT = toM === 'key' && keyOf(e.to);
+      if (kF) setKey(e.from, e.plan.clock, e.from.y);
+      if (kT && (!kF || kT.piano !== kF.piano || kT.role !== 'vague')) setKey(e.to, kT.role === 'vague' ? e.to.clocks[0] - (e.t || 0) / kT.piano.periode : 0, e.to.y);
+      if (!kF && !kT && fromM && fromM !== 'x' && fromM !== 'cart') {
         setPlat(e.plan.clock * 4.6 - DT);
-      } else if (toM && toM !== 'x' && toM !== 'cart') {
+      } else if (!kF && !kT && toM && toM !== 'x' && toM !== 'cart') {
         // (à l'aller ou au retour : on essaiera les deux)
         setPlat(platPhases(e.to.j)[0] * 4.6 - (e.t || 0));
       }
@@ -99,6 +136,12 @@ const path = JSON.parse(fs.readFileSync(pathFile, 'utf8'));
         const q = cartOf(e.from);
         q.x = e.from.x; q.vx = cartV(q, q.x); q.state = q.vx > 0 ? 'go' : 'wait'; q.timer = 0; q.dx = 0;
         p.x = q.x + q.w / 2 - p.w / 2; p.y = q.y - p.h; p.platform = q; p.onGround = true; p.coyote = 0.1;
+      } else if (fromM === 'key') {
+        // sur une touche de basalte
+        const k = keyOf(e.from);
+        p.y = k.y - p.h;
+        if (e.kind === 'fall') { air = true; p.coyote = 0; p.vx = legs[0].vx0; }
+        else { p.platform = k; p.onGround = true; p.coyote = 0.1; p.vx = legs[0].vx0; }
       } else if (fromM) {
         const pl = fromM === 'x' ? w.mills.find((m) => m.x === e.from.src[0] * T + 24).planks.slice().sort((a, b) => Math.hypot(a.x - e.from.x, a.y - e.from.y) - Math.hypot(b.x - e.from.x, b.y - e.from.y))[0] : platOf(e.from);
         if (Math.hypot(pl.x - e.from.x, pl.y - e.from.y) > 14) note += ' (planche de départ à ' + Math.round(Math.hypot(pl.x - e.from.x, pl.y - e.from.y)) + ' px)';
@@ -122,11 +165,18 @@ const path = JSON.parse(fs.readFileSync(pathFile, 'utf8'));
       // --- les sauts, l'un après l'autre
       let li = 0, t = 0, swingN = 0, prevVy = 0, first = true, seq = e.kind;
       const tx = Array.isArray(e.to) ? e.to[0] * T + 24 : toS ? e.to.c * T + 24 : e.to.x + 60;
+      // (sur la touche : comme le jeu, qui la joue ; tout en bas, au ras de la roche, on peut aussi être sur la roche, au
+      // même niveau)
+      const onKeyTo = () => {
+        const k = toM === 'key' && keyOf(e.to);
+        return !!k && p.onGround && (p.platform === k || (!p.platform && Math.abs(p.y + p.h - k.y) < 2 && p.x + p.w > k.x + 3 && p.x < k.x + k.w - 3));
+      };
       const done = () => {
         if (li < legs.length - 1) return false;
+        if (toM === 'key') return onKeyTo();
         if (toM) return !!p.platform && p.onGround;
         if (toS) return !!p.slope;
-        return p.onGround && (!p.platform || onRaft()) && !p.slope;
+        return p.onGround && (!p.platform || onRaft() || (typeof BasaltKey !== 'undefined' && p.platform instanceof BasaltKey)) && !p.slope;
       };
       for (let k = 0; k < 6000; k++) {
         clear();
@@ -211,13 +261,15 @@ const path = JSON.parse(fs.readFileSync(pathFile, 'utf8'));
       }
       const c = Math.floor((p.x + p.w / 2) / T), r = Math.round((p.y + p.h) / T) - 1;
       if (!fail) {
-        if (toM) {
+        if (toM === 'key') {
+          if (!onKeyTo()) fail = 'pas sur la touche : arrive en ' + c + ',' + r + (p.platform ? ' (sur une autre planche)' : '');
+        } else if (toM) {
           if (!p.platform) fail = 'pas sur la planche : arrive en ' + c + ',' + r;
           else if (Math.hypot(p.platform.x - e.to.x, p.platform.y - e.to.y) > 60) note += ' (planche à ' + Math.round(Math.hypot(p.platform.x - e.to.x, p.platform.y - e.to.y)) + ' px du noeud)';
         } else if (toS) {
           if (!p.slope) fail = 'pas sur la pente : arrive en ' + c + ',' + r;
           else if (Math.abs(c - e.to.c) > 2) fail = 'sur la pente, colonne ' + c;
-        } else if (p.platform && !onRaft()) fail = 'sur une planche, en ' + c + ',' + r;
+        } else if (p.platform && !onRaft() && !(typeof BasaltKey !== 'undefined' && p.platform instanceof BasaltKey && Math.abs(p.platform.y - (e.to[1] + 1) * T) < 12 && Math.abs(c - e.to[0]) <= 1)) fail = 'sur une planche, en ' + c + ',' + r;
         else if (p.slope) fail = 'sur une pente, en ' + c + ',' + r;
         else if (Math.abs(c - e.to[0]) > 1 || Math.abs(r - e.to[1]) > 0) fail = 'arrive en ' + c + ',' + r;
       }

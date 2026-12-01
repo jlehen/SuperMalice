@@ -68,6 +68,14 @@
 //      loin (par-dessus un pilier d'une case de large, s'il y en a un), puis revient (voir LavaFish)
 //   3  golem d'obsidienne (il dort ; si Malice court tout près, il se réveille et marche vers elle : voir Golem)
 //   4  taupe mineuse (elle pousse son wagonnet sur son sol ; quand sa lampe éclaire Malice, elle fonce : voir MoleMiner)
+//   9  touche de basalte (le Piano de Basalte) : une grosse colonne de pierre qui monte et descend, et qui joue une note
+//      quand on saute dessus. Les 9 les uns sous les autres sont le chemin de son dessus : tout en haut, le haut du
+//      premier 9 ; tout en bas, le bas du dernier (juste dessous, mettre la roche # qui la porte). Les 9 côte à côte qui
+//      vont aussi haut et aussi bas font une seule touche, plus large. Ses notes et sa façon de bouger : voir "piano"
+//   /  porte de basalte : un mur, jusqu'à ce qu'on joue l'air du piano de son tableau (alors elle s'enfonce dans le sol)
+//   ;  braise qui sautille : elle fait de petits bonds sur son bout de sol (on saute par-dessus) ; toute grise, elle a
+//      refroidi : on lui saute dessus, elle redevient gentille. Quand Malice arrive devant elle, elle grésille, puis
+//      fait un grand saut sur elle (voir Ember)
 //   J  liane : elle pend du haut de la première case J, aussi longue que les J les uns sous les autres (mettre du
 //      bois ou un champignon juste au-dessus). On l'attrape en sautant dessus, on se balance avec ← →, et on saute
 //      pour se lancer (tous les personnages)
@@ -162,6 +170,28 @@
 //  "glacons" : les stalactites A sont des pointes de glace, comme dans le Glacier Fumant.
 //  "nid" : [colonne, rangée] : le grand nid de Maman Aigle (dans le décor), posé sur le sol de cette rangée.
 //  "music" : la musique du niveau, si ce n'est pas celle de son monde (voir SONGS dans music.js).
+//  "piano" (dans un tableau) : les touches de basalte (9) du tableau, de gauche à droite :
+//             "notes" : leurs notes, dans l'ordre ("do ré mi fa sol la si", en MAJUSCULES une octave plus haut ;
+//             sans "notes", la gamme de do) ;
+//             "periode", "decalage" : elles montent et descendent l'une après l'autre, comme une vague : un aller-retour
+//             dure periode secondes (4 sans rien dire), et chacune part decalage secondes après celle de gauche (0,5) ;
+//             plus lentement en Bébé, plus vite en Difficile (voir keyTempo dans DIFFS) ;
+//             ou bien, à la place de la vague :
+//             "monte" : true : elles restent en bas, et la note de chacune fait monter la suivante (qui attend un peu
+//             tout en haut, puis redescend : voir keyUp dans DIFFS) ; la première reste toujours en bas ;
+//             "echo" : n : les n premières (les voix) restent en bas ; la note d'une voix fait monter, un peu après,
+//             toutes les autres touches de la même note (son écho), qui attendent un peu en haut, puis redescendent ;
+//             "accord" : true : les trois premières restent en bas, et brillent un moment quand on les joue (voir
+//             chordT dans DIFFS) ; les trois ensemble, l'accord sonne, et les autres touches (le pont) montent pour
+//             toujours ;
+//             "ascenseur" : true : chaque touche monte tant que Malice est dessus (une note de plus à chaque case), et
+//             redescend quand elle en est partie ;
+//             "fixe" : true : elles ne bougent pas (posées dans le sol : leurs 9 sur une seule rangée, la roche
+//             dessous) ; une braise qui sautille dessus les fait chanter ;
+//             "air" : un petit air connu, note par note : quand Malice le joue en entier, dans l'ordre, les portes de
+//             basalte du tableau (/) s'ouvrent, et une sucette apparaît en "recompense" ([colonne, rangée]) ;
+//             "partition" : [colonne, rangée] : là où l'air est gravé (au-dessus du piano), note après note.
+//             (les colonnes se comptent depuis le bord gauche du tableau)
 //  "sansBadges" : pour les personnages qui n'ont pas les badges (tous sauf Malice) :
 //             "add" : des cases en plus [ligne, colonne, "lettres"] (les anneaux dorés disparaissent),
 //             "talk" : d'autres phrases pour les fleurs { numéro de la phrase : "phrase" }.
@@ -5647,6 +5677,331 @@ const LEVELS = [
     ],
   },
   {
+    world: 5,
+    name: "Le Piano de Basalte",
+    theme: "basalte",
+    music: "volcano-piano",
+    intro: "Les colonnes chantent !",
+    // une salle du volcan aux grandes colonnes de basalte : les touches de basalte (9) montent et descendent comme
+    // les touches d'un piano, et jouent leur note quand on saute dessus (voir "piano" : trois vagues, chacune la sienne,
+    // un escalier que chaque note fait monter, une porte qui s'ouvre quand on joue un petit air, une touche-ascenseur,
+    // un écho, un accord qui ouvre un pont, une grande pédale, un duo avec les braises, une chanson dessinée) ; les
+    // braises qui sautillent (;). Treize tableaux, de plus en plus durs, chacun avec son idée ; dans la seconde moitié,
+    // les dangers s'enchaînent (et les poissons de lave de la Mine reviennent). Les ennemis sont loin des drapeaux et des
+    // fleurs.
+    talk: [
+      "Bienvenue dans la salle du Piano de Basalte, Malice\u00a0! Ici, les grandes colonnes de pierre noire sont des touches de piano\u00a0: quand on saute dessus, elles chantent\u00a0! Écoute bien…",
+      "Regarde\u00a0! Ce sont des touches de basalte. Elles montent et descendent toutes seules, l'une après l'autre. Saute dessus\u00a0: chacune chante sa note\u00a0! Et entre elles, attention, c'est de la lave…",
+      "La gamme\u00a0! Do, ré, mi, fa, sol, la, si, do\u00a0: les touches montent l'une après l'autre, de plus en plus haut. Suis la vague jusqu'en haut de la falaise… et si tu joues toute la gamme dans l'ordre, surprise\u00a0!",
+      "Oh, des braises qui sautillent\u00a0! Quand elles font leurs petits bonds, saute par-dessus. Quand l'une grésille, attention\u00a0: elle va faire un grand saut sur toi\u00a0! Après, elle est toute grise\u00a0: saute-lui dessus, elle redevient gentille.",
+      "Ces touches-là dorment… Saute sur la première\u00a0: sa note réveille la suivante, qui monte\u00a0! Vite, saute dessus\u00a0: elle réveille la suivante… Si elles se rendorment, retourne sur la touche d'avant, et rejoue sa note\u00a0!",
+      "La porte qui chante\u00a0! Elle ne s'ouvre que si on lui joue « Au clair de la lune »\u00a0: do, do, do, ré, mi, ré… do, mi, ré, ré, do. Pour faire do trois fois, saute trois fois sur do\u00a0! Regarde la partition\u00a0: elle s'allume quand c'est juste.",
+      "La touche-ascenseur\u00a0! Monte dessus et restes-y\u00a0: elle t'emporte tout en haut, en chantant la gamme. Descends quand tu veux\u00a0: elle redescend toute seule.",
+      "Écoute l'écho\u00a0! Saute sur une touche de la rive\u00a0: au loin, dans la rivière, celles de la même couleur lui répondent… et sortent de la lave\u00a0! Joue les trois, puis vite, traverse sur leurs échos avant qu'ils ne replongent.",
+      "Un accord\u00a0: do, mi, sol, trois notes qui chantent ensemble\u00a0! Saute vite sur les trois touches\u00a0: tant qu'elles brillent, elles chantent encore. Les trois ensemble… et le pont sort de la lave\u00a0!",
+      "La grande pédale\u00a0! Monte sur la touche sol, et vite, sur la grande colonne à côté\u00a0: la note de sol la fait monter tout en haut. Là-haut, le pont est un raccourci… En bas, c'est le chemin des braises\u00a0!",
+      "La vague géante\u00a0! Elle va très haut\u00a0: attends que la touche suivante descende vers toi avant de sauter. Au milieu, une petite île… avec une braise\u00a0! Et dans la vague, un poisson de lave se cache.",
+      "Écoute… les braises jouent du piano\u00a0! Chacune sautille sur son clavier, et les touches chantent. Joue en duo avec elles\u00a0! Attends sur la marche qu'elles soient grises pour passer, ou saute par-dessus.",
+      "Bravo, Malice\u00a0! Tu as joué tout le Piano de Basalte. Le volcan t'applaudit… enfin, il gronde un peu, mais c'est sa façon d'applaudir\u00a0!",
+    ],
+    tableaux: [
+      {
+        nom: "L'entrée de la salle aux colonnes",
+        // on entre dans la salle : le sol est fait de grosses colonnes de basalte, plus ou moins hautes,
+        // comme une chaussée de géants (pas encore de touche)
+        map: [
+          '..........................................................',
+          '..........................................................',
+          '..........................................................',
+          '..........................................................',
+          '..........................................................',
+          '..........................................................',
+          '......................................oo..................',
+          '...........................BLB......o...o.................',
+          '...............oo.....oo..............##..................',
+          '...............##...................######..........oo....',
+          '..P...T...o.o######.......o...o...##########........##....',
+          '######################..#######################..#########',
+          '######################~~#######################~~#########',
+          '######################~~#######################~~#########',
+        ],
+      },
+      {
+        nom: "La première touche",
+        // trois touches au-dessus d'un trou de lave, qui montent et descendent l'une après l'autre ; sur
+        // la dernière, on attrape les bonbons du haut ; puis deux autres, un peu plus loin les unes des autres
+        piano: { notes: "do mi sol mi do" },
+        map: [
+          '..........................................................',
+          '..........................................................',
+          '..........................................................',
+          '..........................................................',
+          '.................oy.......................................',
+          '..............o...........................................',
+          '...........o..........oo...........o...o..................',
+          '.................99..----.................................',
+          '..............99.99.........ooo....99..99.................',
+          '...........99.99.##................99..99.................',
+          '.!..T......99.##.##.........###....99..99.......o.o.o.....',
+          '##########.##.##.##.##############.##..##.################',
+          '##########~##~##~##~##############~##~~##~################',
+          '##########~##~##~##~##############~##~~##~################',
+        ],
+      },
+      {
+        nom: "La gamme qui monte",
+        // huit touches, de plus en plus hautes, au-dessus d'un lac de lave : do, ré, mi, fa, sol, la, si, do ;
+        // elles montent l'une après l'autre, comme une vague. En haut, la falaise ; la gamme jouée en entier,
+        // dans l'ordre : une sucette
+        piano: { notes: "do ré mi fa sol la si DO", air: "do ré mi fa sol la si DO", partition: [15, 4], recompense: [31, 5] },
+        map: [
+          '....................................................',
+          '....................................................',
+          '....................................................',
+          '....................................................',
+          '....................................................',
+          '.............................o.o....................',
+          '......................99.99.###########.............',
+          '................99.99.99.99.###########.............',
+          '..........99.99.99.99.##.##.##############..........',
+          '....99.99.99.99.##.##.##.##.##############..........',
+          '!T..99.99.##.##.##.##.##.##.#################.o.o...',
+          '###.##.##.##.##.##.##.##.##.########################',
+          '###~##~##~##~##~##~##~##~##~########################',
+          '###~##~##~##~##~##~##~##~##~########################',
+        ],
+      },
+      {
+        nom: "Les braises qui sautillent",
+        // la chaussée de géants, en marches, et ses braises qui sautillent sur leurs bouts de sol (une
+        // marche avant chacun : on y attend qu'elles refroidissent) ; un bloc lutin donne du caramel
+        map: [
+          '..........................................................',
+          '..........................................................',
+          '..........................................................',
+          '..........................................................',
+          '..........................................................',
+          '..........................................................',
+          '..........................ooo.............................',
+          '.........K.........o.o..................oo.....o.o........',
+          '..........................................................',
+          '.........................##.............##................',
+          '..!.T.........##....;....##..##...;...######....;.........',
+          '###########################..########################..###',
+          '###########################~~########################~~###',
+          '###########################~~########################~~###',
+        ],
+      },
+      {
+        nom: "L'escalier qui se joue",
+        // des touches qui dorment au-dessus de la lave : la note de chacune fait monter la suivante ;
+        // on monte ainsi tout en haut de la falaise (on ne passe pas par en bas)
+        piano: { notes: "do mi sol DO", monte: true },
+        map: [
+          '..........................................',
+          '..........................................',
+          '..........................................',
+          '..........................y...............',
+          '....................o.o.o.o...............',
+          '................99.############...........',
+          '................99.###############........',
+          '.............99.99.###############........',
+          '.............99.99.##################.....',
+          '..........99.99.99.##################.....',
+          '!.T....99.99.99.99.##################.o...',
+          '######.##.##.##.##.#######################',
+          '######~##~##~##~##~#######################',
+          '######~##~##~##~##~#######################',
+        ],
+      },
+      {
+        nom: "La porte qui chante",
+        // trois touches qui ne bougent pas, posées dans le sol (do, ré, mi), une partition gravée, et une
+        // porte de basalte : quand on joue « Au clair de la lune », elle s'ouvre sur une cachette (un gros œil
+        // bonbon). On apprend à jouer un air, avant le Professeur Fumerolle
+        piano: { notes: "do ré mi", air: "do do do ré mi ré do mi ré ré do", fixe: true, partition: [12, 7] },
+        map: [
+          '................................................',
+          '................................................',
+          '................................................',
+          '................................................',
+          '................................................',
+          '................................................',
+          '.........................o.o.o.o................',
+          '.......................#############............',
+          '......................./..........##............',
+          '..................---../.o.o.o..o.#####.........',
+          '.!.T....99.99.99......./......Q...#####....o....',
+          '################################################',
+          '################################################',
+          '################################################',
+        ],
+      },
+      {
+        nom: "La touche-ascenseur",
+        // une touche qui monte tant qu'on est dessus (elle chante la gamme : une note de plus à chaque case),
+        // et qui redescend quand on la quitte : elle mène en haut d'une grande falaise (en chemin, une niche à
+        // bonbons) ; on redescend par l'autre côté, et une seconde touche-ascenseur sort d'un trou de lave, près
+        // d'un poisson de lave
+        piano: { notes: "do ré mi fa sol la si DO", ascenseur: true },
+        map: [
+          '..................................................',
+          '..................................................',
+          '..................................................',
+          '..................oooo...........o................',
+          '.........99.o.o.o.####.o.o........................',
+          '.....oyo.99################......99...o.o.........',
+          '.....###.99################......99..#####........',
+          '.........99##################....99..#####........',
+          '.........99##################....99..########.....',
+          '.........99####################..99..########.....',
+          '.!.T.....99####################..99..########..o..',
+          '###############################..##..#############',
+          '###############################~~##2~#############',
+          '###############################~~##~~#############',
+        ],
+      },
+      {
+        nom: "L'écho de la rivière",
+        // trois touches sur la rive (do, mi, sol) ; au loin, dans la rivière de lave, quatre touches dorment :
+        // la note d'une touche de la rive fait monter, un peu après, celles de la même couleur (son écho) ; on
+        // joue les trois, puis on traverse sur les échos avant qu'ils ne replongent
+        piano: { notes: "do mi sol sol do mi sol", echo: 3 },
+        map: [
+          '....................................................',
+          '....................................................',
+          '....................................................',
+          '....................................................',
+          '...................o...o...o...o....................',
+          '....................................o.o.............',
+          '...................99..99..99..99..######...........',
+          '...................99..99..99..99..######...........',
+          '...................99..99..99..99..#########........',
+          '...............###.99..99..99..99..#########........',
+          '.!.T..99.99.99.###.99..99..99..99..#########...o.o..',
+          '##################.##..##..##..##..#################',
+          '##################~##~~##~~##~~##~~#################',
+          '##################~##~~##~~##~~##~~#################',
+        ],
+      },
+      {
+        nom: "L'accord qui ouvre le pont",
+        // un accord : trois touches (do, mi, sol), de plus en plus hautes, qui restent allumées un moment
+        // quand on les joue ; les trois allumées ensemble, l'accord sonne, et un pont de quatre grandes touches
+        // sort du lac de lave (pour toujours)
+        piano: { notes: "do mi sol do mi sol DO", accord: true },
+        map: [
+          '........................................................',
+          '........................................................',
+          '........................................................',
+          '........................................................',
+          '........................................................',
+          '..................o.o...o.o...o.o...o.o....o............',
+          '..........................................#####.........',
+          '..............99.99999.99999.99999.99999..#####.........',
+          '...........99.##.99999.99999.99999.99999..########......',
+          '........99.##.##.99999.99999.99999.99999..########......',
+          '.!.T....##.##.##.99999.99999.99999.99999..########..o...',
+          '##########.##.##.#####.#####.#####.#####..##############',
+          '##########~##~##~#####~#####~#####~#####~~##############',
+          '##########~##~##~#####~#####~#####~#####~~##############',
+        ],
+      },
+      {
+        nom: "La grande pédale",
+        // deux chemins : en haut, une note fait monter une grande colonne jusqu'au pont de basalte (le
+        // raccourci, plein de bonbons) ; en bas, des trous, des braises et un poisson de lave
+        piano: { notes: "sol DO", monte: true },
+        map: [
+          '..................................................................',
+          '..............................y...................................',
+          '...............o..o..o..o..o..o..o..o..o..o.......................',
+          '.........999..################################....................',
+          '.........999......................................................',
+          '.........999......................................................',
+          '.........999......................................###.............',
+          '.........999....................................#####.............',
+          '.......99999....................................########..........',
+          '.....#######....................##............##########..........',
+          '.!.T.#######............##..;...##.....##..;..##########....o.....',
+          '##################...###############...###########################',
+          '##################~2~###############~~~###########################',
+          '##################~~~###############~~~###########################',
+        ],
+      },
+      {
+        nom: "La vague géante et l'île",
+        // une vague de touches qui vont deux fois plus haut que la gamme, et loin l'une de l'autre dans la
+        // vague : la suivante est parfois bien trop haute, on attend qu'elle redescende vers soi ; une petite île
+        // où sautille une braise (une marche pour l'attendre, mais pas pour en repartir : on repart de son sol) ;
+        // un poisson de lave caché dans un trou au milieu de la vague
+        piano: { notes: "do ré mi fa sol la si DO RÉ MI FA SOL LA SI", periode: 3.6, decalage: 1.08 },
+        map: [
+          '....................................................................',
+          '....................................................................',
+          '....................................................................',
+          '....................................................................',
+          '....................................................................',
+          '........99.99.99.99.99............99.99.99...99.99....99.99.99.99...',
+          '........99.99.99.99.99....o.o.....99.99.99...99.99....99.99.99.99...',
+          '........99.99.99.99.99............99.99.99...99.99....99.99.99.99...',
+          '........99.99.99.99.99............99.99.99...99.99....99.99.99.99...',
+          '........99.99.99.99.99.##...;.....99.99.99...99.99.##.99.99.99.99...',
+          '.!.T....##.##.##.##.##.#########..##.##.##...##.##.##.##.##.##.##...',
+          '#######.##.##.##.##.##.#########..##.##.##...##.##.##.##.##.##.##.##',
+          '#######~##~##~##~##~##~#########~~##~##~##2~~##~##~##~##~##~##~##~##',
+          '#######~##~##~##~##~##~#########~~##~##~##~~~##~##~##~##~##~##~##~##',
+        ],
+      },
+      {
+        nom: "En duo avec les braises",
+        // trois claviers de basalte posés dans le sol (des touches qui ne bougent pas, entre des pierres) ;
+        // sur chacun, une braise sautille et fait chanter les touches : Malice joue en duo avec elle ! (une
+        // marche avant chaque clavier, pour attendre qu'elle soit grise) ; entre eux, deux poissons de lave
+        piano: { notes: "do mi sol mi do fa la DO la fa sol si RÉ si", fixe: true },
+        map: [
+          '............................................................................',
+          '............................................................................',
+          '............................................................................',
+          '............................................................................',
+          '............................................................................',
+          '............................................................................',
+          '............................................................................',
+          '....................o.o.............o.o.............oo......o.o.............',
+          '............................................................................',
+          '....................................................##......................',
+          '.!.T....##.99.99;99.99.99.....##.99.99.99;99.99.....####.99.99;99.99....o...',
+          '##########################...###################...#########################',
+          '##########################2~~###################~~2#########################',
+          '##########################~~~###################~~~#########################',
+        ],
+      },
+      {
+        nom: "Le grand final : la chanson dessinée",
+        // les touches dessinent une chanson, « Frère Jacques » : chaque touche est aussi haute que sa note
+        // (do tout en bas, la tout en haut) ; on la joue en la traversant (en entier, dans l'ordre : bravo, et
+        // une sucette) ; deux poissons de lave dans les trous entre les couplets ; une fleur dit bravo
+        piano: { notes: "do ré mi do do ré mi do mi fa sol mi fa sol sol la sol fa mi do", air: "do ré mi do do ré mi do mi fa sol mi fa sol sol la sol fa mi do", fixe: true, recompense: [68, 9] },
+        map: [
+          '....................................................................................',
+          '....................................................................................',
+          '....................................................o...............................',
+          '.....................................o........o..o.....o............................',
+          '..................................o........o........99....o.........................',
+          '...........o............o......o.....99.o.....99.99.##.99....o......................',
+          '........o............o............99.##....99.##.##.##.##.99........................',
+          '.....o.....99.o...o.....99.o...99.##.##.99.##.##.##.##.##.##.99.o...................',
+          '........99.##........99.##.....##.##.##.##.##.##.##.##.##.##.##.....................',
+          '.....99.##.##.99..99.##.##.99..##.##.##.##.##.##.##.##.##.##.##.99..................',
+          '.!...##.##.##.##..##.##.##.##..##.##.##.##.##.##.##.##.##.##.##.##......T...o.o..G..',
+          '####.##.##.##.##..##.##.##.##..##.##.##.##.##.##.##.##.##.##.##.##.#################',
+          '####~##~##~##~##2~##~##~##~##2~##~##~##~##~##~##~##~##~##~##~##~##~#################',
+          '####~##~##~##~##~~##~##~##~##~~##~##~##~##~##~##~##~##~##~##~##~##~#################',
+        ],
+      },
+    ],
+  },
+  {
     world: 6,
     name: "La Grotte aux Cristaux",
     theme: "cave",
@@ -5804,6 +6159,12 @@ for (const level of LEVELS) {
     for (const z of t.galeries || []) (level.galeries = level.galeries || []).push([z[0] + col, z[1] + col]);
     for (const key of ['clairDeLune', 'arene']) {
       if (t[key]) level[key] = [t[key][0] + col, t[key][1] + col];
+    }
+    // (le piano du tableau : ses touches sont entre ses deux bords)
+    if (t.piano) {
+      const pn = Object.assign({}, t.piano, { c0: col, c1: col + width - 1 });
+      for (const key of ['partition', 'recompense']) if (t.piano[key]) pn[key] = [t.piano[key][0] + col, t.piano[key][1] + dr];
+      (level.pianos = level.pianos || []).push(pn);
     }
     col += width;
   });

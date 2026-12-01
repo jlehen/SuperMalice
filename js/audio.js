@@ -196,6 +196,10 @@ const Sound = (() => {
           noise({ filter: 'bandpass', f: 600, d: 0.12, v: 0.2, q: 2 });
           tone({ type: 'sawtooth', f: 1400, f2: 1100, d: 0.25, v: 0.03, delay: 0.12, vib: 25, vibDepth: 80 });
           break;
+        case 'nez': // pof ! la braise sur le nez : un petit « tss » de braise, et un « oh ! » tout étonné
+          noise({ filter: 'highpass', f: 2600, d: 0.25, v: 0.12 });
+          tone({ type: 'triangle', f: 520, f2: 880, d: 0.18, v: 0.1, delay: 0.03 });
+          break;
         case 'luge': // pouf ! dans la neige, puis « Wiiii ! » : un petit cri qui monte, comme sur un toboggan
           noise({ filter: 'lowpass', f: 1400, f2: 500, d: 0.25, v: 0.3 });
           tone({ type: 'sine', f: 700, f2: 1700, d: 0.55, v: 0.12, delay: 0.05, vib: 9, vibDepth: 40 });
@@ -629,6 +633,72 @@ const Sound = (() => {
     squish() {
       noise({ filter: 'lowpass', f: 800, f2: 300, d: 0.07, v: 0.09 });
       tone({ type: 'sine', f: 520, f2: 320, d: 0.05, v: 0.035 });
+    },
+
+    // ---- Le Piano de Basalte ----
+    // une touche de basalte joue sa note (midi : 72 = do) : une cloche de pierre, toute ronde, et un petit « toc »
+    // (k : plus ou moins fort ; l'écho d'une note, ou une braise qui joue, plus doucement)
+    keyNote(midi, k = 1) {
+      const f = 440 * Math.pow(2, (midi - 69) / 12);
+      tone({ type: 'sine', f, d: 1.1, v: 0.17 * k, a: 0.004 });
+      tone({ type: 'sine', f: f * 2, d: 0.5, v: 0.05 * k });
+      tone({ type: 'triangle', f: f * 3.01, d: 0.18, v: 0.025 * k });
+      noise({ filter: 'lowpass', f: 700, d: 0.05, v: 0.12 * k });
+    },
+    // un accord : les trois notes ensemble (midis), comme une grande cloche de pierre
+    keyChord(midis) {
+      midis.forEach((m, i) => {
+        const f = 440 * Math.pow(2, (m - 69) / 12);
+        tone({ type: 'sine', f, d: 1.8, v: 0.12, a: 0.01, delay: i * 0.03 });
+        tone({ type: 'sine', f: f * 2, d: 0.9, v: 0.04, delay: i * 0.03 });
+      });
+      noise({ filter: 'lowpass', f: 500, d: 0.4, v: 0.15, a: 0.05 });
+    },
+    // une note fait monter la touche suivante : « ding » qui monte, et la pierre qui frotte
+    keyRise() {
+      tone({ type: 'sine', f: 660, f2: 1320, d: 0.25, v: 0.07 });
+      noise({ filter: 'lowpass', f: 400, d: 0.3, v: 0.12, a: 0.05 });
+    },
+    // l'air joué en entier : un petit arpège joyeux
+    melodyOk() { arp([523, 659, 784, 1047, 1319, 1568], { type: 'sine', d: 0.45, v: 0.1, gap: 0.08 }); },
+    // une fausse note : plonk (tout grave, un peu triste)
+    melodyMiss() {
+      tone({ type: 'triangle', f: 233, f2: 196, d: 0.35, v: 0.12 });
+      tone({ type: 'triangle', f: 220, f2: 185, d: 0.35, v: 0.08, delay: 0.02 });
+    },
+    // une porte de basalte s'enfonce dans le sol : un grondement de pierre
+    doorOpen() {
+      noise({ filter: 'lowpass', f: 300, f2: 120, d: 1.4, v: 0.3, a: 0.1 });
+      tone({ type: 'sawtooth', f: 60, f2: 45, d: 1.3, v: 0.05, a: 0.1 });
+    },
+    // la braise retombe : tic (un grand saut : pof !)
+    emberLand(big) {
+      if (big) noise({ filter: 'bandpass', f: 1200, d: 0.12, v: 0.18, q: 1.5 });
+      else tone({ type: 'sine', f: 900, f2: 600, d: 0.05, v: 0.03 });
+    },
+    // elle se ramasse : ça grésille (c'est l'annonce)
+    emberHiss() {
+      noise({ filter: 'highpass', f: 3500, d: 0.5, v: 0.08, a: 0.1 });
+      tone({ type: 'triangle', f: 500, f2: 900, d: 0.4, v: 0.04 });
+    },
+    // hop ! le grand saut
+    emberJump() { tone({ type: 'triangle', f: 380, f2: 1100, d: 0.2, v: 0.09 }); },
+    // elle refroidit : pfff… (de la fumée)
+    emberCool() { noise({ filter: 'bandpass', f: 1600, f2: 600, d: 0.45, v: 0.07, q: 0.8 }); },
+    // elle se rallume : fwoush !
+    emberHeat() { noise({ filter: 'bandpass', f: 400, f2: 1800, d: 0.35, v: 0.12, q: 0.9 }); },
+    // redevenue gentille : pschitt ! puis un petit « tilin » tout content
+    emberHappy() {
+      noise({ filter: 'highpass', f: 2200, d: 0.3, v: 0.15 });
+      tone({ type: 'sine', f: 1046, f2: 1568, d: 0.2, v: 0.08, delay: 0.2 });
+      tone({ type: 'sine', f: 1568, d: 0.3, v: 0.06, delay: 0.35 });
+    },
+    // « Ah… ah… » : elle aspire en montant
+    sneezeAh() { tone({ type: 'sine', f: 380, f2: 620, d: 0.32, v: 0.07, vib: 7, vibDepth: 15 }); },
+    // « Atchoum ! »
+    sneeze() {
+      noise({ filter: 'bandpass', f: 1800, f2: 900, d: 0.25, v: 0.28, q: 0.8 });
+      tone({ type: 'triangle', f: 700, f2: 300, d: 0.2, v: 0.1 });
     },
 
     // ---- La Mine d'Obsidienne ----
@@ -1168,6 +1238,8 @@ const Sound = (() => {
     brass: { w: 'sawtooth', a: 0.025, d: 0.25, s: 0.8, r: 0.06, det: 8, f: { f0: 500, f1: 2400, t: 0.06, sus: 1600 } },
     organ: { w: 'organ', a: 0.01, s: 1, r: 0.06 },
     strings: { w: 'sawtooth', a: 0.25, s: 0.9, r: 0.35, det: 16, f: 1700, vib: [5, 5, 0.3] },
+    // piano : une corde frappée, qui sonne longtemps en s'éteignant (le Piano de Basalte)
+    piano: { w: 'triangle', a: 0.002, d: 0.6, s: 0.15, r: 0.25, f: 2800, p: [[2, 0.4, 0.3], [3, 0.14, 0.1], [4, 0.07, 0.05]] },
     // célesta : petite cloche douce (la grotte)
     celesta: { w: 'sine', a: 0.002, d: 0.7, s: 0, ring: true, r: 0.1, p: [[2, 0.3, 0.15], [4, 0.12, 0.05]] },
     // flûte de pan : souffle doux avec un vibrato lent (les nuages)

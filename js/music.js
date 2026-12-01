@@ -787,6 +787,32 @@ const Music = (() => {
     return S.out({ drumV: 0.6 });
   }
 
+  // 5-3. Le Piano de Basalte : la marche du Cœur du Volcan passe en majeur et devient un morceau de piano. Tout y est
+  // en do majeur, comme les notes des touches de basalte (quand Malice saute dessus, elles chantent toujours juste
+  // par-dessus) : les accords de la♭ et de si♭ du thème deviennent fa et sol, et les notes de la mélodie qui n'étaient
+  // pas en do majeur (mi♭, la♭, si♭, ré♭, fa♯) remontent d'un demi-ton. La mélodie au piano, la main gauche qui monte et
+  // redescend en arpèges (comme les touches qui font la vague), le célesta en écho ; au refrain, le glockenspiel monte
+  // en arpège à chaque mesure, et les timbales grondent tout doucement.
+  function volcanoPiano() {
+    const S = new Song({ bpm: 116, chordMap: { Ab: 'F', Bb: 'G' }, mode: { 1: 2, 3: 4, 6: 7, 8: 9, 10: 11 } });
+    const WAVE = [[[0, 0.45, 'a0'], [0.5, 0.45, 'a1'], [1, 0.45, 'a2'], [1.5, 0.45, 'a3'], [2, 0.45, 'a4'], [2.5, 0.45, 'a3'], [3, 0.45, 'a2'], [3.5, 0.45, 'a1']]];
+    const BASS = [[[0, 1.9, 'R'], [2, 1.9, '5L']]];
+    const SCALE = [rep(8, (i) => [i * 0.5, 0.4, 'a' + i, 0.6 + i * 0.05])];
+    const D = [[[0, 'k', 0.45], [2, 'k', 0.35], [1, 'h', 0.2], [3, 'h', 0.25], [3.5, 'h', 0.15]]];
+    const ROLL = rep(8, (i) => [i * 0.5, 'm', 0.3 + i * 0.06]);
+    const base = (p) => {
+      p.pattern('lh', 'piano', 0.07, WAVE, { low: 48 });
+      p.pattern('bass', 'upright', 0.1, BASS);
+      p.drums(D, { fill: ROLL });
+    };
+    S.part(SECT.I, (p) => { p.melody('lead', 'piano', 0.2); p.pattern('lh', 'piano', 0.07, WAVE, { low: 48 }); });
+    S.part(SECT.A, (p) => { p.melody('lead', 'piano', 0.2); base(p); });
+    S.part(SECT.A, (p) => { p.melody('lead', 'piano', 0.2); p.melody('echo', 'celesta', 0.05, { delay: 0.5, oct: 1, top: true }); base(p); });
+    S.part(SECT.B, (p) => { p.melody('lead', 'piano', 0.2); p.pattern('scale', 'glock', 0.035, SCALE, { low: 72 }); base(p); });
+    S.part(SECT.C2, (p) => { p.melody('lead', 'piano', 0.2, { top: true }); p.melody('low', 'celesta', 0.05, { oct: -1, top: true }); base(p); });
+    return S.out({ drumV: 0.5 });
+  }
+
   // Victoire : grande marche triomphale, un ton plus haut (ré majeur), avec la vraie fin du morceau.
   function victory() {
     const S = new Song({ bpm: 140, key: 2 });
@@ -966,6 +992,7 @@ const Music = (() => {
     'badge-grappin': swingJazz(),
     volcano: volcano(),
     'volcano-mine': volcanoMine(),
+    'volcano-piano': volcanoPiano(),
     victory: victory(),
     cave: cave(),
     sky: sky(),

@@ -68,6 +68,17 @@
 // cartEarly : un saut appuyé jusqu'à cartEarly secondes avant les traverses jaunes est gardé pour elles (plus tôt, elle
 // se tient : « Pas encore ! » ; en Bébé, toujours gardé) ; cartLate : juste après le butoir, un saut part encore avec
 // l'élan du wagonnet (voir CART).
+// Le Piano de Basalte : emberSee : à combien de cases une braise qui sautille voit Malice devant elle, sur son sol (elle
+// fait alors son grand saut sur elle) ; emberWarn : combien de temps elle se ramasse en grésillant avant (c'est
+// l'annonce) ; emberCool : combien de temps elle reste refroidie (toute grise : elle ne brûle pas, et on lui saute
+// dessus) après son grand saut (un peu moins après ses petits bonds) ; emberHops : combien de petits bonds elle fait
+// avant de souffler (refroidie) ; emberStomp : on peut lui sauter dessus même toute chaude (sauf pendant son grand
+// saut : en Bébé). keyUp : combien de temps une touche de basalte qu'une note a fait monter (« monte »,
+// « écho ») attend tout en haut, après que Malice en est descendue, avant de redescendre ; keyWait : le « Ding ! »
+// avant qu'elle monte (on a le temps de sauter dessus) ; keyTempo : les touches qui font la vague vont plus ou moins
+// lentement (le même chemin, mais un aller-retour dure keyTempo fois plus longtemps : plus lent, on a plus de temps pour
+// sauter) ; chordT : combien de temps une touche d'un accord reste allumée après qu'on l'a jouée (les trois allumées
+// ensemble : l'accord sonne).
 // Maman Aigle (le boss des Pentes du Volcan, voir js/boss/aigle.js) : aigleEggs : combien d'œufs roulent hors du nid
 // (la première manche ; au plus 3, le nid n'en a que trois) ; aigleHops : combien de fois il faut lui sauter sur le dos
 // (la deuxième) ; aigleTwigs : combien de brindilles le vent emporte du nid (la troisième) ; aigleBits : en combien de
@@ -97,6 +108,7 @@ const DIFFS = {
     lavaEvery: [7.5, 9.5], lavaStones: 1, lavaWarn: 1.7,
     fishRest: [3.4, 4.4], fishWarn: 1.3, golemHear: 2.5, golemLoud: 490, golemWarn: 1.3, golemSpeed: 55, golemNap: 2.5,
     minerSee: 9, minerWarn: 0.7, minerRush: 170, raftSink: 4, cartToss: true, cartEarly: Infinity, cartLate: 0.3,
+    emberSee: 3, emberWarn: 1.2, emberCool: 2.8, emberHops: 2, emberStomp: true, keyUp: 9, keyWait: 1, keyTempo: 1.35, chordT: 6,
     vineReach: 46,
     gustHops: 2, gustTickles: 2, gustBells: Infinity,
     aigleEggs: 2, aigleHops: 1, aigleTwigs: 3, aigleBits: 2,
@@ -118,6 +130,7 @@ const DIFFS = {
     lavaEvery: [5.5, 7], lavaStones: 2, lavaWarn: 1.4,
     fishRest: [2.6, 3.4], fishWarn: 1.0, golemHear: 3.5, golemLoud: 330, golemWarn: 1.0, golemSpeed: 75, golemNap: 3.5,
     minerSee: 8, minerWarn: 0.6, minerRush: 230, raftSink: 5.5, cartToss: false, cartEarly: 0.45, cartLate: 0.3,
+    emberSee: 4, emberWarn: 0.9, emberCool: 2, emberHops: 3, keyUp: 7, keyWait: 0.8, keyTempo: 1.15, chordT: 4.5,
     vineReach: 40,
     gustHops: 3, gustTickles: 4, gustBells: 11,
     aigleEggs: 2, aigleHops: 2, aigleTwigs: 4, aigleBits: 3,
@@ -139,6 +152,7 @@ const DIFFS = {
     lavaEvery: [4.2, 5.5], lavaStones: 2, lavaWarn: 1.2,
     fishRest: [1.6, 2.2], fishWarn: 0.85, golemHear: 4, golemLoud: 330, golemWarn: 0.8, golemSpeed: 90, golemNap: 4.5,
     minerSee: 7.5, minerWarn: 0.55, minerRush: 270, raftSink: 7.5, cartToss: false, cartEarly: 0.3, cartLate: 0.15,
+    emberSee: 4.5, emberWarn: 0.7, emberCool: 1.4, emberHops: 5, keyUp: 5.5, keyWait: 0.6, keyTempo: 1, chordT: 3.2,
     vineReach: 36,
     gustHops: 4, gustTickles: 5, gustBells: 8,
     aigleEggs: 3, aigleHops: 2, aigleTwigs: 5, aigleBits: 4,
@@ -160,6 +174,7 @@ const DIFFS = {
     lavaEvery: [3.4, 4.4], lavaStones: 3, lavaWarn: 1.05,
     fishRest: [1.3, 1.8], fishWarn: 0.7, golemHear: 4.5, golemLoud: 330, golemWarn: 0.65, golemSpeed: 105, golemNap: 5.5,
     minerSee: 7, minerWarn: 0.5, minerRush: 300, raftSink: 8, cartToss: false, cartEarly: 0.2, cartLate: 0.1,
+    emberSee: 5, emberWarn: 0.55, emberCool: 1.1, emberHops: 6, keyUp: 4.5, keyWait: 0.5, keyTempo: 0.85, chordT: 2.6,
     vineReach: 34,
     gustHops: 5, gustTickles: 6, gustBells: 6,
     aigleEggs: 3, aigleHops: 3, aigleTwigs: 6, aigleBits: 6,
