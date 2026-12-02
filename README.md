@@ -640,10 +640,21 @@ Les gros yeux, comme les grenouilles et les petits nuages, restent sur place pen
      : le stage n'est pas sur leur chemin, mais pour l'essai (`?stage=grappin&perso=licorne`), les anneaux
      disparaissent et des plateformes apparaissent (`sansBadges`), avec d'autres phrases pour les fleurs.
 5. **Le Cœur du Volcan** — 5-1 **Le Cœur du Volcan** : la lave partout, et tout au bout, le bébé oiseau qui appelle à
-   l'aide sur son rocher (avec Malice, il faut utiliser les deux badges)… Mais quand Malice arrive sur le rocher, une
-   **pince à vapeur** descend du haut de l'écran, l'attrape (« Piou ! Au secours, Malice ! ») et l'emporte : « Une pince
-   à vapeur ! Elle l'emmène tout au fond du volcan ! ». Son nid reste là, et l'arrivée apparaît sur le rocher : il faut
-   le suivre jusqu'au 5-4. (Quand on revient d'un drapeau, il n'est déjà plus là.)
+   l'aide sur son rocher (avec Malice, il faut utiliser les deux badges, et la roulade). 742 colonnes en quatorze
+   tableaux, douze drapeaux : le début d'origine (le premier lac de lave, le grand mur du super saut, les trois anneaux,
+   la dernière lave du début), puis la forge des Lutins (on entre par la porte, on cogne les blocs qui flottent, et l'on
+   ressort par la cheminée, d'un super saut), les champignons qui ont chaud (on rebondit de l'un à l'autre au-dessus de
+   la lave), les battements du cœur (trois bosses de roche à passer d'un super saut, et des pierres de lave entre
+   elles), le toboggan de cendres (on accroche l'anneau en glissant), le pont de glace (en arc, cassé en cinq morceaux),
+   les fissures (un rocher fendu où l'on passe d'une roulade), la source d'eau chaude (ici, on ne tombe que dans l'eau :
+   on ose les grands sauts), les deux falaises (un super saut, puis on se balance à l'anneau) et le grand plongeon (du
+   haut d'un rocher, on accroche l'anneau en tombant), et la fin d'origine. Les autres personnages ont des plateformes
+   en plus (`sansBadges`). Quand Malice arrive sur le rocher du bébé oiseau, une **pince à vapeur** descend du haut de
+   l'écran, l'attrape (« Piou ! Au secours, Malice ! ») et l'emporte : « Une pince à vapeur ! Elle l'emmène tout au fond
+   du volcan ! ». Pendant ce temps, Malice ne bouge plus : elle regarde (et derrière le rocher, il n'y a plus de lave).
+   Son nid reste là, et l'arrivée apparaît sur le rocher : il faut le suivre jusqu'au 5-4. (Quand on revient d'un
+   drapeau, il n'est déjà plus là.) Sur la carte, avant la fin du 5-1, le bébé oiseau attend encore, libre, sur son
+   rocher ; ensuite, c'est la cage du professeur.
    - 5-2 **La Mine d'Obsidienne** (le mélange voulu par Alice) : une vieille mine dans le volcan (`theme: "mine"` : la
      roche sombre du Cœur du Volcan, et au fond les étais de bois des mineurs, leurs lanternes qui se balancent, de
      grands éclats d'obsidienne qui brillent). Trois idées s'y mêlent. Les **wagonnets sur rails** (`5` sur les rails
@@ -708,7 +719,8 @@ Les gros yeux, comme les grenouilles et les petits nuages, restent sur place pen
      qu'elle souffle), le wagonnet au-dessus du lac (des poissons sautent à travers les rails : on attend à la gare
      qu'ils replongent, ou on saute par-dessus en roulant ; et un golem dort près de la gare), la grande descente en
      wagonnet (trois wagonnets à la suite, chacun deux rangées plus bas, par-dessus des trous de 12 cases, et un îlot
-     avec un drapeau au milieu) et la sortie. Quatorze drapeaux.
+     avec un drapeau au milieu) et la sortie. Quatorze drapeaux. Les fleurs suivent les rails de la pince à vapeur, qui a
+     emporté le bébé oiseau, et la dernière entend déjà chanter les colonnes du Piano de Basalte.
    - 5-3 **Le Piano de Basalte** : une salle du volcan aux grandes colonnes de basalte, à six côtés, toutes sombres,
      avec des reflets de lave (`theme: "basalte"` : le sol est une chaussée de géants, des colonnes plus ou moins hautes ;
      au fond, de grands orgues de basalte, où une note s'allume de temps en temps). Les **touches de basalte** (`9`) :
@@ -721,8 +733,10 @@ Les gros yeux, comme les grenouilles et les petits nuages, restent sur place pen
      touche, toute douce ; **la gamme qui monte**, huit touches de plus en plus hautes jusqu'en haut d'une falaise, et
      la gamme jouée en entier, dans l'ordre, allume la partition gravée au-dessus et fait apparaître une sucette ;
      **la vague géante**, deux fois plus haute, où la touche suivante est parfois bien trop haute : on attend qu'elle
-     redescende vers soi ; une île avec une braise au milieu, et un poisson de lave caché dans la vague ; en Bébé, les
-     vagues vont plus lentement, et plus vite en Difficile) ; **l'escalier qui se joue** (`monte` : les touches dorment
+     redescende vers soi, au bord, sans fente de lave avant la première touche ; une île avec une braise au milieu (on
+     arrive sur son sol : on l'attend tout au bord), une autre braise sur un petit pilier, et trois poissons de lave
+     cachés dans la vague ; en Bébé, les vagues vont plus lentement, et plus vite en Difficile) ;
+     **l'escalier qui se joue** (`monte` : les touches dorment
      en bas, et la note de chacune fait monter la suivante, « Ding ! » ; tout en haut, une touche attend que Malice en
      descende, puis encore quelques secondes, et redescend tout doucement ; montée sans personne, elle redescend vite,
      et la fleur dit de rejouer la touche d'avant) ; **la porte qui chante** (trois touches do, sol, la qui ne bougent
@@ -737,12 +751,20 @@ Les gros yeux, comme les grenouilles et les petits nuages, restent sur place pen
      comme un écho : on joue les trois, puis on traverse sur les échos avant qu'ils ne replongent) ; **l'accord qui
      ouvre le pont** (`accord` : trois touches do, mi, sol, qui restent allumées un moment quand on les joue ; les trois
      allumées ensemble, l'accord sonne, « Un accord ! », et un pont de quatre grandes touches sort du lac de lave, pour
-     toujours) ; **la grande pédale** (la note de sol fait monter une grande colonne jusqu'à un pont de basalte :
+     toujours ; deux poissons sautent entre ses touches, et une braise attend au pied de la rive d'en face) ; **la
+     grande pédale** (la note de sol fait monter une grande colonne jusqu'à un pont de basalte :
      **le raccourci**, plein de bonbons, au-dessus du chemin des braises) ; **en duo avec les braises** (`fixe` : trois
-     claviers posés dans le sol ; sur chacun, une braise sautille et fait chanter les touches, elle aussi) ; et **le
+     claviers posés dans le sol ; sur chacun, une braise sautille et fait chanter les touches, elle aussi ; on l'attend
+     au bord de son clavier, et deux poissons de lave sautent entre eux) ; et **le
      grand final, la chanson dessinée** : les touches dessinent « Frère Jacques », chacune aussi haute que sa note (do
      tout en bas, la tout en haut) ; on la joue en la traversant (en entier, dans l'ordre : « Bravo ! » et une sucette),
-     avec deux poissons de lave entre les couplets.
+     avec quatre poissons de lave entre les couplets. Dans l'écho de la rivière aussi, deux poissons sautent entre les
+     échos (et la rive d'en face est un escalier, pour en remonter quand les échos ont replongé), et un second poisson
+     garde le chemin des braises de la grande pédale. C'est la seconde moitié qui enchaîne les dangers. En Bébé, il n'y
+     a pas ces poissons de la seconde moitié, ni ces braises en plus, et l'on retrouve une marche pour attendre chaque
+     braise, sur l'île et devant chaque clavier du duo (`bebe` : des cases qui changent en Bébé) : une enfant y meurt
+     bien moins souvent qu'en Classique.
+     Les fleurs parlent du bébé oiseau, qu'on entend piailler tout au fond, et la dernière annonce la Chambre du Magma.
      Le nouvel ennemi : les **braises qui sautillent** (`;`), de petites boules de feu toutes rondes, avec deux yeux
      malicieux et des petites flammes sur la tête, qui font de petits bonds sur leur bout de sol (jamais plus loin).
      Après quelques bonds, elles soufflent : toutes grises, elles refroidissent (« pfff », de la fumée), puis se
@@ -779,7 +801,13 @@ Les gros yeux, comme les grenouilles et les petits nuages, restent sur place pen
      jusqu'où elle est descendue, et elle éteint les braises (« Pschitt ! »). Certains tuyaux soufflent sans jamais
      s'arrêter (`toujours`). Les **vannes** (`?`), de grosses roues rouges avec une flèche qui sautille : on saute
      dessus, elles tournent (« Ouvert ! », « Fermé ! »), et ouvrent ou ferment pour toujours les tuyaux du tableau
-     (même quand on repart d'un drapeau : `turnedValves`, oublié en recommençant le niveau). En
+     (même quand on repart d'un drapeau : `turnedValves`, oublié en recommençant le niveau). D'autres vannes, numérotées,
+     **vident un bassin de lave** (`vidange`) : il faut les tourner dans l'ordre (une flèche sautille au-dessus de la
+     prochaine) ; chacune fait descendre la lave d'un cran, glouglou, et une vanne tournée trop tôt ne bouge pas
+     (« D'abord la vanne 1 ! »). Et deux **roues à aubes** : de grandes roues de fer que la vapeur d'un tuyau fait
+     tourner
+     (des moulins `x`, dessinés en fer dans la Chambre du Magma), avec leurs aubes, où l'on monte comme sur les planches
+     d'un moulin. En
      Bébé, les tuyaux vont plus lentement (ils soufflent plus longtemps, se taisent plus longtemps, et l'annonce dure
      plus longtemps), et plus vite en Difficile (`steamTempo`) ; en Bébé aussi, la lave sous un tuyau du plafond ne
      brûle pas : Malice rebondit dessus, comme avec l'étoile (`steamSafe`). Treize tableaux de plus en plus durs, chacun avec son
@@ -791,15 +819,18 @@ Les gros yeux, comme les grenouilles et les petits nuages, restent sur place pen
      écrasent (des îlots dans la lave sous un plafond de tuyaux qui soufflent vers le bas : les trois premiers l'un
      après l'autre, les trois derniers, au-dessus de trous plus larges et entre des îlots plus petits, s'arrêtent dans
      l'autre sens), la cheminée en zigzag (à droite, à gauche, à droite : des tuyaux qui soufflent chacun leur tour, de
-     bas en haut, et une braise sur la corniche du milieu), l'ascenseur de vapeur (trois tuyaux qui ne s'arrêtent
-     jamais, sur des piliers au milieu de la lave, où bondissent des poissons de lave), la douche des braises (les
+     bas en haut, et une braise sur la corniche du milieu), la roue à aubes (deux roues de fer au-dessus de deux lacs de
+     lave : on saute sur une aube près du bord, elle nous emporte tout en haut, et l'on saute au bon moment sur le
+     rocher d'en face ; un poisson de lave sous chaque saut), la douche des braises (les
      tuyaux du plafond éteignent les braises : on passe sous la vapeur pendant qu'elles sont grises), la salle des
      chaudières (trois piles de caisses dans la lave, sous des tuyaux du plafond qui ne s'arrêtent jamais : la vanne
-     qui les éteint est loin derrière, au bout de la mezzanine, où un golem fait la sieste), l'orgue à vapeur (six
-     tuyaux, chacun dans son tuyau d'orgue de roche, qui jouent la gamme : du nuage, on passe par la fenêtre dans la
-     vapeur du suivant, de nuage en nuage jusqu'en haut), et le couloir des robots (radeaux, touches de basalte,
+     qui les éteint est loin derrière, au bout de la mezzanine, où un golem fait la sieste), les trois vannes (un tunnel
+     plein de lave sous un grand mur : la vanne 1 en haut d'une échelle de planches, la 2 au bout d'une mezzanine,
+     la 3 en bas, qu'on croise en premier, après une braise ; tournées dans l'ordre, elles vident le tunnel), et le
+     couloir des robots (radeaux, touches de basalte,
      poissons, taupe et braise une dernière fois ; une fleur entend le bébé oiseau chanter tout près). Au bout, **la
-     Chambre du Magma**, l'arène du futur boss, juste après un drapeau : un lac de lave, une île au milieu, et le bébé
+     Chambre du Magma**, l'arène du Professeur Fumerolle, juste après un drapeau : un lac de lave, une île au milieu, et
+     le bébé
      oiseau dans une cage suspendue au-dessus (`cage`), qui chante, et le professeur qui l'étudie. Douze drapeaux.
      `?niveau=5-4` lance le niveau (le professeur est tout au bout).
    - 🔧 **Le boss du Cœur du Volcan : le Professeur Fumerolle** (tout au fond, dans la Chambre du Magma, au bout du
@@ -899,20 +930,26 @@ Les gros yeux, comme les grenouilles et les petits nuages, restent sur place pen
      avec leurs petites mares turquoise qui fument, de grosses bulles de savon qui s'envolent au fond, des tas de
      mousse, des petits canards en plastique et des bâtons à bulles plantés dans la mousse, et la lave qui rougeoie.
      200 colonnes en neuf tableaux, cinq drapeaux, et une idée par tableau ; les fleurs expliquent pas à pas :
-     **faire une bulle** (B : elle monte toute seule à travers une colonne de bonbons, jusqu'à une sucette) ;
-     **monter** (une étagère de mousse quatre cases plus haut : on la traverse par dessous dans la bulle, et B encore
-     : Plop, on retombe dessus ; de là, sur le grand rocher) ; **se diriger** (un trou de 8 cases entre deux rochers,
-     trop grand pour sauter : on pousse la bulle avec ← → ; tombée en bas, pas de bobo, c'est un bassin de mousse, et
-     une étagère pour remonter) ; **voir qu'elle va éclater** (deux trous de 8 cases avec un pilier au milieu : trop
-     loin pour une seule bulle, sauf en Bébé ; quand elle tremble, on se pose sur le pilier, et on en refait une,
-     parce que les pieds ont touché le sol) ; **passer au-dessus de la lave** (sous le plafond bas d'un tunnel, on ne
+     **faire une bulle** (B : elle monte toute seule, et on la pousse par-dessus un bassin de mousse jusqu'au grand
+     rocher, en attrapant des bonbons en diagonale) ; **l'étagère de mousse** (une étagère toute seule au milieu d'un
+     bassin : on la survole, et B encore : Plop, on retombe dessus) ; **le trou dans la falaise** (on dirige la bulle
+     avec ← → jusque dans un tunnel percé dans la falaise d'en face) ; **voir qu'elle va éclater** (deux bassins avec un
+     pilier au milieu : trop loin pour une seule bulle, sauf en Bébé ; quand elle tremble, on se pose sur le pilier, et
+     on en refait une, parce que les pieds ont touché le sol). Dans ces quatre leçons, avant toute lave, la bulle est
+     obligatoire : chaque bassin est trop large pour un saut, même en courant, son autre bord est 4 cases plus haut (la
+     bulle monte de 5), il est trop profond pour en ressortir d'un super saut, et sa petite marche ramène au départ ;
+     **passer au-dessus de la lave** (sous le plafond bas d'un tunnel, on ne
      saute pas loin : la bulle traverse la mare de lave tout doucement) ; **enchaîner bulle et saut** (une falaise de
      sept cases : la bulle monte de cinq, et tout en haut, un saut depuis la bulle fait le reste) ; **la cachette en
      hauteur** (au bord de la falaise, une fleur dit qu'on entend piailler : tout là-haut, un gros nuage de mousse
      (`cachette`) cache une petite île, avec des bonbons, deux sucettes et un nid, une vie, une seule fois) ; et le
-     **petit final** (la lave, puis le grand rocher du trophée : la bulle, et un saut tout au bout). Pas d'ennemi, et
-     on ne reste jamais coincée : dans la lave, on repart du drapeau ; dans les bassins de mousse, une étagère ramène
-     en haut. Les autres personnages n'ont pas de bulle : le stage n'est pas sur leur chemin, mais pour l'essai
+     **petit final** (la lave, puis le grand rocher du trophée : la bulle, et un saut tout au bout ; le drapeau est au
+     bord de la lave). Pas d'ennemi, et on ne reste jamais coincée : dans la lave, on repart du drapeau ; dans les
+     bassins de mousse, une petite marche ramène au départ. Le saut qui sort de la bulle ne monte jamais plus haut que
+     le haut du niveau (Malice reste dans l'écran) ; B et ↓ ne font rien pendant les 0,4 premières secondes de la bulle
+     (un double appui ne la fait pas éclater) ; et en Bébé, juste après une bulle éclatée, la lave fait rebondir
+     pendant 1,5 s, et ce rebond retrempe le bâton à bulles (`bulleLava`). Les autres personnages n'ont pas de bulle :
+     le stage n'est pas sur leur chemin, mais pour l'essai
      (`?stage=bulle&perso=licorne`), des plateformes apparaissent (les `sansBadges` des tableaux), le plafond du
      tunnel disparaît, et les fleurs disent autre chose.
 
@@ -1097,7 +1134,7 @@ Chaque danger lui fait quelque chose de différent quand elle perd de l'énergie
 | Golem d'obsidienne | « Hé ! » dans son ventre tout lisse et brillant, **son reflet lui tire la langue** (et le golem rit : « Ho ho ho ! ») ; Malice **boude** : tournée de l'autre côté, les bras croisés, le nez en l'air et les yeux fermés, un petit nuage tout gribouillé au-dessus de la tête, « Hmpf ! », puis elle repart |
 | Braise qui sautille | « Aïe, mon nez ! » la braise saute **sur son nez** ! Malice **louche dessus**, toute étonnée (« … »), pendant qu'elle fume un peu ; « Ah… ah… » (la tête en arrière, les yeux qui se ferment) ; « **Atchoum !** » : elle éternue si fort que **la braise s'envole** en tournoyant, toute contente, et disparaît en petites étincelles ; le bout du nez reste un peu rouge |
 | Taupe mineuse | « Oups ! » elle tombe **la tête la première dans le wagonnet**, les jambes en l'air qui gigotent, et la taupe l'emmène un peu plus loin (« Hop, dans le wagonnet ! », jamais jusqu'au bord d'un trou) ; elle en sort d'une cabriole, **éblouie par la lampe** : des étoiles dans les yeux, elle **marche en zigzag, les bras tendus** (« Que de lumière ! »), puis on peut de nouveau la diriger |
-| Pierre de lave (le Bord du Cratère) | toute noire de suie, cheveux en pétard, elle tousse des petits nuages : « Kof kof ! » (comme les morceaux du cube) |
+| Pierre de lave (le Bord du Cratère, et les battements du cœur au 5-1) | toute noire de suie, cheveux en pétard, elle tousse des petits nuages : « Kof kof ! » (comme les morceaux du cube) |
 | Maman Aigle qui pique (ou qui passe en rase-mottes) | comme le sanglier : « Wouaaah ! », projetée en l'air, elle tourne comme une toupie et retombe la tête en bas ; si elle portait un œuf, elle le lâche (il ne se casse jamais) ; en Classique et en Difficile, ses brindilles s'éparpillent, ou le dernier morceau du dessin s'envole |
 | La douche de vapeur et les boules de suie du Professeur Fumerolle | toute noire de suie, cheveux en pétard, elle tousse des petits nuages : « Kof kof ! » (comme les morceaux du cube) |
 | Ses robots à pistons | « Bong ! » K.O. une demi-seconde, comme les boulets des coccinelles |
@@ -1193,7 +1230,8 @@ mur (un passage secret), `2` = poisson de lave, `3` = golem d'obsidienne, `4` = 
 (les `9` les uns sous les autres : le chemin de son dessus), `/` = porte de basalte, `;` = braise qui sautille, `$` = tuyau
 de vapeur (les `$` les uns sous les autres : le tuyau, posé sur la roche ou accroché au plafond, et le chemin de sa
 vapeur), `?` = vanne, `i` = lucioles, `j` = fleur-lanterne,
-`J` = liane, `q` = écureuil, `k` = nid, `p` = le nid secret de l'oisillon qui donne une vie…). Un niveau peut avoir un terrier
+`J` = liane, `q` = écureuil, `k` = nid, `p` = le nid secret de l'oisillon qui donne une vie, `N` = le bébé oiseau
+sur son rocher, au bout du 5-1 (la pince à vapeur l'emporte, puis c'est l'arrivée)…). Un niveau peut avoir un terrier
 secret sous terre (`terrier` : voir la légende), se passer la nuit (`dark: "nuit"`, avec un grand champ éclairé
 par la lune : `clairDeLune`), monter tout en haut d'un arbre creux (`grimpe`, `tronc`, `couronne` : voir le Vieux Chêne),
 se passer sous la pluie (`pluie`, comme le Moulin à Vent), avoir une rivière qui déborde et dont l'eau monte pendant
@@ -1225,18 +1263,19 @@ machines à vapeur (`theme: "magma"` : des tuyaux `$` et des vannes `?` ; chaque
 `vapeur` : `periode`, `souffle` et `decalage` (leur rythme, en canon ; `ordre: "bas"` : de bas en haut ; un
 `decalage` négatif : de droite à gauche ; une liste de groupes, chacun avec ses colonnes `c0`, `c1`), ou `toujours`,
 ou une `vanne` qui les « ouvre » ou les « ferme » pour toujours, et `notes` (chaque tuyau siffle sa note : un orgue à
-vapeur) ; `machines` :
+vapeur) ; `vidange` : un bassin de lave et ses vannes, à tourner dans l'ordre ; `machines` :
 les machines du professeur dans le décor ; `cage` : la cage suspendue du bébé oiseau ; voir la Chambre du Magma).
 Il suffit de modifier les lettres et de recharger la page.
 
 **Les tableaux.** Un long niveau peut s'écrire en petits morceaux, les `tableaux`, posés bout à bout de gauche à
 droite (à la place de `map`) : chaque tableau a un nom, une idée, et sa petite carte. C'est comme ça que sont écrits
-les niveaux des mondes 1 à 4 (sauf les stages, et ceux où l'on grimpe, écrits en étages) : pour inventer un
+les niveaux des mondes 1 à 5 (sauf certains stages, et ceux où l'on grimpe, écrits en étages) : pour inventer un
 passage, on glisse un tableau de plus entre deux autres. Les colonnes écrites dans un tableau (`updrafts`, `storms`,
 `winds`, `galeries`, `clairDeLune`, `arene`, au Volcan `glissades`, `volcan`, `nid`, la `partition` et la
-`recompense` d'un `piano`, les `machines` et la `cage`, la `cachette`, et les cases en plus de ses `sansBadges`) se
+`recompense` d'un `piano`, les `machines`, la `vidange` et la `cage`, la `cachette`, et les cases en plus de ses
+`sansBadges` et de son `bebe`) se
 comptent depuis son bord gauche. D'habitude, tous les tableaux d'un niveau ont le même nombre de lignes ; dans un niveau qui descend ou qui
-monte (la Grande Glissade, le Bord du Cratère), ils n'ont pas tous la même hauteur : `entree` et `sortie` donnent la rangée du sol par où l'on y entre, à gauche, et
+monte (la Grande Glissade, le Bord du Cratère, la Chambre du Magma), ils n'ont pas tous la même hauteur : `entree` et `sortie` donnent la rangée du sol par où l'on y entre, à gauche, et
 par où l'on en sort, à droite (comptée depuis la première ligne du tableau), et chaque tableau est posé à sa hauteur,
 son entrée au niveau de la sortie du tableau d'avant ; ses rangées (`glissades`, `updrafts`, `storms`, `nid`) se
 comptent alors aussi depuis sa première ligne ; au-dessus, la roche et la glace de sa première ligne montent
@@ -1257,12 +1296,15 @@ touches qui ne bougent pas sont du sol), les portes de basalte (ouvertes quand t
 atteintes), et les tuyaux de vapeur (on suppose qu'on attend qu'ils soufflent : leur vapeur nous porte jusqu'à leur
 nuage, depuis le tuyau ou en sautant dedans ; un tuyau qu'une vanne ouvre ne souffle qu'une fois la vanne atteinte ;
 ceux du plafond qui soufflent à leur rythme sont comptés comme éteints ; ceux qui ne s'arrêtent jamais poussent
-Malice vers le bas jusqu'à ce que leur vanne soit atteinte, et le chemin écrit passe alors par la vanne), et la
+Malice vers le bas jusqu'à ce que leur vanne soit atteinte, et le chemin écrit passe alors par la vanne ; un bassin
+que des vannes vident n'est plus de la lave quand toutes ses vannes sont atteintes, et le chemin écrit passe par
+elles, dans l'ordre ; les roues à aubes sont des moulins), et la
 **bulle de savon** (dans son stage, ou avec l'option `bulle` : depuis chaque endroit où l'on se tient, une bulle
 poussée vers chaque colonne jusqu'à 10 cases, puis on la fait éclater ou on en saute, en arrivant au-dessus de la
 colonne ou tout en haut, ou on attend qu'elle éclate ; elle dure 3,2 s, comme en Difficile, pour garder de la marge ;
 `bulle=6.5` pour celle du mode Bébé ; `autres` : comme les autres personnages, avec les cases de `sansBadges`, sans
-bulle).
+bulle). L'arrivée est le `G` (ou le bébé oiseau `N`, au bout du 5-1, où elle apparaît). Le 5-1 se vérifie avec
+`autres` : avec Malice, il faut le super saut et la moustache-grappin, que l'outil ne connaît pas.
 Il ne connaît pas les ennemis, ni ce qui dépend du moment (les éclairs, le vent, l'eau qui monte, les pierres de
 lave, les paratonnerres qui grésillent), ni les badges (sauf la bulle) : à chaque fois, il rappelle sur une ligne « non modélisé
 dans ce niveau » ce dont son verdict ne tient pas compte. `easy` (par défaut) garde de la marge, `full` saute comme

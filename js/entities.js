@@ -99,11 +99,13 @@ const VINE = { min: 40, push: 720, damp: 0.2, max: 1.15, jump: 900, wait: 0.5, h
 // place) ; ← → la poussent un peu (speed, en accélérant de acc, en freinant de dec). La bulle la rattrape quand elle
 // tombe (elle ne descend jamais plus vite que catch). Elle dure bulleTime secondes (DIFFS : plus longtemps en Bébé), et
 // tremble les bulleWarn dernières secondes, puis Plop ! Dedans, la lave ne brûle pas ; un coup fait éclater la bulle à la
-// place de faire mal (shield : elle clignote un moment). Saut : Plop, et elle saute ; ↓ : Plop, et elle écrase ; B :
-// Plop, et elle tombe ; la vapeur chaude d'un tuyau la fait éclater. Pour en refaire une, il faut d'abord poser les
-// pieds par terre (le bâton à bulles se retrempe dans le savon), et attendre again secondes. r : son rayon (dessin) ; top :
+// place de faire mal (shield : elle clignote un moment). Saut : Plop, et elle saute (jamais plus haut que le haut du
+// niveau) ; ↓ : Plop, et elle écrase ; B : Plop, et elle tombe (mais ni ↓ ni B ne font rien pendant les calm premières
+// secondes de la bulle : contre le double appui) ; la vapeur chaude d'un tuyau la fait éclater. Pour en refaire une, il
+// faut d'abord poser les pieds par terre (le bâton à bulles se retrempe dans le savon), et attendre again secondes (en
+// Bébé, juste après, la lave fait rebondir et retrempe le bâton : bulleLava dans DIFFS). r : son rayon (dessin) ; top :
 // Malice ne monte pas plus haut que top pixels sous le haut du niveau (la bulle reste toute entière à l'écran).
-const BULLE = { rise: 130, ease: 30, lift: 240, speed: 140, acc: 420, dec: 260, catch: 60, climb: 520, shield: 1.2, again: 0.35, r: 42, top: 24 };
+const BULLE = { rise: 130, ease: 30, lift: 240, speed: 140, acc: 420, dec: 260, catch: 60, climb: 520, shield: 1.2, again: 0.35, r: 42, top: 24, calm: 0.4 };
 
 const STUCK_TIME = 10;
 const STAR_TIME = 15;
@@ -302,6 +304,8 @@ class Player {
     this.dead = false;
     this.deathT = 0;
     this.won = false;
+    // (elle regarde la pince emporter le bébé oiseau : elle ne bouge plus, voir BirdGoal)
+    this.watch = false;
     this.prevBottom = y + this.h;
     this.energy = world.game.energyMax;
     this.sparkT = 0;
@@ -388,11 +392,13 @@ class Player {
     this.thud = 0;
     // la Bulle de Savon (badge) : la bulle où elle flotte ({ t, dur, warn, top }, ou null), si elle peut en refaire une
     // (bulleReady : elle a posé les pieds par terre depuis la dernière), l'attente avant la suivante (bulleWait), et le
-    // petit « pas encore » quand elle appuie trop tôt (bulleNo)
+    // petit « pas encore » quand elle appuie trop tôt (bulleNo) ; en Bébé, juste après une bulle éclatée, la lave fait
+    // rebondir (bulleSafe : voir bulleLava dans DIFFS)
     this.bulle = null;
     this.bulleReady = true;
     this.bulleWait = 0;
     this.bulleNo = 0;
+    this.bulleSafe = 0;
     // le personnage choisi et son pouvoir (voir heroes.js et pouvoirs.js)
     this.hero = world.game.hero || 'malice';
     this.pow = POWERS[this.hero] || {};
@@ -430,6 +436,16 @@ class Player {
       if (this.bulle) this.popBulle('fin');
       this.dropPuff();
       if (this.ball && this.roomToStand()) this.standUp();
+      this.vx = approach(this.vx, 0, PHYS.decGround * dt);
+      this.vy = Math.min(this.vy + PHYS.gravity * dt, PHYS.maxFall);
+      w.moveBody(this, dt);
+      if (!this.platform) this.checkPlatforms();
+      return;
+    }
+    // (au bout du 5-1, elle regarde la pince à vapeur emporter le bébé oiseau : elle ne bouge plus, voir BirdGoal)
+    if (this.watch) {
+      if (this.ball && this.roomToStand()) this.standUp();
+      this.crouch = false;
       this.vx = approach(this.vx, 0, PHYS.decGround * dt);
       this.vy = Math.min(this.vy + PHYS.gravity * dt, PHYS.maxFall);
       w.moveBody(this, dt);
@@ -1397,6 +1413,7 @@ class Player {
     const ask = I.pressed.power || I.pressed.bulle;
     if (this.bulleWait > 0) this.bulleWait -= dt;
     if (this.bulleNo > 0) this.bulleNo -= dt;
+    if (this.bulleSafe > 0) this.bulleSafe -= dt;
     const b = this.bulle;
     if (!b) {
       // le bâton à bulles se retrempe dans le savon quand elle pose les pieds par terre
@@ -1417,15 +1434,20 @@ class Player {
     }
     // ---- dans la bulle ----
     if (I.pressed.jump) {
-      // Plop, et elle saute (toujours un saut ordinaire, qu'on raccourcit en lâchant le bouton)
+      // Plop, et elle saute (toujours un saut ordinaire, qu'on raccourcit en lâchant le bouton ; mais jamais plus haut que
+      // le haut du niveau, comme le super saut sur un champignon : elle ne sort pas de l'écran, et ne retombe pas sur le
+      // toit d'un tunnel)
       this.popBulle('saut');
-      this.vy = -PHYS.jump;
+      this.vy = -Math.min(PHYS.jump, Math.sqrt(2 * PHYS.gravity * Math.max(0, this.y - 10)));
       this.jumping = true;
       Sound.sfx.jump();
       return 'saut';
     }
-    // (↓ : Plop, et elle écrase, tout droit ; B : Plop, elle tombe ; la moustache, s'il y a un anneau à attraper)
-    if (I.pressed.down || ask || (I.pressed.grapple && w.game.hasBadge('grappin') && this.findAnchor(null))) {
+    // (↓ : Plop, et elle écrase, tout droit ; B : Plop, elle tombe ; la moustache, s'il y a un anneau à attraper. Mais
+    // pas dans les BULLE.calm premières secondes : un double appui sur B, ou un ↓ donné trop tôt, ne la fait pas éclater
+    // tout de suite)
+    const calm = b.t < BULLE.calm;
+    if ((!calm && (I.pressed.down || ask)) || (I.pressed.grapple && w.game.hasBadge('grappin') && this.findAnchor(null))) {
       this.popBulle(I.pressed.down ? 'bas' : 'main');
       return false;
     }
@@ -1532,6 +1554,8 @@ class Player {
     const w = this.world;
     this.bulle = null;
     this.bulleWait = BULLE.again;
+    // (en Bébé, juste après, la lave fait rebondir, et ce rebond retrempe le bâton : voir bulleLava dans DIFFS)
+    if (why !== 'fin') this.bulleSafe = w.diff.bulleLava || 0;
     if (why !== 'saut' && why !== 'bas') this.vy = Math.max(0, Math.min(this.vy, 60));
     if (why === 'fin') return;
     Sound.sfx.bubblePop();
@@ -1550,6 +1574,8 @@ class Player {
     if (w.diff.steamSafe && w.jets.length && w.jets.some((j) => !j.up && j.lavaY !== null && this.cx > j.x && this.cx < j.x + j.w)) return true;
     // (en Bébé, pendant le combat contre le Professeur Fumerolle, la lave de son arène non plus : voir fumeLavaSafe)
     if (w.boss && w.boss.lavaSafe && w.boss.lavaSafe()) return true;
+    // (en Bébé, juste après une bulle de savon qui éclate : voir bulleLava)
+    if (this.bulleSafe > 0) return true;
     return (this.star > 0 && w.diff.starLava) || !!this.pow.lavaProof;
   }
 
@@ -1560,6 +1586,11 @@ class Player {
   lavaBounce() {
     if (this.vy < 0) return;
     const w = this.world;
+    // (après une bulle éclatée, en Bébé : le rebond retrempe le bâton à bulles, pour en refaire une tout de suite)
+    if (this.bulleSafe > 0) {
+      this.bulleReady = true;
+      this.bulleWait = 0;
+    }
     this.vy = -PHYS.jump;
     this.jumping = false;
     this.pound = 0;
@@ -6533,7 +6564,9 @@ class Windmill {
   }
 
   draw(ctx) {
-    Scenery.windmill(ctx, this.x, this.y, this.ground, this.angle(), MILL.r, this.rock);
+    // (dans la Chambre du Magma, c'est une roue à aubes : un tuyau de vapeur souffle sur ses aubes, et la fait tourner)
+    if (this.world.theme === 'magma') FumeArt.paddleWheel(ctx, this.x, this.y, this.ground, this.angle(), MILL.r, this.world.t);
+    else Scenery.windmill(ctx, this.x, this.y, this.ground, this.angle(), MILL.r, this.rock);
   }
 }
 
@@ -6580,7 +6613,8 @@ class MillPlank {
 
   draw(ctx) {
     if (!this.mill.seen(this.world.cam.x)) return;
-    Scenery.millPlank(ctx, this.x, this.y, this.w, this.h, this.tx, this.ty);
+    if (this.world.theme === 'magma') FumeArt.paddle(ctx, this.x, this.y, this.w, this.h, this.tx, this.ty);
+    else Scenery.millPlank(ctx, this.x, this.y, this.w, this.h, this.tx, this.ty);
   }
 }
 
@@ -9027,11 +9061,17 @@ class Valve {
     this.ang = 0;
   }
 
+  // (une vanne qui vide un bassin de lave a son numéro, et elle est tournée seule : voir Drain)
+  done() {
+    return this.group.drain ? this.turned : this.group.turned;
+  }
+
   update(dt) {
     const p = this.world.player;
-    if (!this.group.turned && !p.dead && p.onGround && !p.platform && Math.abs(p.y + p.h - this.y) < 2 && p.x + p.w > this.x + 4 && p.x < this.x + this.w - 4) {
+    if (!this.done() && !p.dead && p.onGround && !p.platform && Math.abs(p.y + p.h - this.y) < 2 && p.x + p.w > this.x + 4 && p.x < this.x + this.w - 4) {
       this.group.turn(this);
     }
+    if (this.shake > 0) this.shake = Math.max(0, this.shake - dt);
     if (this.spin > 0) {
       this.spin = Math.max(0, this.spin - dt / 1.2);
       this.ang += dt * 9 * this.spin;
@@ -9040,7 +9080,129 @@ class Valve {
 
   draw(ctx) {
     if (!this.world.onScreen(this, 60)) return;
-    Art.valve(ctx, this.x, this.y, this.ang, this.group.turned, this.group.vanne, this.world.t);
+    const g = this.group;
+    // (la vanne d'un bassin : son numéro, et la flèche seulement sur celle qu'il faut tourner maintenant)
+    const num = g.drain ? { n: this.n, next: g.next() === this } : null;
+    const dx = this.shake > 0 ? Math.sin(this.shake * 60) * 3 : 0;
+    Art.valve(ctx, this.x + dx, this.y, this.ang, this.done(), g.vanne, this.world.t, num);
+  }
+}
+
+// La Chambre du Magma : un bassin de lave que des vannes vident ("vidange" dans levels.js). Il faut les tourner dans
+// l'ordre (leur numéro est peint dessus, et une flèche sautille au-dessus de celle qu'il faut tourner maintenant) : chaque
+// vanne tournée fait descendre la lave d'un cran (une rangée toutes les DRAIN.row secondes, glouglou), et la dernière
+// le vide tout entier. Une vanne tournée trop tôt ne bouge pas : « D'abord la vanne 1 ! ». Une fois tournées, elles le
+// restent quand Malice repart d'un drapeau (voir turnedValves dans game.js).
+const DRAIN = { row: 0.45 };
+
+class Drain {
+  constructor(world, def) {
+    this.world = world;
+    this.drain = true;
+    this.vanne = 'vidange';
+    const [c0, r0, c1, r1] = def.bassin;
+    this.c0 = c0;
+    this.r0 = r0;
+    this.c1 = c1;
+    this.r1 = r1;
+    this.spots = def.vannes;
+    this.valves = [];
+    // (combien de vannes tournées ; la rangée du dessus de la lave, et celle où elle doit descendre)
+    this.count = 0;
+    this.top = r0;
+    this.goal = r0;
+    this.rowT = 0;
+    this.sayT = 0;
+  }
+
+  // la vanne de cette case, si elle est à ce bassin (son numéro : sa place dans "vannes", à partir de 1)
+  owns(c, r) {
+    return this.spots.findIndex(([vc, vr]) => vc === c && vr === r) + 1;
+  }
+
+  add(v, n) {
+    v.n = n;
+    v.turned = false;
+    v.shake = 0;
+    this.valves.push(v);
+    this.valves.sort((a, b) => a.n - b.n);
+  }
+
+  // la prochaine vanne à tourner (ou null : le bassin est vide)
+  next() {
+    return this.valves.find((v) => !v.turned) || null;
+  }
+
+  // jusqu'où la lave descend quand count vannes sont tournées (la dernière la vide tout entière)
+  level(count) {
+    const n = this.valves.length;
+    return count >= n ? this.r1 + 1 : this.r0 + Math.round(((this.r1 + 1 - this.r0) * count) / n);
+  }
+
+  // (en repartant d'un drapeau : les vannes déjà tournées, et la lave tout de suite à leur niveau)
+  restore(keys) {
+    for (const v of this.valves) {
+      if (!keys.has(v.key) || v !== this.next()) break;
+      v.turned = true;
+      this.count++;
+    }
+    this.goal = this.level(this.count);
+    while (this.top < this.goal) this.lower(true);
+  }
+
+  // Malice saute sur une vanne du bassin.
+  turn(valve) {
+    if (valve.turned) return;
+    const w = this.world;
+    const nx = this.next();
+    if (valve !== nx) {
+      // (pas encore : elle grince, et ne tourne pas)
+      valve.shake = 0.35;
+      if (this.sayT <= 0) {
+        this.sayT = 1.6;
+        Sound.sfx.bump();
+        w.popText(valve.x + valve.w / 2, valve.y - 30, `D'abord la vanne ${nx.n} !`, '#ffd27a', 22);
+      }
+      return;
+    }
+    valve.turned = true;
+    valve.spin = 1;
+    this.count++;
+    this.goal = this.level(this.count);
+    if (w.game && w.game.turnedValves) w.game.turnedValves.add(valve.key);
+    Sound.sfx.valve();
+    w.popText(valve.x + valve.w / 2, valve.y - 30, this.next() ? 'La lave descend !' : 'Le bassin est vide !', '#ffd27a', 24);
+    for (let i = 0; i < 10; i++) {
+      w.spawn({ type: 'smoke', x: valve.x + valve.w / 2 + rand(-16, 16), y: valve.y + rand(-6, 6), vx: rand(-120, 120), vy: rand(-140, -30), life: 0.7, size: rand(8, 14), color: '#ffffff' });
+    }
+  }
+
+  // la rangée du dessus de la lave s'en va (glouglou, et une bouffée de fumée tout du long ; quiet : sans rien)
+  lower(quiet) {
+    const w = this.world;
+    const r = this.top;
+    for (let c = this.c0; c <= this.c1; c++) {
+      if (w.tiles[r][c] !== '~') continue;
+      w.tiles[r][c] = '.';
+      if (!quiet && w.onScreen({ x: c * TILE, y: r * TILE, w: TILE, h: TILE }, 40)) {
+        w.spawn({ type: 'smoke', x: c * TILE + rand(8, 40), y: (r + 1) * TILE, vx: rand(-20, 20), vy: rand(-90, -40), life: 0.9, size: rand(10, 16), color: '#8a8a94' });
+      }
+    }
+    this.top++;
+  }
+
+  update(dt) {
+    if (this.sayT > 0) this.sayT -= dt;
+    if (this.top >= this.goal) return;
+    this.rowT += dt;
+    if (this.rowT < DRAIN.row) return;
+    this.rowT = 0;
+    this.lower();
+    const w = this.world;
+    if (w.onScreen({ x: this.c0 * TILE, y: this.r0 * TILE, w: (this.c1 + 1 - this.c0) * TILE, h: (this.r1 + 1 - this.r0) * TILE }, 80)) {
+      if (this.top >= this.r1 + 1) Sound.sfx.floodStop();
+      else Sound.sfx.floodGlug();
+    }
   }
 }
 
@@ -9308,7 +9470,8 @@ class Goal {
 // Le rocher dans le volcan avec le bébé oiseau (N), au bout du 5-1 : un petit moment de l'histoire. Quand Malice
 // arrive sur son rocher (à moins de TAKE.near pixels, par terre : jamais pendant un saut au-dessus de la lave), une pince
 // à vapeur descend du haut de l'écran, attrape le bébé oiseau (« Au secours ! ») et l'emporte tout au fond du volcan (on
-// le retrouve dans une cage, au bout du 5-4, chez le Professeur Fumerolle). Alors seulement, l'arrivée apparaît sur le
+// le retrouve dans une cage, au bout du 5-4, chez le Professeur Fumerolle). Pendant ce temps, Malice ne bouge plus
+// (watch : elle regarde, sans courir plus loin). Alors seulement, l'arrivée apparaît sur le
 // rocher (c'est une arrivée ordinaire, voir Goal). Quand on revient d'un drapeau après l'avoir vu, le bébé oiseau n'est
 // plus là : l'arrivée attend sur son rocher (game.bossSeen).
 // TAKE : near (à combien de pixels de Malice la pince arrive), down (sa descente), grab (elle se referme), up (elle
@@ -9344,6 +9507,8 @@ class BirdGoal extends Goal {
     if (this.st === 'rock' && !p.dead && p.onGround && Math.abs(p.cx - this.x) < TAKE.near && Math.abs(p.y + p.h - this.y) < TILE) {
       this.st = 'take';
       this.takeT = 0;
+      p.watch = true;
+      p.facing = Math.sign(this.x - p.cx) || 1;
       w.game.bossSeen.add(w.def.key + ':pince');
       Sound.sfx.fumeWhistle();
     }
@@ -9365,6 +9530,7 @@ class BirdGoal extends Goal {
       }
       if (this.takeT > T2 + TAKE.up) {
         this.st = 'gone';
+        p.watch = false;
         this.showT = 0;
         this.t = 0;
         w.popText(this.x, this.y - 90, 'Une pince à vapeur ! Elle l\'emmène tout au fond du volcan !', '#ffe0a0', 20);

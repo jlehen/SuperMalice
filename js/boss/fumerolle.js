@@ -2746,6 +2746,125 @@ const FumeArt = (() => {
     ctx.restore();
   }
 
+  // ---------- La roue à aubes (la Chambre du Magma : le moulin à vent du Moulin, en fer, voir Windmill) ----------
+  // Une grande roue de fer sur un chevalet riveté (son axe en (x, y), r : le rayon où pendent les aubes, a : de combien
+  // elle a tourné) ; tout en bas, un tuyau de laiton souffle de la vapeur sur ses aubes : c'est ce qui la fait tourner.
+  // Sous la roue, de la lave : le chevalet descend jusqu'au sol (ground), ou jusqu'à la lave.
+  function paddleWheel(ctx, x, y, ground, a, r, t) {
+    ctx.save();
+    const foot = Math.min(ground, y + r + 4 * TILE);
+    // le chevalet : deux jambes de fer, rivetées, et une traverse
+    ctx.lineCap = 'round';
+    for (const [lw, col] of [[14, '#1e1a20'], [9, '#5a5662']]) {
+      ctx.strokeStyle = col;
+      ctx.lineWidth = lw;
+      ctx.beginPath();
+      ctx.moveTo(x - 70, foot);
+      ctx.lineTo(x, y);
+      ctx.lineTo(x + 70, foot);
+      ctx.moveTo(x - 44, y + (foot - y) * 0.62);
+      ctx.lineTo(x + 44, y + (foot - y) * 0.62);
+      ctx.stroke();
+    }
+    ctx.fillStyle = C.brass;
+    for (let k = 1; k <= 4; k++) {
+      const u = k / 5;
+      circlePath(ctx, x - 70 * u, y + (foot - y) * u, 2.5);
+      ctx.fill();
+      circlePath(ctx, x + 70 * u, y + (foot - y) * u, 2.5);
+      ctx.fill();
+    }
+    // le tuyau de vapeur, qui monte à côté du chevalet et souffle sur les aubes du bas
+    const px = x - r * 0.62;
+    const py = y + r + 18;
+    const g = ctx.createLinearGradient(px - 9, 0, px + 9, 0);
+    g.addColorStop(0, C.brassDark);
+    g.addColorStop(0.45, '#f6d090');
+    g.addColorStop(1, '#5a3a0c');
+    ctx.fillStyle = g;
+    ctx.fillRect(px - 8, py, 16, foot - py);
+    roundRectPath(ctx, px - 13, py - 6, 26, 12, 4);
+    paint(ctx, C.copper, C.copperDark, 1.6);
+    // (la vapeur, en petites bouffées qui montent vers les aubes, et s'effilochent)
+    for (let i = 0; i < 6; i++) {
+      const u = (t * 1.6 + i / 6) % 1;
+      const bx = px + 8 + u * r * 0.45 + Math.sin(t * 3 + i) * 4;
+      const by = py - 8 - u * r * 0.55;
+      ctx.fillStyle = `rgba(255,255,255,${0.55 * (1 - u)})`;
+      circlePath(ctx, bx, by, 7 + u * 14);
+      ctx.fill();
+    }
+    // la roue : la jante, ses rayons (un par aube, et d'autres entre), le moyeu
+    ctx.translate(x, y);
+    ctx.rotate(a);
+    const rim = r * 0.86;
+    ctx.strokeStyle = '#1e1a20';
+    ctx.lineWidth = 9;
+    circlePath(ctx, 0, 0, rim);
+    ctx.stroke();
+    ctx.strokeStyle = '#6a6672';
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    for (let i = 0; i < 8; i++) {
+      const an = (i * TAU) / 8;
+      const long = i % 2 === 0;
+      const L = long ? r : rim;
+      for (const [lw, col] of [[long ? 9 : 6, '#1e1a20'], [long ? 5 : 3, long ? C.brass : '#6a6672']]) {
+        ctx.strokeStyle = col;
+        ctx.lineWidth = lw;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(an) * 12, Math.sin(an) * 12);
+        ctx.lineTo(Math.cos(an) * L, Math.sin(an) * L);
+        ctx.stroke();
+      }
+      // (des rivets sur la jante)
+      ctx.fillStyle = C.brass;
+      circlePath(ctx, Math.cos(an + TAU / 16) * rim, Math.sin(an + TAU / 16) * rim, 2.6);
+      ctx.fill();
+    }
+    circlePath(ctx, 0, 0, 16);
+    paint(ctx, C.copper, C.copperDark, 2);
+    circlePath(ctx, 0, 0, 6);
+    paint(ctx, C.brass, C.brassDark, 1.4);
+    ctx.restore();
+  }
+
+  // Une aube de la roue (voir MillPlank) : une plaque de fer rivetée, toujours à plat, son dessus en (x, y), pendue au
+  // bout du rayon (tx, ty) par un étrier de laiton.
+  function paddle(ctx, x, y, w, h, tx, ty) {
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (const [lw, col] of [[7, '#3e2608'], [3.5, C.brass]]) {
+      ctx.strokeStyle = col;
+      ctx.lineWidth = lw;
+      ctx.beginPath();
+      ctx.moveTo(x + 12, y + 3);
+      ctx.lineTo(tx, ty);
+      ctx.lineTo(x + w - 12, y + 3);
+      ctx.stroke();
+    }
+    circlePath(ctx, tx, ty, 6);
+    paint(ctx, C.copper, C.copperDark, 1.4);
+    const g = ctx.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, '#8a8694');
+    g.addColorStop(0.5, '#5a5662');
+    g.addColorStop(1, '#2e2a34');
+    ctx.fillStyle = g;
+    roundRectPath(ctx, x, y, w, h, 4);
+    ctx.fill();
+    ctx.strokeStyle = '#1e1a20';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    // (le bord du dessus, en laiton, et des rivets)
+    ctx.fillStyle = C.brass;
+    ctx.fillRect(x + 3, y + 1, w - 6, 3);
+    for (let i = 10; i < w - 6; i += 18) {
+      circlePath(ctx, x + i, y + h - 5, 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   // ---------- Sur la grande carte : la cage, au bout du monde 5 ----------
   // (open : la cage ouverte et vide, quand le bébé oiseau est sauvé)
   // (posée sur un rocher : son fond en (x, y), sans chaîne)
@@ -2900,7 +3019,7 @@ const FumeArt = (() => {
     return meter;
   }
 
-  return { professor, robot, knot, boiler, sootBall, dots, douche, steamWall, cage, claw, mapCage, life, guest, plaque, little, cheer, measure };
+  return { professor, robot, knot, boiler, sootBall, dots, douche, steamWall, cage, claw, mapCage, life, guest, plaque, little, cheer, measure, paddleWheel, paddle };
 })();
 
 BOSSES.fumerolle = ProfesseurFumerolle;

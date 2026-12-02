@@ -98,6 +98,12 @@ class World {
         for (let i = 0; i < s.length; i++) this.tiles[r][c + i] = s[i];
       }
     }
+    // en Bébé, quelques cases changent aussi (voir "bebe" dans levels.js : moins de poissons de lave au Piano de Basalte)
+    if (game.diffKey === 'bebe' && def.bebe) {
+      for (const [r, c, s] of def.bebe.add || []) {
+        for (let i = 0; i < s.length; i++) this.tiles[r][c + i] = s[i];
+      }
+    }
     this.rows = this.tiles.length;
     this.cols = this.tiles[0].length;
     this.width = this.cols * TILE;
@@ -230,6 +236,7 @@ class World {
     this.steams = [];
     this.jets = [];
     this.valves = [];
+    this.drains = [];
     if (def.map.some((row) => row.includes(STEAM_CH) || row.includes(VALVE_CH))) this.findJets(def);
     this.machines = (def.machines || []).map(([c, r, kind], i) => ({ x: (c + 0.5) * TILE, y: r * TILE, kind, v: hash2(c, r + i) }));
     this.cage = def.cage ? { x: (def.cage[0] + 0.5) * TILE, y: def.cage[1] * TILE } : null;
@@ -1301,9 +1308,18 @@ class World {
     for (const g of this.steams) {
       if (g.ordre === 'bas') g.jets.slice().sort((a, b) => b.pipeY - a.pipeY || a.x - b.x).forEach((j, i) => j.number(i));
     }
+    // (les bassins de lave que des vannes vident, dans l'ordre : voir Drain)
+    this.drains = (def.vidanges || []).map((d) => new Drain(this, d));
     for (let r = 0; r < this.rows; r++) {
       for (let c = 0; c < this.cols; c++) {
         if (def.map[r][c] !== VALVE_CH) continue;
+        const dr = this.drains.find((q) => q.owns(c, r));
+        if (dr) {
+          const v = new Valve(this, dr, c, r);
+          dr.add(v, dr.owns(c, r));
+          this.valves.push(v);
+          continue;
+        }
         const g = groupAt(c);
         const v = new Valve(this, g, c, r);
         g.valves.push(v);
@@ -1315,6 +1331,8 @@ class World {
         }
       }
     }
+    // (les vannes d'un bassin déjà tournées avant de repartir d'un drapeau : la lave est déjà descendue)
+    for (const d of this.drains) if (this.game && this.game.turnedValves) d.restore(this.game.turnedValves);
   }
 
   // La vapeur où est la boîte b (un jet qui souffle, et qui la porte ou la pousse), ou null. (Pas celui du nuage de
@@ -1660,6 +1678,7 @@ class World {
     // (les jets qui montent sont des planches, déjà mis à jour)
     for (const j of this.jets) if (!j.up) j.update(dt);
     for (const v of this.valves) v.update(dt);
+    for (const d of this.drains) d.update(dt);
     for (const d of this.portes) d.update(dt);
     for (const rod of this.rods) rod.update(dt);
     p.update(dt);

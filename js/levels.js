@@ -36,7 +36,8 @@
 //   x  l'axe des ailes d'un moulin à vent : au bout de ses 4 ailes pendent des planches qui restent à plat et nous
 //      emportent (elles montent à gauche, passent en haut vers la droite, redescendent à droite). Les planches passent
 //      à 3,5 cases de l'axe : tout autour (5 colonnes de chaque côté, de la rangée de l'axe moins 5 jusqu'à plus 4),
-//      rien de solide. La tour descend jusqu'au sol (ou jusqu'en bas, dans un trou)
+//      rien de solide. La tour descend jusqu'au sol (ou jusqu'en bas, dans un trou). Dans la Chambre du Magma, c'est une
+//      roue à aubes : une roue de fer sur son chevalet, que la vapeur d'un tuyau fait tourner (les planches sont ses aubes)
 //   a  petit nuage grognon (il flotte au-dessus du sol de son étage, sans jamais le quitter : quand Malice y passe,
 //      il la suit, devient tout noir au-dessus d'elle et lui pleut dessus. On saute dedans : pouf, il redevient gentil)
 //   z  paratonnerre : une plaque de métal (une plateforme qu'on traverse par dessous), avec sa pointe au milieu (les z
@@ -83,7 +84,8 @@
 //      Quand l'aiguille du manomètre monte et qu'il siffle, il va souffler ; quand la vapeur crachote, il va s'arrêter.
 //      Les $ côte à côte, avec le même chemin, font un seul jet, plus large. Leur rythme : voir "vapeur"
 //   ?  vanne (la Chambre du Magma) : une grosse roue rouge sur un bout de tuyau (solide) ; on la tourne en sautant
-//      dessus, et elle ouvre ou ferme les tuyaux de son tableau, pour toujours (voir "vapeur")
+//      dessus, et elle ouvre ou ferme les tuyaux de son tableau, pour toujours (voir "vapeur") ; ou bien, numérotée, elle
+//      vide un bassin de lave, avec les autres vannes du bassin, dans l'ordre (voir "vidange")
 //   J  liane : elle pend du haut de la première case J, aussi longue que les J les uns sous les autres (mettre du
 //      bois ou un champignon juste au-dessus). On l'attrape en sautant dessus, on se balance avec ← →, et on saute
 //      pour se lancer (tous les personnages)
@@ -209,6 +211,10 @@
 //             "ordre" : "bas" : ils partent l'un après l'autre de bas en haut (une cheminée qu'on grimpe), au lieu de
 //             gauche à droite. Un "decalage" négatif : de droite à gauche. Plusieurs groupes dans un tableau : une liste,
 //             chacun avec ses colonnes ("c0", "c1", depuis le bord gauche du tableau).
+//  "vidange" (dans un tableau) : un bassin de lave que des vannes (?) vident : { "bassin" : [colonne, rangée, colonne,
+//             rangée] (ses deux coins : la lave qu'il contient), "vannes" : [[colonne, rangée], …] (ses vannes, dans l'ordre
+//             où il faut les tourner) }. Chaque vanne fait descendre la lave d'un cran, et la dernière le vide ; une vanne
+//             tournée trop tôt ne bouge pas (voir Drain).
 //  "machines" (dans un tableau) : les machines du professeur, dans le décor : [colonne, rangée du sol où elle est
 //             posée, "robot" | "chaudiere" | "tuyaux" | "manometre" | "tableau"].
 //  "cage" (dans un tableau) : [colonne, rangée] : la cage du bébé oiseau, suspendue (son fond en haut de cette rangée),
@@ -216,6 +222,8 @@
 //  "sansBadges" : pour les personnages qui n'ont pas les badges (tous sauf Malice) :
 //             "add" : des cases en plus [ligne, colonne, "lettres"] (les anneaux dorés disparaissent),
 //             "talk" : d'autres phrases pour les fleurs { numéro de la phrase : "phrase" }.
+//  "bebe" : { "add" : des cases qui changent en Bébé [ligne, colonne, "lettres"] } (par exemple, un poisson de lave
+//             qui n'est pas là : "~" à sa place).
 //
 //  LES TABLEAUX
 //  Un long niveau peut s'écrire en petits morceaux, les "tableaux", posés bout à bout de gauche à droite :
@@ -224,11 +232,11 @@
 //  niveau ont le même nombre de lignes. Un tableau peut avoir ses "updrafts", "storms", "winds", "galeries",
 //  "clairDeLune" et "arene" : leurs colonnes se comptent alors depuis le bord gauche du tableau.
 //  Pour ajouter un passage à un niveau, il suffit d'y glisser un tableau de plus.
-//  Un tableau peut aussi avoir ses "glissades", son "volcan", son "nid", sa "vapeur", ses "machines", sa "cage", sa
-//  "cachette" et ses "sansBadges" (seulement "add" : les cases en plus pour les autres personnages) : leurs colonnes se
-//  comptent de la même façon, depuis son bord gauche.
-//  Dans un niveau qui descend ou qui monte (la Grande Glissade, le Bord du Cratère), les tableaux n'ont pas tous la
-//  même hauteur, et chacun est posé à sa hauteur : "entree" est la rangée (comptée depuis la première ligne du
+//  Un tableau peut aussi avoir ses "glissades", son "volcan", son "nid", sa "vapeur", sa "vidange", ses "machines", sa
+//  "cage", sa "cachette", ses "sansBadges" (seulement "add" : les cases en plus pour les autres personnages) et son
+//  "bebe" : leurs colonnes se comptent de la même façon, depuis son bord gauche.
+//  Dans un niveau qui descend ou qui monte (la Grande Glissade, le Bord du Cratère, la Chambre du Magma), les tableaux
+//  n'ont pas tous la même hauteur, et chacun est posé à sa hauteur : "entree" est la rangée (comptée depuis la première ligne du
 //  tableau, qui est la rangée 0) du sol par où l'on y entre, à gauche, et "sortie" celle du sol par où l'on en sort,
 //  à droite. Le sol d'entrée d'un tableau se raccorde tout seul au sol de sortie du tableau d'avant. Les rangées
 //  écrites dans un tel tableau ("glissades", "updrafts", "nid") se comptent aussi depuis sa première ligne.
@@ -5381,6 +5389,8 @@ const LEVELS = [
       },
       {
         nom: "Le nid du bébé oiseau",
+        // derrière le rocher, un petit creux sans lave : on ne tombe nulle part en courant vers le bébé oiseau (et
+        // pendant que la pince l'emporte, Malice ne bouge plus : voir BirdGoal)
         map: [
           '....................................',
           '....................................',
@@ -5392,9 +5402,9 @@ const LEVELS = [
           '.......................N......######',
           '.....................####.....######',
           '........---..H.......####.....######',
-          '..D..................####.....######',
-          '######...............####.....######',
-          '######~~~~~~~~~~~~~~~####~~~~~######',
+          '..D..................###############',
+          '######...............###############',
+          '######~~~~~~~~~~~~~~~###############',
         ],
       },
     ],
@@ -5404,14 +5414,14 @@ const LEVELS = [
     name: "La Mine d'Obsidienne",
     theme: "mine",
     music: "volcano-mine",
-    intro: "Dans la mine, ça roule !",
+    intro: "Suis la pince dans la mine !",
     // des wagonnets sur leurs rails (5 sur les rails :), des rivières de lave et leurs radeaux de pierre qui s'enfoncent
     // (6), un labyrinthe de pierre noire toute brillante (8) et ses passages secrets (7), et trois ennemis : les poissons
     // de lave (2), les golems d'obsidienne (3) et les taupes mineuses (4). Treize tableaux, de plus en plus durs, chacun
     // avec son idée ; dans la seconde moitié, les dangers s'enchaînent. Au bout des rails, les trous sont trop larges
     // pour la marche ou la course : il faut sauter du wagonnet. Les ennemis sont loin des drapeaux et des fleurs.
     talk: [
-      "Bienvenue dans la Mine d'Obsidienne, Malice\u00a0! Ici, les mineurs creusent la pierre noire du volcan, celle qui brille comme un miroir. Et attention\u00a0: ça roule, ça saute et ça ronfle de partout\u00a0!",
+      "Bienvenue dans la Mine d'Obsidienne, Malice\u00a0! La pince à vapeur est passée par ici, avec le bébé oiseau… Ses rails descendent tout au fond de la mine\u00a0: suivons-les\u00a0! Ici, les mineurs creusent la pierre noire du volcan, celle qui brille comme un miroir. Et attention\u00a0: ça roule, ça saute et ça ronfle de partout\u00a0!",
       "Un wagonnet\u00a0! Saute dedans\u00a0: il file tout seul jusqu'au bout des rails. Là-bas, le trou est bien trop large pour sauter à pied… Quand il roule sur les traverses jaunes, sous le panneau HOP\u00a0!, saute\u00a0: le wagonnet te lance tout là-bas\u00a0! Et si tu ne sautes pas, pas de panique\u00a0: il tape le butoir, bonk\u00a0!, et te ramène tout doucement à la gare.",
       "Chut… Tu vois les bulles, dans la lave\u00a0? C'est un poisson de lave qui va bondir, d'un bord à l'autre du trou\u00a0! Attends qu'il replonge, puis saute vite au pilier suivant. Et si tu atterris sur sa tête, il redevient tout gentil.",
       "Une rivière de lave, et des radeaux de pierre\u00a0! Quand tu montes dessus, ils s'enfoncent tout doucement… Quand le bord devient rouge et que ça fume, vite, saute sur le suivant\u00a0!",
@@ -5423,7 +5433,7 @@ const LEVELS = [
       "Un pont de rails au-dessus de la lave, en petits morceaux… et sur chaque morceau, une taupe mineuse\u00a0! Quand elle fonce, saute par-dessus, ou sur son casque. Au bout, elle souffle\u00a0: « Ouf\u00a0! ». C'est le moment de sauter au morceau suivant\u00a0!",
       "Les rails passent au-dessus du lac des poissons de lave\u00a0! Avant de monter dans le wagonnet, regarde bien les bulles\u00a0: attends que les poissons replongent, et vas-y\u00a0! (En roulant, tu peux aussi sauter par-dessus.) Et chut… un golem dort tout près de la gare.",
       "La grande descente\u00a0! Des wagonnets à la suite, et des trous tout grands entre eux. Sur les traverses jaunes, saute… et hop, sur les rails d'après\u00a0! Monte dans le wagonnet suivant, et c'est reparti\u00a0!",
-      "Bravo, Malice\u00a0! Tu as traversé toute la Mine d'Obsidienne. Les mineurs t'applaudissent… enfin, ils applaudiraient, s'ils n'avaient pas les pattes pleines de cailloux\u00a0!",
+      "Bravo, Malice\u00a0! Tu as traversé toute la Mine d'Obsidienne. Les mineurs t'applaudissent… enfin, ils applaudiraient, s'ils n'avaient pas les pattes pleines de cailloux\u00a0! Écoute, plus bas\u00a0: on dirait que les colonnes chantent… et les rails de la pince descendent par là\u00a0!",
     ],
     tableaux: [
       {
@@ -5703,7 +5713,7 @@ const LEVELS = [
     name: "Le Piano de Basalte",
     theme: "basalte",
     music: "volcano-piano",
-    intro: "Les colonnes chantent !",
+    intro: "Piou ! Les colonnes chantent !",
     // une salle du volcan aux grandes colonnes de basalte : les touches de basalte (9) montent et descendent comme
     // les touches d'un piano, et jouent leur note quand on saute dessus (voir "piano" : trois vagues, chacune la sienne,
     // un escalier que chaque note fait monter, une porte qui s'ouvre quand on joue un petit air, une touche-ascenseur,
@@ -5712,7 +5722,7 @@ const LEVELS = [
     // les dangers s'enchaînent (et les poissons de lave de la Mine reviennent). Les ennemis sont loin des drapeaux et des
     // fleurs.
     talk: [
-      "Bienvenue dans la salle du Piano de Basalte, Malice\u00a0! Ici, les grandes colonnes de pierre noire sont des touches de piano\u00a0: quand on saute dessus, elles chantent\u00a0! Écoute bien…",
+      "Bienvenue dans la salle du Piano de Basalte, Malice\u00a0! Ici, les grandes colonnes de pierre noire sont des touches de piano\u00a0: quand on saute dessus, elles chantent\u00a0! Et écoute bien… ce petit «\u00a0piou\u00a0», tout au fond\u00a0: le bébé oiseau est passé par ici\u00a0!",
       "Regarde\u00a0! Ce sont des touches de basalte. Elles montent et descendent toutes seules, l'une après l'autre. Saute dessus\u00a0: chacune chante sa note\u00a0! Et entre elles, attention, c'est de la lave…",
       "La gamme\u00a0! Do, ré, mi, fa, sol, la, si, do\u00a0: les touches montent l'une après l'autre, de plus en plus haut. Suis la vague jusqu'en haut de la falaise… et si tu joues toute la gamme dans l'ordre, surprise\u00a0!",
       "Oh, des braises qui sautillent\u00a0! Quand elles font leurs petits bonds, saute par-dessus. Quand l'une grésille, attention\u00a0: elle va faire un grand saut sur toi\u00a0! Après, elle est toute grise\u00a0: saute-lui dessus, elle redevient gentille.",
@@ -5724,7 +5734,7 @@ const LEVELS = [
       "La grande pédale\u00a0! Monte sur la touche sol, et vite, sur la grande colonne à côté\u00a0: la note de sol la fait monter tout en haut. Là-haut, le pont est un raccourci… En bas, c'est le chemin des braises\u00a0!",
       "La vague géante\u00a0! Elle va très haut\u00a0: attends que la touche suivante descende vers toi avant de sauter. Au milieu, une petite île… avec une braise\u00a0! Et dans la vague, un poisson de lave se cache.",
       "Écoute… les braises jouent du piano\u00a0! Chacune sautille sur son clavier, et les touches chantent. Joue en duo avec elles\u00a0! Attends sur la marche qu'elles soient grises pour passer, ou saute par-dessus.",
-      "Bravo, Malice\u00a0! Tu as joué tout le Piano de Basalte. Le volcan t'applaudit… enfin, il gronde un peu, mais c'est sa façon d'applaudir\u00a0!",
+      "Bravo, Malice\u00a0! Tu as joué tout le Piano de Basalte. Le volcan t'applaudit… enfin, il gronde un peu, mais c'est sa façon d'applaudir\u00a0! Écoute, plus bas\u00a0: ça siffle et ça souffle, comme une grosse machine… C'est la Chambre du Magma, tout au fond du volcan. Le bébé oiseau doit être là-bas\u00a0!",
     ],
     tableaux: [
       {
@@ -5888,8 +5898,11 @@ const LEVELS = [
         nom: "L'écho de la rivière",
         // trois touches sur la rive (do, mi, sol) ; au loin, dans la rivière de lave, quatre touches dorment :
         // la note d'une touche de la rive fait monter, un peu après, celles de la même couleur (son écho) ; on
-        // joue les trois, puis on traverse sur les échos avant qu'ils ne replongent
+        // joue les trois, puis on traverse sur les échos avant qu'ils ne replongent ; deux poissons de lave sautent tout
+        // droit, l'un entre deux échos, l'autre juste avant la rive d'en face (pas en Bébé). La rive d'en face est un
+        // escalier : quand les échos ont replongé, on en remonte depuis leur pied
         piano: { notes: "do mi sol sol do mi sol", echo: 3 },
+        bebe: { add: [[12, 22, "~"], [12, 33, "~"]] },
         map: [
           '....................................................',
           '....................................................',
@@ -5897,13 +5910,13 @@ const LEVELS = [
           '....................................................',
           '...................o...o...o...o....................',
           '....................................o.o.............',
-          '...................99..99..99..99..######...........',
-          '...................99..99..99..99..######...........',
-          '...................99..99..99..99..#########........',
-          '...............###.99..99..99..99..#########........',
+          '...................99..99..99..99....####...........',
+          '...................99..99..99..99....####...........',
+          '...................99..99..99..99...########........',
+          '...............###.99..99..99..99...########........',
           '.!.T..99.99.99.###.99..99..99..99..#########...o.o..',
           '##################.##..##..##..##..#################',
-          '##################~##~~##~~##~~##~~#################',
+          '##################~##~2##~~##~~##2~#################',
           '##################~##~~##~~##~~##~~#################',
         ],
       },
@@ -5911,8 +5924,10 @@ const LEVELS = [
         nom: "L'accord qui ouvre le pont",
         // un accord : trois touches (do, mi, sol), de plus en plus hautes, qui restent allumées un moment
         // quand on les joue ; les trois allumées ensemble, l'accord sonne, et un pont de quatre grandes touches
-        // sort du lac de lave (pour toujours)
+        // sort du lac de lave (pour toujours) ; sur le pont, deux poissons de lave sautent entre les touches, et au pied
+        // de la rive d'en face, sur sa marche, une braise attend (pas en Bébé)
         piano: { notes: "do mi sol do mi sol DO", accord: true },
+        bebe: { add: [[12, 28, "~"], [12, 41, "~"], [7, 48, "."]] },
         map: [
           '........................................................',
           '........................................................',
@@ -5921,20 +5936,21 @@ const LEVELS = [
           '........................................................',
           '..................o.o...o.o...o.o...o.o....o............',
           '..........................................#####.........',
-          '..............99.99999.99999.99999.99999..#####.........',
+          '..............99.99999.99999.99999.99999..#####.;.......',
           '...........99.##.99999.99999.99999.99999..########......',
           '........99.##.##.99999.99999.99999.99999..########......',
           '.!.T....##.##.##.99999.99999.99999.99999..########..o...',
           '##########.##.##.#####.#####.#####.#####..##############',
-          '##########~##~##~#####~#####~#####~#####~~##############',
+          '##########~##~##~#####~#####2#####~#####~2##############',
           '##########~##~##~#####~#####~#####~#####~~##############',
         ],
       },
       {
         nom: "La grande pédale",
         // deux chemins : en haut, une note fait monter une grande colonne jusqu'au pont de basalte (le
-        // raccourci, plein de bonbons) ; en bas, des trous, des braises et un poisson de lave
+        // raccourci, plein de bonbons) ; en bas, des trous, des braises et deux poissons de lave (un seul en Bébé)
         piano: { notes: "sol DO", monte: true },
+        bebe: { add: [[12, 37, "~"]] },
         map: [
           '..................................................................',
           '..............................y...................................',
@@ -5948,7 +5964,7 @@ const LEVELS = [
           '.....#######....................##............##########..........',
           '.!.T.#######............##..;...##.....##..;..##########....o.....',
           '##################...###############...###########################',
-          '##################~2~###############~~~###########################',
+          '##################~2~###############~2~###########################',
           '##################~~~###############~~~###########################',
         ],
       },
@@ -5956,9 +5972,13 @@ const LEVELS = [
         nom: "La vague géante et l'île",
         // une vague de touches qui vont deux fois plus haut que la gamme, et loin l'une de l'autre dans la
         // vague : la suivante est parfois bien trop haute, on attend qu'elle redescende vers soi ; une petite île
-        // où sautille une braise (une marche pour l'attendre, mais pas pour en repartir : on repart de son sol) ;
-        // un poisson de lave caché dans un trou au milieu de la vague
+        // où sautille une braise (en Bébé, une marche pour l'attendre ; ailleurs, on arrive sur son sol, et on l'attend
+        // tout au bord) ; une autre braise sur le petit pilier, plus loin dans la vague (pas en Bébé) ;
+        // un poisson de lave caché dans un trou au milieu de la vague. Pas de fente de lave entre le sol et la première
+        // touche : on l'attend au bord (en Bébé, elle reste haute plus longtemps, et l'on sautait contre son flanc). Après
+        // l'île, deux autres poissons de lave (pas en Bébé)
         piano: { notes: "do ré mi fa sol la si DO RÉ MI FA SOL LA SI", periode: 3.6, decalage: 1.08 },
+        bebe: { add: [[12, 59, "~"], [12, 65, "~"], [9, 23, "##"], [8, 51, "."]] },
         map: [
           '....................................................................',
           '....................................................................',
@@ -5968,20 +5988,22 @@ const LEVELS = [
           '........99.99.99.99.99............99.99.99...99.99....99.99.99.99...',
           '........99.99.99.99.99....o.o.....99.99.99...99.99....99.99.99.99...',
           '........99.99.99.99.99............99.99.99...99.99....99.99.99.99...',
-          '........99.99.99.99.99............99.99.99...99.99....99.99.99.99...',
-          '........99.99.99.99.99.##...;.....99.99.99...99.99.##.99.99.99.99...',
+          '........99.99.99.99.99............99.99.99...99.99.;..99.99.99.99...',
+          '........99.99.99.99.99......;.....99.99.99...99.99.##.99.99.99.99...',
           '.!.T....##.##.##.##.##.#########..##.##.##...##.##.##.##.##.##.##...',
-          '#######.##.##.##.##.##.#########..##.##.##...##.##.##.##.##.##.##.##',
-          '#######~##~##~##~##~##~#########~~##~##~##2~~##~##~##~##~##~##~##~##',
-          '#######~##~##~##~##~##~#########~~##~##~##~~~##~##~##~##~##~##~##~##',
+          '##########.##.##.##.##.#########..##.##.##...##.##.##.##.##.##.##.##',
+          '##########~##~##~##~##~#########~~##~##~##2~~##~##~##~##~##2##~##2##',
+          '##########~##~##~##~##~#########~~##~##~##~~~##~##~##~##~##~##~##~##',
         ],
       },
       {
         nom: "En duo avec les braises",
         // trois claviers de basalte posés dans le sol (des touches qui ne bougent pas, entre des pierres) ;
-        // sur chacun, une braise sautille et fait chanter les touches : Malice joue en duo avec elle ! (une
-        // marche avant chaque clavier, pour attendre qu'elle soit grise) ; entre eux, deux poissons de lave
+        // sur chacun, une braise sautille et fait chanter les touches : Malice joue en duo avec elle ! (en Bébé, une
+        // marche avant chaque clavier, pour attendre qu'elle soit grise ; ailleurs, on l'attend au bord, sur son sol) ;
+        // entre eux, deux poissons de lave (pas en Bébé)
         piano: { notes: "do mi sol mi do fa la DO la fa sol si RÉ si", fixe: true },
+        bebe: { add: [[12, 26, "~"], [12, 50, "~"], [10, 8, "##"], [10, 30, "##"], [10, 52, "####"], [9, 52, "##"]] },
         map: [
           '............................................................................',
           '............................................................................',
@@ -5992,8 +6014,8 @@ const LEVELS = [
           '............................................................................',
           '....................o.o.............o.o.............oo......o.o.............',
           '............................................................................',
-          '....................................................##......................',
-          '.!.T....##.99.99;99.99.99.....##.99.99.99;99.99.....####.99.99;99.99....o...',
+          '............................................................................',
+          '.!.T.......99.99;99.99.99........99.99.99;99.99..........99.99;99.99....o...',
           '##########################...###################...#########################',
           '##########################2~~###################~~2#########################',
           '##########################~~~###################~~~#########################',
@@ -6003,8 +6025,9 @@ const LEVELS = [
         nom: "Le grand final : la chanson dessinée",
         // les touches dessinent une chanson, « Frère Jacques » : chaque touche est aussi haute que sa note
         // (do tout en bas, la tout en haut) ; on la joue en la traversant (en entier, dans l'ordre : bravo, et
-        // une sucette) ; deux poissons de lave dans les trous entre les couplets ; une fleur dit bravo
+        // une sucette) ; quatre poissons de lave dans les trous entre les couplets (pas en Bébé) ; une fleur dit bravo
         piano: { notes: "do ré mi do do ré mi do mi fa sol mi fa sol sol la sol fa mi do", air: "do ré mi do do ré mi do mi fa sol mi fa sol sol la sol fa mi do", fixe: true, recompense: [68, 9] },
+        bebe: { add: [[12, 16, "~"], [12, 29, "~"], [12, 45, "~"], [12, 57, "~"]] },
         map: [
           '....................................................................................',
           '....................................................................................',
@@ -6018,7 +6041,7 @@ const LEVELS = [
           '.....99.##.##.99..99.##.##.99..##.##.##.##.##.##.##.##.##.##.##.99..................',
           '.!...##.##.##.##..##.##.##.##..##.##.##.##.##.##.##.##.##.##.##.##......T...o.o..G..',
           '####.##.##.##.##..##.##.##.##..##.##.##.##.##.##.##.##.##.##.##.##.#################',
-          '####~##~##~##~##2~##~##~##~##2~##~##~##~##~##~##~##~##~##~##~##~##~#################',
+          '####~##~##~##~##2~##~##~##~##2~##~##~##~##~##2##~##~##~##2##~##~##~#################',
           '####~##~##~##~##~~##~##~##~##~~##~##~##~##~##~##~##~##~##~##~##~##~#################',
         ],
       },
@@ -6055,10 +6078,10 @@ const LEVELS = [
       "L'atelier de quelqu'un… Des robots qui dorment, une chaudière, et sur le tableau noir, des ailes dessinées à la craie\u00a0! Quelqu'un ici rêve de voler. Moi, je rêve de pousser plus haut que les champignons. Chut, les golems font la sieste\u00a0: on passe sur la pointe des pieds\u00a0! (Et la vieille chaudière, au bout… on dirait qu'elle tousse par le toit.)",
       "Ici, les tuyaux sont au plafond, et ils soufflent vers le bas\u00a0! S'ils soufflent pendant que tu sautes, pschhh, ils te plaquent dans la lave. Attends que la vapeur s'arrête, et saute tout de suite\u00a0! Au bout, attention\u00a0: ils s'arrêtent dans l'autre sens.",
       "Une cheminée à grimper\u00a0! Sur chaque corniche, un tuyau\u00a0: son nuage monte jusqu'à la corniche suivante, de l'autre côté. Ils soufflent chacun leur tour, de bas en haut\u00a0: quand l'un s'arrête, l'autre commence. Et sur la corniche du milieu, une braise sautille\u00a0: attends sur ton nuage qu'elle soit toute grise\u00a0! Moi, rien que de regarder, j'ai le vertige\u00a0!",
-      "Ces tuyaux-là ne s'arrêtent jamais\u00a0: leur vapeur, c'est un ascenseur\u00a0! Saute dedans, et hop, tout en haut. Mais regarde les bulles dans la lave\u00a0: un poisson va bondir par-dessus le pilier. Attends qu'il replonge\u00a0!",
+      "Une roue à aubes\u00a0! La vapeur du tuyau souffle sur ses aubes, et la fait tourner. Saute sur une aube quand elle passe près du bord\u00a0: elle t'emporte tout en haut, puis redescend de l'autre côté… Saute sur le rocher au bon moment\u00a0! Et regarde les bulles dans la lave\u00a0: un poisson attend juste en dessous.",
       "Ces braises détestent la douche\u00a0! Quand le tuyau du plafond souffle sur une braise, pschitt, elle devient toute grise\u00a0: saute-lui dessus, ou passe vite sous la vapeur (elle ne fait que te pousser vers le sol), avant qu'elle se rallume. D'un îlot à l'autre, elle ne te voit pas\u00a0: attends la douche\u00a0!",
       "La salle des chaudières\u00a0! Elles ronronnent comme de gros chats. J'ai voulu en caresser une\u00a0: elle m'a soufflé dessus\u00a0! Leurs tuyaux soufflent si fort qu'on ne peut pas monter sur les caisses. Pour les éteindre, il y a une vanne, tout au bout de la mezzanine, derrière toi… Mais chut\u00a0: un golem fait la sieste dessus. On passe sans courir\u00a0!",
-      "L'orgue à vapeur\u00a0! Chaque tuyau siffle sa note, do, ré, mi, fa, sol… et son nuage monte plus haut que celui d'avant. Du nuage, passe par la fenêtre, dans la vapeur du tuyau suivant, pendant qu'il joue\u00a0! S'il ne souffle pas, attends sur le bord de la fenêtre.",
+      "Trois vannes, et un tunnel plein de lave\u00a0! Chaque vanne vide un peu le tunnel, mais il faut les tourner dans l'ordre\u00a0: 1, 2, 3. La flèche qui sautille montre la prochaine. La vanne 1 est tout là-haut\u00a0: grimpe l'échelle de planches\u00a0!",
       "Chut… tu entends\u00a0? Ce petit chant, tout près… C'est le bébé oiseau\u00a0! Il est juste derrière. Encore une taupe, une braise, des poissons de lave, des radeaux et des touches… Courage, Malice\u00a0!",
       "La Chambre du Magma\u00a0! Regarde, là-haut, au-dessus de l'île\u00a0: le bébé oiseau, dans une cage\u00a0! Mais qui a bien pu l'enfermer là-dedans\u00a0? Et pourquoi y a-t-il des tuyaux partout\u00a0?",
     ],
@@ -6294,14 +6317,13 @@ const LEVELS = [
         ],
       },
       {
-        nom: "L'ascenseur de vapeur",
-        // deux tuyaux qui soufflent sans jamais s'arrêter, chacun sur un pilier au milieu d'un lac de lave : leur vapeur est
-        // un ascenseur qui monte Malice tout en haut, au ras du plateau. Mais dans le lac, un poisson de lave bondit
-        // par-dessus le pilier : on attend qu'il replonge pour sauter dans la vapeur (au second lac, deux poissons, et
-        // on saute dans la vapeur depuis plus haut ; au troisième, encore plus haut, un poisson de chaque côté)
+        nom: "La roue à aubes",
+        // deux grandes roues de fer au-dessus de deux lacs de lave : un tuyau souffle de la vapeur sur leurs aubes, et elles
+        // tournent toutes seules (des moulins, voir x : on monte sur une aube près du bord, elle nous emporte tout en haut
+        // et redescend de l'autre côté : on saute au bon moment sur le rocher d'en face, plus haut). Dans chaque lac, un
+        // poisson de lave, juste sous le saut vers la roue
         entree: 22, sortie: 17,
-        vapeur: { toujours: true },
-        machines: [[4, 22, "manometre"], [20, 10, "tuyaux"], [69, 9, "manometre"]],
+        machines: [[4, 22, "manometre"], [46, 13, "tuyaux"], [66, 17, "robot"]],
         map: [
           '............................................................................',
           '............................................................................',
@@ -6310,30 +6332,30 @@ const LEVELS = [
           '............................................................................',
           '............................................................................',
           '............................................................................',
-          '.......................y...........................................o.o.y....',
-          '.................o.o.o...o.o................................................',
-          '.............................................................$$$..######....',
-          '...........$$$..############.................................$$$..######....',
-          '...........$$$..############..................o.o.o..........$$$..######....',
-          '...........$$$..############.o.o.............................$$$..######....',
-          '...........$$$..############...........$$$..########.........$$$..######....',
-          '...........$$$..################.......$$$..########.........$$$..######....',
-          '...........$$$..################.......$$$..########.o.o.....$$$..######.o.o',
-          '...........$$$..################.o.....$$$..########.........$$$..######....',
-          '...........$$$..################.......$$$..##############...$$$..##########',
-          '...........$$$..###################....$$$..##############...$$$..##########',
-          '...o.o.....$$$..###################....$$$..##############...$$$..##########',
-          '...........$$$..###################....$$$..##############...$$$..##########',
-          '.!..T......$$$..###################....$$$..##############...###..##########',
-          '########...$$$..###################....###..##############...###..##########',
-          '########...###..###################....###..##############...###..##########',
-          '########~~~###~2###################~2~~###2~##############~2~###~2##########',
-          '########~~~###~~###################~~~~###~~##############~~~###~~##########',
-          '########~~~###~~###################~~~~###~~##############~~~###~~##########',
-          '########~~~###~~###################~~~~###~~##############~~~###~~##########',
-          '########~~~###~~###################~~~~###~~##############~~~###~~##########',
-          '########~~~###~~###################~~~~###~~##############~~~###~~##########',
-          '########~~~###~~###################~~~~###~~##############~~~###~~##########',
+          '............................................................................',
+          '............................................................................',
+          '............................................................................',
+          '............................................................................',
+          '....................................y.......................................',
+          '.............................................o.o............................',
+          '...............o.o.........................########.........................',
+          '...........................................########.........................',
+          '....................................x......#############....................',
+          '.........................o.o...............#############....o.o.o...........',
+          '.......................#######.............#################################',
+          '................x......#######.............#################################',
+          '.......................#######.............#################################',
+          '.......................#######.............#################################',
+          '.!..T..................#######.............#################################',
+          '##########.............#######.............#################################',
+          '##########.............#######.............#################################',
+          '##########~~2~~~~~~~~~~#######~~2~~~~~~~~~~#################################',
+          '##########~~~~~~~~~~~~~#######~~~~~~~~~~~~~#################################',
+          '##########~~~~~~~~~~~~~#######~~~~~~~~~~~~~#################################',
+          '##########~~~~~~~~~~~~~#######~~~~~~~~~~~~~#################################',
+          '##########~~~~~~~~~~~~~#######~~~~~~~~~~~~~#################################',
+          '##########~~~~~~~~~~~~~#######~~~~~~~~~~~~~#################################',
+          '##########~~~~~~~~~~~~~#######~~~~~~~~~~~~~#################################',
         ],
       },
       {
@@ -6410,39 +6432,43 @@ const LEVELS = [
         ],
       },
       {
-        nom: "L'orgue à vapeur",
-        // six tuyaux de laiton, chacun dans son tuyau d'orgue de roche, de plus en plus hauts : ils soufflent l'un après
-        // l'autre en jouant la gamme (chaque nuage siffle sa note). Du nuage, on passe par la fenêtre dans la vapeur du
-        // suivant, trois rangées plus haut : de nuage en nuage, jusqu'en haut de l'orgue
+        nom: "Les trois vannes",
+        // un tunnel sous un grand mur, plein de lave (un siphon) : trois vannes le vident, mais il faut les tourner dans
+        // l'ordre (voir "vidange") ; la vanne 1 est tout en haut de l'échelle de planches, la 2 au bout de la mezzanine, la
+        // 3 en bas, juste sous le trou avant la vanne 2 (on y tombe en redescendant). Sur le chemin du bas, entre ses trous
+        // de lave, une braise sautille. On
+        // croise la 3 en premier : « D'abord la vanne 1 ! ».
+        // Au bout du tunnel, un puits ouvert, et une marche pour en sortir
         entree: 22, sortie: 20,
-        vapeur: { decalage: 0.7, periode: 5, souffle: 2.6, notes: "do ré mi fa sol la" },
+        vidange: { bassin: [38, 22, 49, 24], vannes: [[7, 13], [35, 13], [32, 21]] },
+        machines: [[24, 22, "robot"], [33, 22, "chaudiere"], [58, 21, "manometre"]],
         map: [
-          '...........#...#...#...#...#....o.o.y...........................',
-          '...........#...#...#...#...#....................................',
-          '...........#...#...#...#...#.$$#######..........................',
-          '...........#...#...#...#.....$$#######..........................',
-          '...........#...#...#...#.....$$#######..........................',
-          '...........#...#...#...#.$$..$$#######.o.o......................',
-          '...........#...#...#.....$$#.$$#######..........................',
-          '...........#...#...#.....$$#.$$#############....................',
-          '...........#...#...#.$$..$$#.$$#############....................',
-          '...........#...#.....$$#.$$#.$$#############....................',
-          '...........#...#.....$$#.$$#.$$#############.o.o................',
-          '...........#...#.$$..$$#.$$#.$$#############....................',
-          '...........#.....$$#.$$#.$$#.$$###################..............',
-          '...........#.....$$#.$$#.$$#.$$###################..............',
-          '...........#.$$..$$#.$$#.$$#.$$###################..............',
-          '.............$$#.$$#.$$#.$$#.$$###################..............',
-          '.............$$#.$$#.$$#.$$#.$$###################..............',
-          '........$$$..$$#.$$#.$$#.$$#.$$###################..............',
-          '........$$$#.$$#.$$#.$$#.$$#.$$###################..o.o.o..o.o..',
-          '........$$$#.$$#.$$#.$$#.$$#.$$###################..............',
-          '........$$$#.$$#.$$#.$$#.$$#.$$#################################',
-          '.!..T...$$$#.$$#.$$#.$$#.$$#.$$#################################',
-          '############.###.###.###.###.###################################',
-          '############~###~###~###~###~###################################',
-          '############~###~###~###~###~###################################',
-          '############~###~###~###~###~###################################',
+          '........................................########................',
+          '........................................########................',
+          '........................................########................',
+          '........................................########................',
+          '........................................########................',
+          '........................................########................',
+          '........................................########................',
+          '........................................########................',
+          '........................................########................',
+          '........................................########................',
+          '........................................########................',
+          '....................o.o....o............########................',
+          '............o...................o.......########................',
+          '.......?...........................?....########................',
+          '.....######...#####...####...###.####...########................',
+          '.....######...#####...####...###.####...########................',
+          '.---....................................########................',
+          '........................................########................',
+          '.---....................................########................',
+          '........................................########..........o.o.o.',
+          '.---.........oo.....oo.....oo...........########........########',
+          '.!...T...........;..............?.......########.....###########',
+          '#############~~#####~~#####~~#########~~~~~~~~~~~~##############',
+          '#############~~#####~~#####~~#########~~~~~~~~~~~~##############',
+          '#############~~#####~~#####~~#########~~~~~~~~~~################',
+          '#############~~#####~~#####~~###################################',
         ],
       },
       {
@@ -6520,15 +6546,19 @@ const LEVELS = [
     storms: [],
     // dans les sources savonneuses, tout au fond du volcan : la roche est couverte de mousse, de grosses bulles
     // montent des mares chaudes, et la lave bouillonne entre les deux. Neuf tableaux, une idée chacun : les fleurs
-    // apprennent la bulle pas à pas (faire une bulle, monter, se diriger, voir qu'elle va éclater, passer au-dessus de
-    // la lave, enchaîner bulle et saut), avec une cachette tout en haut, dans un gros nuage de mousse, et un petit final.
+    // apprennent la bulle pas à pas (faire une bulle, la faire éclater au-dessus d'une étagère, la diriger dans un trou,
+    // voir qu'elle va éclater, passer au-dessus de la lave, enchaîner bulle et saut), avec une cachette tout en haut,
+    // dans un gros nuage de mousse, et un petit final. Dès la première leçon, la bulle est obligatoire (avant toute
+    // lave) : chaque bassin de mousse est trop large pour un saut, même en courant, et son autre bord est 4 cases plus
+    // haut (la bulle monte de 5) ; il est assez profond pour qu'un super saut n'en ressorte pas de l'autre côté, et sa
+    // petite marche, contre le bord de départ, ramène au départ.
     talk: [
       "Bienvenue au stage d'entraînement\u00a0! Termine-le pour gagner le badge Bulle de Savon.",
-      "Appuie sur {BULLE}\u00a0: te voilà dans une bulle de savon\u00a0! Elle monte toute seule, tout doucement. Attrape les bonbons, là-haut\u00a0!",
-      "Une étagère de mousse, tout là-haut\u00a0! Fais une bulle juste en dessous\u00a0: tu montes à travers. Puis appuie encore sur {BULLE}\u00a0: Plop\u00a0! Tu retombes dessus.",
-      "Ce trou est bien trop grand pour sauter. Fais une bulle au bord, et pousse-la avec {FLECHES} jusqu'à l'autre rocher\u00a0! (Tombée en bas\u00a0? Pas de bobo\u00a0: c'est de la mousse.)",
+      "Appuie sur {BULLE}\u00a0: te voilà dans une bulle de savon\u00a0! Elle monte toute seule, tout doucement. Pousse-la avec {FLECHES} jusqu'au grand rocher, là-haut, et attends qu'elle éclate\u00a0: hop, tu retombes dessus\u00a0! (Tombée en bas\u00a0? Pas de bobo\u00a0: c'est de la mousse, et une petite marche te ramène au bord.)",
+      "Une étagère de mousse, au milieu du trou\u00a0! Fais une bulle au bord, et pousse-la jusqu'au-dessus de l'étagère. Puis appuie encore sur {BULLE}\u00a0: Plop\u00a0! Tu retombes dessus.",
+      "Tu vois le trou, dans la falaise\u00a0? Fais une bulle au bord, et dirige-la avec {FLECHES} jusque dedans\u00a0! Une fois dedans, tu peux la laisser éclater.",
       "Regarde bien ta bulle\u00a0: quand elle tremble, elle va bientôt éclater\u00a0! Pose-toi vite sur le pilier, au milieu. Pour refaire une bulle, il faut d'abord poser les pieds par terre.",
-      "De la lave\u00a0! Dans ta bulle, elle ne te brûle pas. Fais une bulle sous le plafond, et traverse tout doucement… Pose-toi de l'autre côté avant qu'elle éclate\u00a0!",
+      "De la lave\u00a0! Dans ta bulle, elle ne te brûle pas. Avance tout près du bord, fais une bulle sous le plafond, et traverse tout doucement… Pose-toi de l'autre côté avant qu'elle éclate\u00a0!",
       "Cette falaise est trop haute, même pour ta bulle\u00a0! Monte dans ta bulle et, tout en haut, saute avec {SAUT}\u00a0: Plop, et hop, encore plus haut\u00a0!",
       "Chut… Tout là-haut, dans le gros nuage de mousse, on entend piailler\u00a0! Fais une bulle au bord de la falaise, et pousse-la jusque dedans.",
       "Le petit final\u00a0! Traverse la lave dans ta bulle et, tout au bout, saute sur le grand rocher.",
@@ -6540,9 +6570,9 @@ const LEVELS = [
     sansBadges: {
       talk: {
         0: "Bienvenue au stage d'entraînement\u00a0! Ici, pas de bulle pour toi\u00a0: saute de plateforme en plateforme jusqu'au bout.",
-        1: "Ici, on apprend à faire des bulles de savon… mais pas toi\u00a0! Attrape les bonbons en sautant.",
-        2: "Pour monter tout là-haut, saute sur la petite plateforme, puis sur l'étagère, puis sur le grand rocher.",
-        3: "Un grand trou\u00a0! Saute de plateforme en plateforme. (Tombée en bas\u00a0? Pas de bobo\u00a0: c'est de la mousse.)",
+        1: "Ici, on apprend à faire des bulles de savon… mais pas toi\u00a0! Saute de plateforme en plateforme jusqu'au grand rocher. (Tombée en bas\u00a0? Pas de bobo\u00a0: c'est de la mousse.)",
+        2: "Saute sur les petites plateformes, puis sur l'étagère, puis sur le rocher\u00a0!",
+        3: "Un trou dans la falaise\u00a0! Saute de plateforme en plateforme jusque dedans.",
         4: "Encore deux grands trous, avec un pilier au milieu\u00a0: de plateforme en plateforme\u00a0!",
         5: "De la lave\u00a0! Saute bien d'une plateforme à l'autre.",
         6: "Cette falaise est bien haute\u00a0: grimpe de plateforme en plateforme.",
@@ -6554,7 +6584,7 @@ const LEVELS = [
     tableaux: [
       {
         nom: "Le départ",
-        // on arrive dans les sources savonneuses
+        // on arrive dans les sources savonneuses, et l'on monte quelques marches
         map: [
           '..............',
           '..............',
@@ -6562,11 +6592,11 @@ const LEVELS = [
           '..............',
           '..............',
           '..............',
-          '..............',
-          '..............',
-          '..............',
-          '........ooo...',
-          '..P..T........',
+          '..........ooo.',
+          '..........####',
+          '..........####',
+          '........######',
+          '..P..T..######',
           '##############',
           '##############',
           '##############',
@@ -6575,19 +6605,21 @@ const LEVELS = [
       },
       {
         nom: "Faire une bulle",
-        // la bulle monte toute seule : une colonne de bonbons, et une sucette tout en haut
+        // la bulle monte toute seule, et on la pousse par-dessus le bassin de mousse jusqu'au grand rocher : des bonbons
+        // en diagonale, là où elle passe, et une sucette tout en haut
+        sansBadges: { add: [[5, 6, "--"], [3, 9, "--"]] },
         map: [
           '................',
-          '................',
-          '................',
-          '................',
-          '................',
-          '.........y......',
-          '.........o......',
-          '.........o......',
-          '.........o......',
-          '.........o......',
-          '..T.............',
+          '........y...oo..',
+          '......o....#####',
+          '.....o.....#####',
+          '....o......#####',
+          '.T.........#####',
+          '####.......#####',
+          '####.......#####',
+          '####-......#####',
+          '####.......#####',
+          '####.......#####',
           '################',
           '################',
           '################',
@@ -6595,21 +6627,22 @@ const LEVELS = [
         ],
       },
       {
-        nom: "Monter",
-        // on monte à travers l'étagère, Plop, on retombe dessus ; de là, sur le grand rocher
-        sansBadges: { add: [[9, 4, "--"]] },
+        nom: "L'étagère de mousse",
+        // une étagère toute seule au milieu du bassin : on la survole dans la bulle, Plop, on retombe dessus ; de là, d'un
+        // saut, sur le rocher
+        sansBadges: { add: [[5, 8, "--"], [3, 11, "--"]] },
         map: [
           '....................',
-          '....................',
-          '....................',
-          '....................',
-          '....................',
-          '...............!....',
-          '........oo...#######',
-          '.......----..#######',
-          '.............#######',
-          '.............#######',
-          '..T..........#######',
+          '.........o.o.oo.....',
+          '##...........---....',
+          '##................##',
+          '###...............##',
+          '###T.!............##',
+          '######............##',
+          '######............##',
+          '######-...........##',
+          '######............##',
+          '######............##',
           '####################',
           '####################',
           '####################',
@@ -6617,22 +6650,23 @@ const LEVELS = [
         ],
       },
       {
-        nom: "Se diriger",
-        // un trou trop grand pour sauter : on pousse la bulle jusqu'à l'autre rocher
-        sansBadges: { add: [[6, 5, "--"], [6, 9, "--"]] },
+        nom: "Le trou dans la falaise",
+        // de l'autre côté du bassin, une falaise percée d'un tunnel, 4 cases plus haut : on y dirige la bulle (il est
+        // assez haut pour elle) ; le haut de la falaise touche le haut du niveau
+        sansBadges: { add: [[7, 6, "--"], [5, 9, "--"]] },
         map: [
+          '............##########',
           '......................',
+          '..............o.o.o.y.',
           '......................',
-          '......................',
-          '......................',
-          '.....o.o.o............',
-          '.T.................!..',
-          '####........##########',
-          '####........##########',
-          '####......--##########',
-          '####........##########',
-          '####........##########',
-          '######################',
+          '............##########',
+          '#...........##########',
+          '#...........##########',
+          '#.T.........##########',
+          '#####.......##########',
+          '#####.......##########',
+          '#####-......##########',
+          '#####.......##########',
           '######################',
           '######################',
           '######################',
@@ -6640,42 +6674,45 @@ const LEVELS = [
       },
       {
         nom: "Elle va éclater",
-        // trop loin pour une seule bulle : on se pose sur le pilier quand elle tremble, et on en refait une
-        sansBadges: { add: [[6, 5, "--"], [6, 9, "--"], [6, 15, "--"], [6, 19, "--"]] },
+        // trop loin pour une seule bulle : on se pose sur le pilier quand elle tremble, et on en refait une (chaque bord est
+        // 4 cases plus haut que le précédent) ; le rocher d'arrivée redescend en marches, loin du plafond du tunnel
+        sansBadges: { add: [[9, 9, "--"], [7, 12, "--"], [5, 18, "--"], [3, 21, "--"]] },
         map: [
           '............................',
-          '............................',
-          '............................',
-          '.............y..............',
-          '......o.o.......o.o.........',
-          '..T.........oo..............',
-          '####........##........######',
-          '####........##........######',
-          '####......--##......--######',
-          '####........##........######',
-          '####........##........######',
-          '############################',
-          '############################',
-          '############################',
+          '.......................oo...',
+          '..................o.o..##...',
+          '.......................##...',
+          '.......................###..',
+          '..............y........###..',
+          '.........o.o..##.......#####',
+          '..............##.......#####',
+          '..............##-......#####',
+          '...T.!........##.......#####',
+          '#######.......##.......#####',
+          '#######.......##############',
+          '#######-......##############',
+          '#######.......##############',
           '############################',
         ],
       },
       {
         nom: "Au-dessus de la lave",
-        // sous le plafond du tunnel, on ne saute pas loin : la bulle traverse la lave tout doucement
-        sansBadges: { add: [[0, 12, "............"], [1, 12, "............"], [2, 12, "............"], [3, 12, "............"], [4, 12, "............"], [5, 12, "............"], [6, 12, "............"], [7, 12, "............"], [11, 16, "--"], [11, 19, "--"]] },
+        // sous le plafond du tunnel, on ne saute pas loin : la bulle traverse la lave tout doucement (le plafond commence
+        // bien avant le drapeau et la fleur : une bulle faite là glisse tout de suite sous le plafond, au lieu de rester
+        // collée contre son bord ; le drapeau est tout près de la lave : d'ici, la bulle traverse même en Difficile)
+        sansBadges: { add: [[0, 9, "..............."], [1, 9, "..............."], [2, 9, "..............."], [3, 9, "..............."], [4, 9, "..............."], [5, 9, "..............."], [6, 9, "..............."], [7, 9, "..............."], [11, 16, "--"], [11, 19, "--"]] },
         map: [
-          '............############',
-          '............############',
-          '............############',
-          '............############',
-          '............############',
-          '............############',
-          '............############',
-          '##..........############',
+          '.........###############',
+          '.........###############',
+          '.........###############',
+          '.........###############',
+          '.........###############',
+          '.........###############',
+          '.........###############',
+          '##.......###############',
           '####...........o.o.o....',
           '######..................',
-          '########.!.T............',
+          '########...T!...........',
           '##############........##',
           '##############~~~~~~~~##',
           '##############~~~~~~~~##',
@@ -6741,7 +6778,7 @@ const LEVELS = [
           '..............####################',
           '..............####################',
           '..............####################',
-          '..!.T.........####################',
+          '..T.!.........####################',
           '######........####################',
           '######~~~~~~~~####################',
           '######~~~~~~~~####################',
@@ -6916,11 +6953,20 @@ for (const level of LEVELS) {
     }
     for (const m of t.machines || []) (level.machines = level.machines || []).push([m[0] + col, m[1] + dr, m[2]]);
     if (t.cage) level.cage = [t.cage[0] + col, t.cage[1] + dr];
+    // (un bassin de lave que des vannes vident, dans l'ordre)
+    if (t.vidange) {
+      const [c0, r0, c1, r1] = t.vidange.bassin;
+      (level.vidanges = level.vidanges || []).push({ bassin: [c0 + col, r0 + dr, c1 + col, r1 + dr], vannes: t.vidange.vannes.map(([c, r]) => [c + col, r + dr]) });
+    }
     // (la cachette du tableau, et ses cases en plus pour les autres personnages)
     if (t.cachette) level.cachette = [t.cachette[0] + col, t.cachette[1] + dr, t.cachette[2] + col, t.cachette[3] + dr];
     if (t.sansBadges) {
       const sb = level.sansBadges = level.sansBadges || {};
       for (const [r, c, str] of t.sansBadges.add || []) (sb.add = sb.add || []).push([r + dr, c + col, str]);
+    }
+    if (t.bebe) {
+      const bb = level.bebe = level.bebe || {};
+      for (const [r, c, str] of t.bebe.add || []) (bb.add = bb.add || []).push([r + dr, c + col, str]);
     }
     // (le piano du tableau : ses touches sont entre ses deux bords)
     if (t.piano) {

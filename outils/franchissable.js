@@ -65,7 +65,9 @@
 //     par un bord. Les vannes ? sont solides ; un tuyau qu'une vanne ouvre (« vanne : ouvre ») ne souffle qu'une fois la
 //     vanne atteinte (on se tient dessus) ; celui qu'une vanne ferme, on suppose qu'on s'en sert avant. Les tuyaux du
 //     plafond qui soufflent sans s'arrêter (« toujours ») poussent Malice vers le bas, comme Player.update, jusqu'à ce que
-//     la vanne qui les ferme soit atteinte.
+//     la vanne qui les ferme soit atteinte. Un bassin de lave que des vannes vident (« vidange ») est de la lave jusqu'à
+//     ce que toutes ses vannes soient atteintes (il ne vérifie pas l'ordre ; le chemin écrit passe par elles dans
+//     l'ordre). Les roues à aubes sont des moulins.
 //   Ces modèles ont été comparés au vrai moteur, saut par saut (mode full, difficulté Gentil) : ils tombent juste,
 //   sauf quand ça se joue à un pixel près (le bord d'un champignon ou d'une plaque de glace).
 //
@@ -144,7 +146,8 @@ const RAFT_SINK = { kid: 12, easy: 10, full: 4 }[mode];
 const KEY = { step: 8 };
 
 // la Bulle de Savon (comme BULLE dans js/entities.js) ; dur : combien de temps elle dure (bulle=secondes)
-const BULLE = { rise: 130, ease: 30, lift: 240, speed: 140 * K.run, acc: 420, dec: 260, climb: 520, reach: 10, top: 24 };
+// (calm : B ne la fait pas éclater pendant ses calm premières secondes)
+const BULLE = { rise: 130, ease: 30, lift: 240, speed: 140 * K.run, acc: 420, dec: 260, climb: 520, reach: 10, top: 24, calm: 0.4 };
 const bulleOpt = plain.includes('bulle') ? '3.2' : option('bulle');
 const BUL = !others && !plain.includes('sansbulle') && (lv.badge === 'bulle' || bulleOpt !== null) ? { dur: +(bulleOpt || 3.2) } : null;
 const approach = (v, target, step) => (v < target ? Math.min(target, v + step) : Math.max(target, v - step));
@@ -227,6 +230,9 @@ const STEAM_EDGE = 10, STEAM_PUSH = 620, STEAM_PUSH_ACC = 7000;
 const steamGroups = (lv.vapeurs || []).map((d) => ({ c0: d.c0, c1: d.c1, vanne: d.vanne || null, toujours: !!d.toujours, open: d.vanne !== 'ouvre', closed: false, valves: [] }));
 const steamOther = { c0: 0, c1: cols - 1, vanne: null, open: true, valves: [] };
 const steamGroup = (c) => steamGroups.find((g) => c >= g.c0 && c <= g.c1) || steamOther;
+// (les bassins de lave que des vannes vident, comme Drain : vides quand toutes leurs vannes sont atteintes)
+const drains = (lv.vidanges || []).map((d) => ({ bassin: d.bassin, vannes: d.vannes, empty: false }));
+const drainValve = (c, r) => drains.some((d) => d.vannes.some(([vc, vr]) => vc === c && vr === r));
 const jets = [];
 const downJets = [];
 {
@@ -247,7 +253,7 @@ const downJets = [];
     if (q.up) jets.push({ c0: q.c0, c1: q.c1, x0: q.c0 * T, x1: (q.c1 + 1) * T, topY: q.r0 * T, pipeY: q.r1 * T, pipeR: q.r1, group: steamGroup(q.c0) });
     else downJets.push({ c0: q.c0, c1: q.c1, x0: q.c0 * T, x1: (q.c1 + 1) * T, pipeY: (q.r0 + 1) * T, botY: (q.r1 + 1) * T, group: steamGroup(q.c0) });
   }
-  grid.forEach((row, r) => row.forEach((ch, c) => { if (ch === '?') steamGroup(c).valves.push([c, r]); }));
+  grid.forEach((row, r) => row.forEach((ch, c) => { if (ch === '?' && !drainValve(c, r)) steamGroup(c).valves.push([c, r]); }));
 }
 // Un radeau de pierre (les 6 côte à côte) est un peu moins large que ses cases (3 pixels de chaque côté), et on ne s'y
 // pose qu'en le chevauchant d'au moins 3 pixels (comme Player.checkPlatforms) : 6 pixels depuis le bord de ses cases.
@@ -589,10 +595,10 @@ function sim(x, y, plan, touched) {
   // (seul un saut se raccourcit quand on lâche le bouton : pas un rebond)
   let cut = !plan.jump || plan.vy0 !== undefined;
   const s = { air: plan.air || null, k: plan.k || 0, boost: plan.boost ? 0.8 : 0, ground: !!plan.jump && plan.vy0 === undefined };
-  // (sortie de la bulle de savon : en sautant, un saut ordinaire, qu'on raccourcit en lâchant le bouton ; ou en la faisant
-  // éclater, elle tombe ; déjà en l'air, dans les deux cas)
+  // (sortie de la bulle de savon : en sautant, un saut ordinaire, qu'on raccourcit en lâchant le bouton, mais jamais plus
+  // haut que le haut du niveau ; ou en la faisant éclater, elle tombe ; déjà en l'air, dans les deux cas)
   if (plan.fromBulle) {
-    vy = plan.fromBulle === 'saut' ? -JUMP : 0;
+    vy = plan.fromBulle === 'saut' ? -Math.min(JUMP, Math.sqrt(2 * G * Math.max(0, y - 10))) : 0;
     cut = plan.fromBulle !== 'saut';
     s.ground = false;
   }
@@ -1136,6 +1142,7 @@ function exploreCell(n, k) {
           const outs = [];
           for (const base of bullePlans) {
             if (e.ev === 'fin' && base.fromBulle === 'saut') continue;
+            if (base.fromBulle === 'pop' && e.t < BULLE.calm) continue;
             const plan = Object.assign({}, base, { vx0: e.vx });
             const touched = [];
             for (const o of settle(sim(e.x, e.y, plan, touched), 0)) outs.push(Object.assign({}, o, { parts: [bt, touched, ...o.parts], legs: [leg, plan, ...(o.legs || [])], t: o.t + e.t }));
@@ -1303,6 +1310,16 @@ for (let pass = 0; pass < 40; pass++) {
     springMemo.clear();
     vineMemo.clear();
   }
+  // (un bassin dont toutes les vannes sont atteintes : la lave s'en va)
+  for (const d of drains) {
+    if (d.empty || !d.vannes.every(([c, r]) => reach.has(id(c, r - 1)))) continue;
+    d.empty = true;
+    const [c0, r0, c1, r1] = d.bassin;
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (grid[r][c] === '~') grid[r][c] = '.';
+    opened.push([c0 * T, (c1 + 1) * T]);
+    springMemo.clear();
+    vineMemo.clear();
+  }
   for (const pn of pianos) {
     if (!pn.air || pn.open || !pn.air.every((nt) => pn.keys.some((K) => K.note === nt && keyReached(K)))) continue;
     pn.open = true;
@@ -1326,7 +1343,8 @@ for (let pass = 0; pass < 40; pass++) {
 let goal = null;
 const asked = pair('goal');
 if (asked) goal = { c: asked[0], r: asked[1] };
-for (let r = 0; r < rows && !goal; r++) for (let c = 0; c < cols && !goal; c++) if ('GZ&'.includes(grid[r][c])) goal = { c, r };
+// (N : le bébé oiseau sur son rocher, au bout du 5-1 : l'arrivée apparaît là, une fois qu'il est emporté)
+for (let r = 0; r < rows && !goal; r++) for (let c = 0; c < cols && !goal; c++) if ('GZ&N'.includes(grid[r][c])) goal = { c, r };
 // (devant un boss : deux cases avant lui)
 if (lv.boss && !asked) for (let r = 0; r < rows; r++) { const c = grid[r].indexOf('&'); if (c >= 0) goal = { c: c - 2, r }; }
 if (!goal) {
@@ -1364,6 +1382,9 @@ console.log('objets pas attrapés :', miss.map(([k, ch]) => ch + '@' + cr(k)).jo
 // joue ensuite l'air dans le vrai jeu)
 for (const pn of pianos) {
   if (pn.door) console.log(`porte qui chante (colonnes ${pn.c0}..${pn.c1}) : ${pn.open ? 'OUVERTE' : 'FERMÉE (des notes de son air ne sont pas atteintes)'}`);
+}
+for (const d of drains) {
+  console.log(`bassin qui se vide (colonnes ${d.bassin[0]}..${d.bassin[2]}) : ${d.empty ? 'VIDÉ' : 'PLEIN (des vannes ne sont pas atteintes)'}`);
 }
 if (stuck.length) {
   const byRow = {};
@@ -1431,6 +1452,8 @@ if (pathFile && reach.has(goalKey)) {
     const v = g.valves.map(([c, r]) => id(c, r - 1)).find((k) => reach.has(k));
     if (v !== undefined) stops.push(v);
   }
+  // (et les vannes d'un bassin qui se vide, une à une, dans l'ordre)
+  for (const d of drains.filter((q) => q.empty)) for (const [c, r] of d.vannes) stops.push(id(c, r - 1));
   stops.push(goalKey);
   // (les étapes du chemin : [d'où, où], morceau par morceau)
   const hops = [];

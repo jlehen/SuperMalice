@@ -8739,7 +8739,9 @@ const Art = (() => {
 
   // Une vanne (voir Valve) : un bout de gros tuyau de fonte, et sa roue rouge couchée dessus (ang : elle tourne) ; tant
   // qu'on ne l'a pas tournée, une flèche qui sautille invite à sauter dessus ; ensuite, une petite lumière verte.
-  function valve(ctx, x, y, ang, turned, kind, t) {
+  // num : { n, next } pour une vanne qui vide un bassin (voir Drain) : son numéro, peint sur une plaque, et la flèche
+  // seulement si c'est elle qu'il faut tourner maintenant.
+  function valve(ctx, x, y, ang, turned, kind, t, num) {
     const T = TILE;
     ctx.save();
     roundRectPath(ctx, x + 6, y + 8, T - 12, T - 8, 4);
@@ -8774,7 +8776,17 @@ const Art = (() => {
     circlePath(ctx, x + T - 13, y + 26, 4);
     ctx.fillStyle = turned ? '#5aff7a' : '#ff5a4a';
     ctx.fill();
-    if (!turned) {
+    // (son numéro, sur une plaque émaillée)
+    if (num) {
+      roundRectPath(ctx, x + 9, y + 16, 20, 22, 4);
+      paint(ctx, '#fff8e8', '#3a2a1a', 1.6);
+      ctx.fillStyle = '#c0281e';
+      ctx.font = 'bold 18px Fredoka, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(num.n), x + 19, y + 28);
+    }
+    if (!turned && (!num || num.next)) {
       const b = Math.abs(Math.sin(t * 4)) * 8;
       ctx.fillStyle = 'rgba(255,230,120,0.95)';
       ctx.strokeStyle = '#6a3a00';

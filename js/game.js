@@ -33,6 +33,9 @@
 // s'annonce avant qu'il grésille (le petit nuage, les étincelles, le bourdonnement : on a le temps d'en descendre) ;
 // rodZap : combien de temps il grésille (secondes). Toujours au même rythme : on peut le guetter.
 // vineReach : à combien de pixels du milieu de Malice on attrape une liane (le Vieux Chêne).
+// bulleTime : combien de temps dure la Bulle de Savon (secondes) ; bulleWarn : combien de temps elle tremble avant
+// d'éclater ; bulleLava : pendant combien de temps, après une bulle éclatée, la lave fait rebondir Malice (et ce rebond
+// retrempe son bâton à bulles : elle peut en refaire une tout de suite) ; 0 : jamais.
 // bossK : la vitesse des boss (et de leurs attaques) ; plus petit, ils sont plus lents et attendent plus longtemps.
 // acornHits : combien de gros glands il faut renvoyer sur le nez de Pépé Chêne pour le battre (la dernière manche).
 // Bourrasque (le boss de la Vallée des Orages) : gustHops : combien de fois il faut lui sauter sur la tête (la première
@@ -130,7 +133,7 @@ const DIFFS = {
     fishRest: [3.4, 4.4], fishWarn: 1.3, golemHear: 2.5, golemLoud: 490, golemWarn: 1.3, golemSpeed: 55, golemNap: 2.5,
     minerSee: 9, minerWarn: 0.7, minerRush: 170, raftSink: 4, cartToss: true, cartEarly: Infinity, cartLate: 0.3,
     emberSee: 3, emberWarn: 1.2, emberCool: 2.8, emberHops: 2, emberStomp: true, keyUp: 9, keyWait: 1, keyTempo: 1.35, steamTempo: 1.3, steamSafe: true, chordT: 6,
-    vineReach: 46, bulleTime: 6.5, bulleWarn: 1.8,
+    vineReach: 46, bulleTime: 6.5, bulleWarn: 1.8, bulleLava: 1.5,
     gustHops: 2, gustTickles: 2, gustBells: Infinity,
     aigleEggs: 2, aigleHops: 1, aigleTwigs: 3, aigleBits: 2,
     aigleEggDive: false, aigleDouble: false, aigleReturn: false, aigleDrop: false, aigleTire: 4.5, aigleLand: 3.6, aigleRest: 'dive', aigleGap: 1.5,
@@ -154,7 +157,7 @@ const DIFFS = {
     fishRest: [2.6, 3.4], fishWarn: 1.0, golemHear: 3.5, golemLoud: 330, golemWarn: 1.0, golemSpeed: 75, golemNap: 3.5,
     minerSee: 8, minerWarn: 0.6, minerRush: 230, raftSink: 5.5, cartToss: false, cartEarly: 0.45, cartLate: 0.3,
     emberSee: 4, emberWarn: 0.9, emberCool: 2, emberHops: 3, keyUp: 7, keyWait: 0.8, keyTempo: 1.15, steamTempo: 1.15, steamSafe: false, chordT: 4.5,
-    vineReach: 40, bulleTime: 4.2, bulleWarn: 1.3,
+    vineReach: 40, bulleTime: 4.2, bulleWarn: 1.3, bulleLava: 0,
     gustHops: 3, gustTickles: 4, gustBells: 11,
     aigleEggs: 2, aigleHops: 2, aigleTwigs: 4, aigleBits: 3,
     aigleEggDive: true, aigleDouble: false, aigleReturn: false, aigleDrop: false, aigleTire: 4.5, aigleLand: 3.6, aigleRest: 'dive', aigleGap: 1.5,
@@ -178,7 +181,7 @@ const DIFFS = {
     fishRest: [1.6, 2.2], fishWarn: 0.85, golemHear: 4, golemLoud: 330, golemWarn: 0.8, golemSpeed: 90, golemNap: 4.5,
     minerSee: 7.5, minerWarn: 0.55, minerRush: 270, raftSink: 7.5, cartToss: false, cartEarly: 0.3, cartLate: 0.15,
     emberSee: 4.5, emberWarn: 0.7, emberCool: 1.4, emberHops: 5, keyUp: 5.5, keyWait: 0.6, keyTempo: 1, steamTempo: 1, steamSafe: false, chordT: 3.2,
-    vineReach: 36, bulleTime: 3.6, bulleWarn: 1.1,
+    vineReach: 36, bulleTime: 3.6, bulleWarn: 1.1, bulleLava: 0,
     gustHops: 4, gustTickles: 5, gustBells: 8,
     aigleEggs: 3, aigleHops: 2, aigleTwigs: 5, aigleBits: 4,
     aigleEggDive: true, aigleDouble: true, aigleReturn: true, aigleDrop: true, aigleTire: 3.4, aigleLand: 3.6, aigleRest: 'dive', aigleGap: 1,
@@ -202,7 +205,7 @@ const DIFFS = {
     fishRest: [1.3, 1.8], fishWarn: 0.7, golemHear: 4.5, golemLoud: 330, golemWarn: 0.65, golemSpeed: 105, golemNap: 5.5,
     minerSee: 7, minerWarn: 0.5, minerRush: 300, raftSink: 8, cartToss: false, cartEarly: 0.2, cartLate: 0.1,
     emberSee: 5, emberWarn: 0.55, emberCool: 1.1, emberHops: 6, keyUp: 4.5, keyWait: 0.5, keyTempo: 0.85, steamTempo: 0.85, steamSafe: false, chordT: 2.6,
-    vineReach: 34, bulleTime: 3.2, bulleWarn: 1.0,
+    vineReach: 34, bulleTime: 3.2, bulleWarn: 1.0, bulleLava: 0,
     gustHops: 5, gustTickles: 6, gustBells: 6,
     aigleEggs: 3, aigleHops: 3, aigleTwigs: 6, aigleBits: 6,
     aigleEggDive: true, aigleDouble: true, aigleReturn: true, aigleDrop: true, aigleTire: 3.4, aigleLand: 5, aigleRest: 'swoop', aigleGap: 0.9,
