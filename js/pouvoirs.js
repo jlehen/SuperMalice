@@ -119,9 +119,13 @@ const POWERS = {
     },
   },
 
-  // ---- Gros Bonbon : roulé en boule, il rebondit très haut ----
+  // ---- Gros Bonbon : roulé en boule, il rebondit très haut et renverse les ennemis qu'il touche ----
   bonbon: {
     bounce: 1.35,
+    // (en boule, de n'importe quel côté : sinon il se faisait mal en roulant contre eux, et ne les écrasait
+    // qu'en leur tombant pile sur la tête)
+    knocks(p) { return !!p.pw.ball; },
+    knockWord: 'Boing !',
     update(p, dt, I) {
       const pw = p.pw;
       pw.ball = I.held.power && !p.grap && !p.puff && p.hurtT <= 0;
