@@ -8061,14 +8061,18 @@ class LavaBomb {
 const ITEM_SIZE = { candy: 26, lollipop: 28, ball: 24, fruit: 34, caramel: 34, chips: 34, star: 36, gem: 28 };
 
 class Item {
-  constructor(world, kind, cx, cy, fromBlock) {
+  // fromBlock : il sort d'un bloc lutin cassé (il monte d'une case, et on ne l'attrape qu'une fois sorti).
+  // surPlace : la case du dessus est pleine (un bloc sous un toit) : il reste là où était le bloc, et il y grossit,
+  // sinon il monterait dans le toit, où personne ne peut l'attraper.
+  constructor(world, kind, cx, cy, fromBlock, surPlace) {
     this.world = world;
     this.kind = kind;
     const s = ITEM_SIZE[kind];
     this.w = s;
     this.h = s;
     this.x = cx - s / 2;
-    this.baseY = fromBlock ? cy - TILE * 0.95 - s / 2 : cy - s / 2;
+    this.pop = !!(fromBlock && surPlace);
+    this.baseY = fromBlock && !surPlace ? cy - TILE * 0.95 - s / 2 : cy - s / 2;
     this.startY = cy - s / 2;
     this.y = fromBlock ? this.startY : this.baseY;
     this.appear = fromBlock ? 0.45 : 0;
@@ -8114,6 +8118,16 @@ class Item {
       circlePath(ctx, cx, cy, 30);
       ctx.fill();
     }
+    // sorti d'un bloc sous un toit : il grossit sur place (en dépassant un peu, comme un ressort)
+    const pop = this.pop && this.appear > 0;
+    if (pop) {
+      const k = 1 - this.appear / 0.45;
+      const s = 0.25 + 0.75 * (1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2));
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(s, s);
+      ctx.translate(-cx, -cy);
+    }
     switch (this.kind) {
       case 'candy': Art.candy(ctx, cx, cy, 1, this.t, this.v); break;
       case 'lollipop': Art.lollipop(ctx, cx, cy + 2, 1, this.t); break;
@@ -8125,6 +8139,7 @@ class Item {
       case 'gem': Art.gem(ctx, cx, cy, 1.05, Art.GEMS[this.gem].kind, this.t); break;
       default: break;
     }
+    if (pop) ctx.restore();
   }
 }
 

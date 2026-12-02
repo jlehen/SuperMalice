@@ -1570,18 +1570,18 @@ class World {
       });
     }
     this.game.addScore(50);
-    switch (ch) {
-      case 'L':
-        for (let i = 0; i < 5; i++) {
-          this.spawn({ type: 'candy', x: cx, y: cy, vx: (i - 2) * 70, vy: rand(-560, -420), g: 1400, life: 0.75, size: 1, v: i });
-        }
-        this.game.addCandies(5, cx, cy - 30);
-        break;
-      case 'F': this.items.push(new Item(this, 'fruit', cx, cy, true)); Sound.sfx.itemAppear(); break;
-      case 'K': this.items.push(new Item(this, 'caramel', cx, cy, true)); Sound.sfx.itemAppear(); break;
-      case 'C': this.items.push(new Item(this, 'chips', cx, cy, true)); Sound.sfx.itemAppear(); break;
-      case 'S': this.items.push(new Item(this, 'star', cx, cy, true)); Sound.sfx.itemAppear(); break;
-      default: break;
+    // le bonus sort par le haut du bloc… sauf sous un toit (une case pleine juste au-dessus) : il monterait dedans, et
+    // on ne pourrait plus l'attraper. Il reste alors à la place du bloc (voir Item)
+    const roof = r > 0 && isSolidCh(this.tileAt(c, r - 1));
+    const bonus = { F: 'fruit', K: 'caramel', C: 'chips', S: 'star' }[ch];
+    if (ch === 'L') {
+      for (let i = 0; i < 5; i++) {
+        this.spawn({ type: 'candy', x: cx, y: cy, vx: (i - 2) * 70, vy: rand(-560, -420), g: 1400, life: 0.75, size: 1, v: i });
+      }
+      this.game.addCandies(5, cx, cy - 30);
+    } else if (bonus) {
+      this.items.push(new Item(this, bonus, cx, cy, true, roof));
+      Sound.sfx.itemAppear();
     }
   }
 
