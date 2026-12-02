@@ -827,19 +827,24 @@ const Carte = (() => {
           ctx.fillRect(x - 2, yy, 4, 14);
         }
       });
-      // le bébé oiseau sur son rocher, tout au bout (tant qu'on ne l'a pas sauvé)
+      // tout au bout, sur un petit rocher (sous le titre du niveau) : la cage du Professeur Fumerolle, avec le bébé oiseau
+      // dedans (tant qu'on ne l'a pas sauvé ; ensuite, elle est ouverte et vide : le cadeau « cage », gagné en battant le
+      // professeur). Une ancienne sauvegarde où le bébé oiseau a été sauvé au bout du 5-1, sans avoir vu le professeur,
+      // garde le nid vide d'avant, sur son grand rocher.
       const bx = Math.min(W.x1 - 270, fogX - 90);
       if (bx > L - 80 && bx < R + 80) {
+        const nest = Game.save.rescued && !Game.hasGift('cage');
+        const top = nest ? 70 : 22;
         ctx.fillStyle = '#3a1a1e';
         ctx.beginPath();
         ctx.moveTo(bx - 40, HORIZON + 20);
-        ctx.lineTo(bx - 22, HORIZON - 70);
-        ctx.lineTo(bx + 24, HORIZON - 74);
+        ctx.lineTo(bx - 22 - (nest ? 0 : 2), HORIZON - top);
+        ctx.lineTo(bx + 24 + (nest ? 0 : 2), HORIZON - top - 4);
         ctx.lineTo(bx + 42, HORIZON + 20);
         ctx.closePath();
         ctx.fill();
-        if (!Game.save.rescued) Art.babyBird(ctx, bx, HORIZON - 72, t, { chirp: Math.floor(t * 3) % 2 === 0 });
-        else Art.birdNest(ctx, bx, HORIZON - 70, 46);
+        if (nest) Art.birdNest(ctx, bx, HORIZON - 70, 46);
+        else FumeArt.mapCage(ctx, bx + 2, HORIZON - 22, t, Game.hasGift('cage'));
       }
       // braises qui montent
       along(W, L, R, 23, 47, 40, (x, k, h) => {

@@ -112,7 +112,7 @@
 //      au-dessus et en dessous)
 //   Z  trophée du badge (fin d'un stage d'entraînement)
 //   P  départ de Malice          !  drapeau (on y repart si on perd une vie)
-//   G  arrivée du niveau         N  le bébé oiseau (on le sauve dans le volcan)
+//   G  arrivée du niveau         N  le bébé oiseau sur son rocher (une pince à vapeur l'emporte, puis c'est l'arrivée)
 //   X  la famille du bébé oiseau (fin du jeu)
 //   &  le boss du niveau (voir "boss" ; ses pieds sur le sol de la case du dessous)
 //
@@ -5062,7 +5062,7 @@ const LEVELS = [
     // devant la fleur du grand mur.
     storms: [],
     talk: [
-      "Tu y es presque ! J'entends le bébé oiseau qui appelle à l'aide !",
+      "Bienvenue dans le Cœur du Volcan\u00a0! Écoute… le bébé oiseau appelle à l'aide, tout au fond\u00a0!",
       "Ce mur est très haut ! Accroupis-toi et fais un super saut.",
       "Pour traverser cette lave, accroche ta moustache aux anneaux dorés !",
       "Oh, une vieille forge\u00a0! Les Lutins y fabriquaient leurs blocs magiques. Entre par la porte, et cogne les blocs qui flottent. Pour ressortir, monte sur l'estrade, juste sous la cheminée, accroupis-toi et fais un super saut\u00a0!",
@@ -5716,7 +5716,7 @@ const LEVELS = [
       "La gamme\u00a0! Do, ré, mi, fa, sol, la, si, do\u00a0: les touches montent l'une après l'autre, de plus en plus haut. Suis la vague jusqu'en haut de la falaise… et si tu joues toute la gamme dans l'ordre, surprise\u00a0!",
       "Oh, des braises qui sautillent\u00a0! Quand elles font leurs petits bonds, saute par-dessus. Quand l'une grésille, attention\u00a0: elle va faire un grand saut sur toi\u00a0! Après, elle est toute grise\u00a0: saute-lui dessus, elle redevient gentille.",
       "Ces touches-là dorment… Saute sur la première\u00a0: sa note réveille la suivante, qui monte\u00a0! Vite, saute dessus\u00a0: elle réveille la suivante… Si elles se rendorment, retourne sur la touche d'avant, et rejoue sa note\u00a0!",
-      "La porte qui chante\u00a0! Elle ne s'ouvre que si on lui joue « Au clair de la lune »\u00a0: do, do, do, ré, mi, ré… do, mi, ré, ré, do. Pour faire do trois fois, saute trois fois sur do\u00a0! Regarde la partition\u00a0: elle s'allume quand c'est juste.",
+      "La porte qui chante\u00a0! Elle ne s'ouvre que si on lui joue « Ah\u00a0! vous dirai-je, maman »\u00a0: do, do, sol, sol, la, la, sol. Pour faire do deux fois, saute deux fois sur do\u00a0! Regarde la partition\u00a0: elle s'allume quand c'est juste.",
       "La touche-ascenseur\u00a0! Monte dessus et restes-y\u00a0: elle t'emporte tout en haut, en chantant la gamme. Descends quand tu veux\u00a0: elle redescend toute seule.",
       "Écoute l'écho\u00a0! Saute sur une touche de la rive\u00a0: au loin, dans la rivière, celles de la même couleur lui répondent… et sortent de la lave\u00a0! Joue les trois, puis vite, traverse sur leurs échos avant qu'ils ne replongent.",
       "Un accord\u00a0: do, mi, sol, trois notes qui chantent ensemble\u00a0! Saute vite sur les trois touches\u00a0: tant qu'elles brillent, elles chantent encore. Les trois ensemble… et le pont sort de la lave\u00a0!",
@@ -5837,10 +5837,11 @@ const LEVELS = [
       },
       {
         nom: "La porte qui chante",
-        // trois touches qui ne bougent pas, posées dans le sol (do, ré, mi), une partition gravée, et une
-        // porte de basalte : quand on joue « Au clair de la lune », elle s'ouvre sur une cachette (un gros œil
-        // bonbon). On apprend à jouer un air, avant le Professeur Fumerolle
-        piano: { notes: "do ré mi", air: "do do do ré mi ré do mi ré ré do", fixe: true, partition: [12, 7] },
+        // trois touches qui ne bougent pas, posées dans le sol (do, sol, la), une partition gravée, et une
+        // porte de basalte : quand on joue « Ah ! vous dirai-je, maman », elle s'ouvre sur une cachette (un gros
+        // œil bonbon). On apprend à jouer un air, avant le Professeur Fumerolle (qui, lui, en demande un autre :
+        // « Au clair de la lune », la berceuse de Maman Aigle)
+        piano: { notes: "do sol la", air: "do do sol sol la la sol", fixe: true, partition: [12, 7] },
         map: [
           '................................................',
           '................................................',
@@ -6039,6 +6040,12 @@ const LEVELS = [
     // braises), mêlés à la vapeur, en tableaux de plus en plus durs, chacun avec son idée. Au bout,
     // l'arène du boss : un lac de lave, une île au milieu, et le bébé oiseau dans sa cage suspendue au-dessus ("cage").
     // Les ennemis sont loin des drapeaux et des fleurs.
+    // L'arène du Professeur Fumerolle (voir js/boss/fumerolle.js), dans le dernier tableau : 20 colonnes (la largeur de
+    // l'écran), la rive de gauche (4 colonnes), un trou de lave (2), l'île (8 : trois touches de basalte posées dans le
+    // sol, do, ré, mi, pour jouer « Au clair de la lune » à ses robots, et la cage au-dessus), un trou de lave (2), et la
+    // rive de droite (4, sa grande chaudière). On ne sauve le bébé oiseau qu'en battant le professeur : alors c'est la
+    // fête, et le retour à la maison commence (il n'y a pas d'arrivée à toucher).
+    boss: "fumerolle",
     talk: [
       "Bienvenue tout au fond du volcan, Malice\u00a0! Encore un grand escalier, et c'est la Chambre du Magma. Mais… regarde les murs\u00a0: des tuyaux, des manomètres… Qui a bien pu installer tout ça ici\u00a0?",
       "Un tuyau de vapeur\u00a0! Regarde son manomètre\u00a0: quand l'aiguille monte et que ça siffle, il va souffler. Monte sur le tuyau et attends\u00a0: la vapeur va te porter tout en haut, sur son nuage. Là-haut, avance sur la falaise\u00a0! Et si le nuage crachote, dépêche-toi\u00a0: il va s'arrêter.",
@@ -6476,10 +6483,12 @@ const LEVELS = [
       {
         nom: "La Chambre du Magma",
         // tout au fond, la grande chambre : un lac de lave, une île au milieu, et au-dessus, le bébé oiseau dans sa cage
-        // suspendue
+        // suspendue ; sur l'île, le Professeur Fumerolle (&) étudie le bébé oiseau, et trois touches de basalte (9) sont
+        // posées dans le sol (do, ré, mi : le "piano" du tableau ; l'air à jouer, c'est le professeur qui le demande)
         entree: 13, sortie: 13,
         arene: [10, 29],
         cage: [19.5, 7.5],
+        piano: { notes: "do ré mi", fixe: true },
         map: [
           '..................................',
           '..................................',
@@ -6493,10 +6502,10 @@ const LEVELS = [
           '..............................####',
           '..............................####',
           '..............................####',
-          '..T.....!...........G.........####',
-          '##############...######...########',
-          '##############~~~######~~~########',
-          '##############~~~######~~~########',
+          '..T.....!........9.9G9&.......####',
+          '##############..########..########',
+          '##############~~########~~########',
+          '##############~~########~~########',
         ],
       },
     ],

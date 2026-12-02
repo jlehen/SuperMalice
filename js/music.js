@@ -838,6 +838,55 @@ const Music = (() => {
     return S.out({ drumV: 0.55 });
   }
 
+  // 5-4. Le combat contre le Professeur Fumerolle : la marche du Cœur du Volcan devient une machine à vapeur qui
+  // s'emballe. Plus rapide, en ré mineur, en rythme « tchouf-tchouf » de locomotive (les croches pointées) : la mélodie au
+  // calliope (l'orgue à vapeur des fêtes foraines, son instrument !), le tuba qui fait les pistons sur chaque temps, le
+  // wood-block qui fait tic-tac comme ses engrenages, le charleston qui souffle comme la vapeur et la cymbale ouverte
+  // (pschhh) à la fin de chaque mesure. Au refrain, les cuivres reprennent la mélodie avec le calliope une octave plus
+  // haut ; à la fin, le glockenspiel joue en écho, comme les manomètres qui tintent.
+  function bossFumerolle() {
+    const S = new Song({ bpm: 152, warp: swing(0.75), mode: MINOR, key: 2 });
+    const PISTON = [rep(4, (b) => [[b, 0.3, 'R'], [b + 0.5, 0.2, '5L', 0.7]]).flat()];
+    const CHUG = [rep(4, (b) => [[b + 0.5, 0.22, 'C', 0.8]]).flat()];
+    const D = [[[0, 'k', 0.7], [2, 'k', 0.6], [1, 's', 0.5], [3, 's', 0.55], ...rep(8, (i) => [i * 0.5 + 0.25, 'h', 0.2 + (i % 2) * 0.1]), ...rep(4, (i) => [i, 'w', 0.5]), [3.5, 'o', 0.4]]];
+    const FILL = [[0, 'k'], [1, 'w'], [1.5, 'w'], [2, 'm', 0.6], [2.5, 'm', 0.7], [3, 'm', 0.8], [3.5, 'o', 0.6]];
+    const base = (p) => {
+      p.pattern('piston', 'tuba', 0.17, PISTON);
+      p.pattern('chug', 'accordion', 0.035, CHUG, { low: 57 });
+    };
+    S.part(SECT.I, (p) => { p.melody('lead', 'calliope', 0.09, { gate: 0.75 }); p.pattern('piston', 'tuba', 0.17, PISTON); p.drums(D, { crash: 0.5 }); });
+    S.part(SECT.A, (p) => { p.melody('lead', 'calliope', 0.09, { gate: 0.75 }); base(p); p.drums(D); });
+    S.part(SECT.A, (p) => { p.melody('lead', 'calliope', 0.09, { gate: 0.75 }); p.melody('low', 'tuba', 0.08, { oct: -1, top: true }); base(p); p.drums(D, { fill: FILL }); });
+    S.part(SECT.B, (p) => { p.melody('lead', 'brass', 0.17); p.melody('high', 'calliope', 0.05, { oct: 1, top: true, gate: 0.7 }); base(p); p.drums(D, { crash: 0.5 }); });
+    S.part(SECT.D, (p) => { p.melody('lead', 'calliope', 0.09, { gate: 0.75 }); p.melody('echo', 'glock', 0.045, { delay: 0.5, oct: 1, top: true }); base(p); p.drums(D, { fill: FILL }); });
+    return S.out({ drumV: 0.6 });
+  }
+
+  // La grande fête, au bout du 5-4 (le bébé oiseau est sauvé !) : tous les amis de Malice sont là, et chacun a amené
+  // son instrument. Une samba joyeuse en fa majeur, avec les claquements de mains, le shaker et le wood-block : la
+  // fanfare de cuivres pour commencer, puis le steel drum de la Prairie (l'Épouvantail), l'accordéon de la Forêt (Pépé
+  // Chêne), la flûte du vent (Bourrasque), les oiseaux qui sifflent (Maman Aigle et les aiglons) et le calliope du
+  // professeur, avec le glockenspiel qui scintille comme les confettis.
+  function fete() {
+    const S = new Song({ bpm: 156, key: 5 });
+    const BASS = [[[0, 0.7, 'R'], [1.5, 0.4, 'F', 0.8], [2, 0.7, 'O'], [3.5, 0.4, 'F', 0.8]]];
+    const STRUM = [[[0.5, 0.25, 'C', 0.8], [1, 0.25, 'C', 0.6], [1.5, 0.25, 'C'], [2.5, 0.25, 'C', 0.8], [3, 0.25, 'C', 0.6], [3.5, 0.25, 'C']]];
+    const D = [[[0, 'k', 0.7], [2, 'k', 0.6], [1, 'p', 0.6], [3, 'p', 0.6], ...rep(8, (i) => [i * 0.5, 'x', i % 2 ? 0.35 : 0.6]), [0.75, 'w', 0.5], [2.25, 'w', 0.5], [3.5, 'w', 0.6]]];
+    const FILL = [[0, 'k'], [1, 'p'], [1.5, 'p', 0.8], [2, 's', 0.6], [2.5, 's', 0.7], [3, 's', 0.8], [3.5, 's']];
+    const base = (p) => {
+      p.pattern('bass', 'pizz', 0.2, BASS);
+      p.pattern('strum', 'guitar', 0.04, STRUM, { low: 57 });
+    };
+    const birds = (p) => p.melody('birds', 'whistle', 0.04, { oct: 1, top: true, delay: 1, gate: 0.6 });
+    S.part(SECT.I, (p) => { p.melody('lead', 'brass', 0.2); base(p); p.drums(D, { crash: true }); });
+    S.part(SECT.A, (p) => { p.melody('lead', 'steel', 0.12); base(p); p.drums(D); });
+    S.part(SECT.A, (p) => { p.melody('lead', 'accordion', 0.12); p.melody('glock', 'glock', 0.045, { oct: 1, top: true }); base(p); p.drums(D, { fill: FILL }); });
+    S.part(SECT.C, (p) => { p.melody('lead', 'flute', 0.13); birds(p); base(p); p.drums(D, { crash: 0.6 }); });
+    S.part(SECT.D, (p) => { p.melody('lead', 'calliope', 0.08, { gate: 0.75 }); p.melody('glock', 'glock', 0.045, { oct: 1, top: true }); birds(p); base(p); p.drums(D, { fill: FILL }); });
+    S.part(SECT.D, (p) => { p.melody('lead', 'brass', 0.2); p.melody('high', 'steel', 0.06, { oct: 1, top: true }); birds(p); base(p); p.drums(D, { crash: true, fill: FILL }); });
+    return S.out({ drumV: 0.75 });
+  }
+
   // Victoire : grande marche triomphale, un ton plus haut (ré majeur), avec la vraie fin du morceau.
   function victory() {
     const S = new Song({ bpm: 140, key: 2 });
@@ -1019,6 +1068,8 @@ const Music = (() => {
     'volcano-mine': volcanoMine(),
     'volcano-piano': volcanoPiano(),
     'volcano-magma': volcanoMagma(),
+    'boss-fumerolle': bossFumerolle(),
+    fete: fete(),
     victory: victory(),
     cave: cave(),
     sky: sky(),

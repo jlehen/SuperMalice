@@ -332,9 +332,11 @@ class Player {
     this.inChoco = false;
     this.sinkT = 0;
     this.blubT = 0;
-    // le bébé oiseau sur la casquette : il parle (birdTalk), il est rentré chez lui (birdGone)
+    // le bébé oiseau sur la casquette : il parle (birdTalk), il est rentré chez lui (birdGone) ; hatBird : il vient d'y
+    // sauter, à la fin du combat contre le Professeur Fumerolle (avant même le retour à la maison)
     this.birdTalk = 0;
     this.birdGone = false;
+    this.hatBird = false;
     this.chirpT = rand(4, 9);
     this.beakT = 0;
     // le pissenlit géant qu'elle tient au-dessus de sa tête (les Grands Arbres)
@@ -1367,6 +1369,8 @@ class Player {
   lavaProof() {
     const w = this.world;
     if (w.diff.steamSafe && w.jets.length && w.jets.some((j) => !j.up && j.lavaY !== null && this.cx > j.x && this.cx < j.x + j.w)) return true;
+    // (en Bébé, pendant le combat contre le Professeur Fumerolle, la lave de son arène non plus : voir fumeLavaSafe)
+    if (w.boss && w.boss.lavaSafe && w.boss.lavaSafe()) return true;
     return (this.star > 0 && w.diff.starLava) || !!this.pow.lavaProof;
   }
 
@@ -2588,7 +2592,7 @@ class Player {
       holding: this.holding,
       face: pose === 'idle' ? this.mimic : null,
       ouch: k,
-      onHead: this.world.def.sequel && !this.birdGone ? (c) => this.drawHatBird(c, pose) : null,
+      onHead: (this.world.def.sequel && !this.birdGone) || this.hatBird ? (c) => this.drawHatBird(c, pose) : null,
       pw: this.pw,
     });
     // à une liane : ses deux poings serrés dessus, par-dessus la liane
@@ -9103,41 +9107,113 @@ class Goal {
   }
 }
 
-// Le rocher dans le volcan avec le bébé oiseau.
-class BirdGoal {
+// Le rocher dans le volcan avec le bébé oiseau (N), au bout du 5-1 : un petit moment de l'histoire. Quand Malice
+// arrive sur son rocher (à moins de TAKE.near pixels, par terre : jamais pendant un saut au-dessus de la lave), une pince
+// à vapeur descend du haut de l'écran, attrape le bébé oiseau (« Au secours ! ») et l'emporte tout au fond du volcan (on
+// le retrouve dans une cage, au bout du 5-4, chez le Professeur Fumerolle). Alors seulement, l'arrivée apparaît sur le
+// rocher (c'est une arrivée ordinaire, voir Goal). Quand on revient d'un drapeau après l'avoir vu, le bébé oiseau n'est
+// plus là : l'arrivée attend sur son rocher (game.bossSeen).
+// TAKE : near (à combien de pixels de Malice la pince arrive), down (sa descente), grab (elle se referme), up (elle
+// remonte), show (l'arrivée apparaît, après) ; en secondes.
+const TAKE = { near: 3.5 * TILE, down: 0.9, grab: 0.35, up: 1.4, show: 0.6 };
+
+class BirdGoal extends Goal {
   constructor(world, x, y) {
-    this.world = world;
-    this.x = x;
-    this.y = y;
-    this.t = 0;
-    this.reached = false;
+    super(world, x, y);
     this.chirpT = 1;
+    // st : rock (il attend sur son rocher), take (la pince l'emporte), gone (parti : l'arrivée est là)
+    this.st = world.game.bossSeen.has(world.def.key + ':pince') ? 'gone' : 'rock';
+    this.takeT = 0;
+    this.showT = this.st === 'gone' ? TAKE.show : 0;
   }
 
   update(dt) {
     const w = this.world;
     const p = w.player;
+    if (this.st === 'gone') {
+      this.showT += dt;
+      // (l'arrivée apparaît dans des étincelles, puis c'est une arrivée ordinaire)
+      if (this.showT >= TAKE.show) super.update(dt);
+      else this.t += dt;
+      return;
+    }
     this.t += dt;
     this.chirpT -= dt;
-    const near = Math.abs(p.cx - this.x) < 500;
     if (this.chirpT <= 0) {
       this.chirpT = rand(1.2, 2.2);
-      if (near && !this.reached) Sound.sfx.chirp();
+      if (Math.abs(p.cx - this.x) < 500 && this.st === 'rock') Sound.sfx.chirp();
     }
-    if (!this.reached && !p.dead && Math.abs(p.cx - this.x) < 34 && Math.abs(p.y + p.h - this.y) < 60) {
-      this.reached = true;
-      w.game.victory();
+    if (this.st === 'rock' && !p.dead && p.onGround && Math.abs(p.cx - this.x) < TAKE.near && Math.abs(p.y + p.h - this.y) < TILE) {
+      this.st = 'take';
+      this.takeT = 0;
+      w.game.bossSeen.add(w.def.key + ':pince');
+      Sound.sfx.fumeWhistle();
+    }
+    if (this.st === 'take') {
+      const was = this.takeT;
+      this.takeT += dt;
+      const T1 = TAKE.down;
+      const T2 = T1 + TAKE.grab;
+      if (was < T1 && this.takeT >= T1) {
+        Sound.sfx.fumePull();
+        w.puff(this.x, this.y - 30, '#ffffff');
+      }
+      if (was < T2 && this.takeT >= T2) {
+        Sound.sfx.chirp();
+        w.popText(this.x, this.y - 110, 'Au secours, Malice !', '#ffb0d8', 22);
+      }
+      if (this.takeT > T2 && Math.random() < dt * 8) {
+        w.spawn({ type: 'smoke', x: this.x + rand(-10, 10), y: this.clawY() - 40, vx: rand(-40, 40), vy: rand(-60, -10), life: 0.6, size: rand(6, 10), color: '#ffffff' });
+      }
+      if (this.takeT > T2 + TAKE.up) {
+        this.st = 'gone';
+        this.showT = 0;
+        this.t = 0;
+        w.popText(this.x, this.y - 90, 'Une pince à vapeur ! Elle l\'emmène tout au fond du volcan !', '#ffe0a0', 20);
+        for (let i = 0; i < 16; i++) {
+          w.spawn({ type: 'spark', x: this.x + rand(-20, 40), y: this.y - rand(0, 200), vx: rand(-90, 90), vy: rand(-160, 20), life: 0.8, size: rand(4, 8), color: choose(['#fff59a', '#ff9fd8', '#ffffff']) });
+        }
+        Sound.sfx.itemAppear();
+      }
     }
   }
 
+  // le bas de la pince : elle descend du haut de l'écran jusqu'au bébé oiseau, le prend, et remonte
+  clawY() {
+    const top = this.world.cam.y - 40;
+    const bird = this.y - 6;
+    const T1 = TAKE.down;
+    const T2 = T1 + TAKE.grab;
+    const t = this.takeT;
+    if (t < T1) return lerp(top, bird, 1 - (1 - t / T1) * (1 - t / T1));
+    if (t < T2) return bird;
+    const u = Math.min(1, (t - T2) / TAKE.up);
+    return lerp(bird, top - 60, u * u);
+  }
+
   draw(ctx) {
-    if (this.reached) return;
-    const p = this.world.player;
-    const near = Math.abs(p.cx - this.x) < 420;
-    Art.babyBird(ctx, this.x, this.y, this.t, { chirp: this.chirpT > 1.0 });
-    if (near) {
-      this.world.bubble(this.x, this.y - 48, 'Piou ! Au secours !', 1);
+    const w = this.world;
+    const p = w.player;
+    if (this.st === 'gone') {
+      // (son nid reste sur le rocher)
+      Art.babyBird(ctx, this.x - 30, this.y, this.t, { onlyNest: true });
+      if (this.showT >= TAKE.show) super.draw(ctx);
+      return;
     }
+    if (this.st === 'rock') {
+      Art.babyBird(ctx, this.x, this.y, this.t, { chirp: this.chirpT > 1.0 });
+      if (Math.abs(p.cx - this.x) < 420) w.bubble(this.x, this.y - 48, 'Piou ! Malice !', 1);
+      return;
+    }
+    // la pince à vapeur, et le bébé oiseau dans ses doigts (son nid reste sur le rocher)
+    const T2 = TAKE.down + TAKE.grab;
+    const cy = this.clawY();
+    Art.babyBird(ctx, this.x - 30 * Math.min(1, this.takeT / T2), this.y, this.t, { onlyNest: true });
+    if (this.takeT < T2) Art.babyBird(ctx, this.x, this.y, this.t, { noNest: true, chirp: Math.floor(this.t * 8) % 2 === 0 });
+    else Art.babyBird(ctx, this.x, cy + 8, this.t, { noNest: true, happy: true, chirp: Math.floor(this.t * 8) % 2 === 0 });
+    const open = this.takeT < TAKE.down ? 1 : this.takeT < T2 ? 1 - (this.takeT - TAKE.down) / TAKE.grab : 0;
+    FumeArt.claw(ctx, this.x, cy, w.cam.y - 60, open, this.t);
+    if (this.takeT > TAKE.down * 0.5) w.bubble(this.x, Math.min(this.y - 48, cy - 70), 'Piou ! Au secours !', 1);
   }
 }
 

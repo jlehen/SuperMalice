@@ -47,7 +47,8 @@
 //     les joue assez vite), et elle ne bouge pas pendant un saut (elle attend keyUp secondes). L'« ascenseur » monte
 //     avec Malice dessus, et on ne s'y pose que tout en bas. Celles qui restent en bas (la première de « monte », les
 //     voix, l'accord, « fixe ») sont du sol. Les portes de basalte / sont des murs, jusqu'à ce que toutes les notes de
-//     l'air de leur piano soient atteintes (il ne vérifie pas qu'on peut les jouer dans l'ordre).
+//     l'air de leur piano soient atteintes (il ne vérifie pas qu'on peut les jouer dans l'ordre : outils/rejoue.js joue
+//     l'air dans le vrai jeu) ; le compte rendu dit, pour chacune, si elle s'ouvre.
 //   la Chambre du Magma : les tuyaux de vapeur $ (le tuyau est solide) : la vapeur d'un tuyau du sol porte Malice jusqu'à
 //     son nuage, en haut du jet, où l'on se tient comme sur une planche. On suppose qu'on attend qu'il souffle : on y
 //     monte depuis le tuyau, ou en sautant (ou en tombant) dans sa vapeur, n'importe où, et on en saute, ou on en descend
@@ -186,6 +187,8 @@ keyRuns.sort((a, b) => a.c0 - b.c0).forEach((q) => {
   q.sleeper = !q.wave && !q.fixed && !q.lift;
   pn.keys.push(q);
 });
+// (les pianos qui ont un air et une porte qui chante : voir le compte rendu)
+for (const pn of pianos) pn.door = !!pn.air && grid.some((row) => row.slice(Math.max(0, pn.c0), pn.c1 + 1).includes('/'));
 // (hors de la carte : des murs sur les côtés, du ciel au-dessus, et en dessous le vide, ou la terre d'un terrier)
 const at = (c, r) => (r < 0 ? '.' : r >= rows ? (lv.terrier ? '#' : ' ') : c < 0 || c >= cols ? '#' : grid[r][c] || '.');
 // (8 : l'obsidienne du labyrinthe, solide ; 7 : un faux mur, on passe à travers ; : les rails et 6 un radeau de pierre,
@@ -1244,6 +1247,11 @@ console.log(`${lv.name} [${mode}] ${cols}x${rows} : arrivée ${reach.has(goalKey
 errs.forEach((e) => console.log('ERREUR', e));
 const miss = [...items].filter(([k, ch]) => !got.has(k) && !LUTIN.includes(ch));
 console.log('objets pas attrapés :', miss.map(([k, ch]) => ch + '@' + cr(k)).join(' ') || 'aucun');
+// (le Piano de Basalte : chaque porte qui chante doit s'ouvrir, toutes les notes de son air atteintes ; outils/rejoue.js
+// joue ensuite l'air dans le vrai jeu)
+for (const pn of pianos) {
+  if (pn.door) console.log(`porte qui chante (colonnes ${pn.c0}..${pn.c1}) : ${pn.open ? 'OUVERTE' : 'FERMÉE (des notes de son air ne sont pas atteintes)'}`);
+}
 if (stuck.length) {
   const byRow = {};
   stuck.sort((a, b) => a - b).forEach((k) => { (byRow[rowOf(k)] = byRow[rowOf(k)] || []).push(colOf(k)); });

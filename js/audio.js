@@ -1236,6 +1236,74 @@ const Sound = (() => {
     goldFeather() { arp([1047, 1319, 1568, 2093, 2637], { type: 'sine', d: 0.4, v: 0.07, gap: 0.08 }); },
     // un grand coup de vent (le nid abîmé, le dessin qui s'envole)
     gust() { noise({ filter: 'bandpass', f: 400, f2: 1600, d: 1.2, v: 0.16, q: 0.8, a: 0.15 }); },
+
+    // ---- Le Professeur Fumerolle (le boss du Cœur du Volcan) ----
+    // un sifflet de locomotive : tchouuu ! (ses ailes se déplient, sa chaudière crache, la pince à vapeur arrive)
+    fumeWhistle() {
+      tone({ type: 'sine', f: 740, d: 0.55, v: 0.07, a: 0.04, vib: 7, vibDepth: 6 });
+      tone({ type: 'sine', f: 932, d: 0.55, v: 0.05, a: 0.04, vib: 7, vibDepth: 6 });
+      noise({ filter: 'highpass', f: 2400, d: 0.5, v: 0.06, a: 0.03 });
+    },
+    // du caramel dans son tuyau : kof ! kof ! (un tuyau qui tousse)
+    fumeCough() {
+      for (let i = 0; i < 2; i++) {
+        noise({ filter: 'bandpass', f: 500, f2: 220, d: 0.16, v: 0.2, q: 1.2, delay: i * 0.24 });
+        tone({ type: 'triangle', f: 160, f2: 90, d: 0.12, v: 0.1, delay: i * 0.24 });
+      }
+    },
+    // ses robots sautent : boing ! (un ressort de métal)
+    fumeBoing() { tone({ type: 'square', f: 300, f2: 700, d: 0.18, v: 0.05, vib: 30, vibDepth: 40 }); },
+    // un robot tombe, ou la boule de robots : clang !
+    fumeClang() {
+      tone({ type: 'square', f: 880, f2: 820, d: 0.3, v: 0.05 });
+      tone({ type: 'triangle', f: 1310, d: 0.25, v: 0.05 });
+      noise({ filter: 'highpass', f: 3000, d: 0.12, v: 0.1 });
+    },
+    // ils s'emmêlent : bing, bang, boing, en tournant
+    fumeTangle() {
+      for (let i = 0; i < 6; i++) tone({ type: i % 2 ? 'square' : 'triangle', f: 400 + ((i * 3) % 5) * 120, f2: 300, d: 0.12, v: 0.05, delay: i * 0.18 });
+    },
+    // on tire la poignée de la cage : dring ! et la chaîne qui descend d'un cran : clac
+    fumePull() {
+      tone({ type: 'sine', f: 1760, d: 0.3, v: 0.07 });
+      tone({ type: 'sine', f: 2217, d: 0.3, v: 0.05, delay: 0.05 });
+      for (let i = 0; i < 4; i++) tone({ type: 'square', f: 220 - i * 15, d: 0.04, v: 0.05, delay: 0.15 + i * 0.07 });
+    },
+    // il remonte sa cage d'un cran : la manivelle
+    fumeWinch() { for (let i = 0; i < 5; i++) tone({ type: 'square', f: 180 + i * 25, d: 0.04, v: 0.05, delay: i * 0.08 }); },
+    // la cage se pose sur l'île : ding !
+    fumeLand() {
+      tone({ type: 'sine', f: 1047, d: 1.2, v: 0.1 });
+      tone({ type: 'sine', f: 2093, d: 0.6, v: 0.04 });
+      noise({ filter: 'lowpass', f: 500, d: 0.3, v: 0.2 });
+    },
+    // sa grande chaudière gronde (elle va cracher)
+    fumeBoiler() {
+      noise({ filter: 'lowpass', f: 260, f2: 160, d: 0.9, v: 0.22, a: 0.1 });
+      tone({ type: 'sawtooth', f: 70, f2: 90, d: 0.8, v: 0.04, a: 0.1 });
+    },
+    // une boule de suie tombe : pouf !
+    fumeSoot() { noise({ filter: 'lowpass', f: 900, f2: 200, d: 0.35, v: 0.24 }); },
+    // il ouvre la cage : clic, et un petit air tout content
+    fumeOpen() {
+      tone({ type: 'square', f: 1500, d: 0.04, v: 0.06 });
+      arp([523, 659, 784, 1047, 1319], { type: 'triangle', d: 0.16, v: 0.12, gap: 0.09 });
+    },
+    // le bébé oiseau, dans sa cage, chante un bout de sa chanson triste (le i-ième, sifflé ; k : de plus en plus fort, à
+    // mesure que la cage descend) : les mêmes notes que le début de 'chanson-triste'
+    fumeSadPhrase(i, k = 1) {
+      const P = [[880, 1047, 988, 880, 659], [698, 659, 587, 523, 494], [880, 1047, 988, 880, 659, 698, 659], [587, 494, 523, 494, 440]][i % 4];
+      P.forEach((f, j) => {
+        const last = j === P.length - 1;
+        tone({ type: 'sine', f, d: last ? 0.6 : 0.28, v: 0.075 * k, a: 0.03, vib: 6, vibDepth: last ? 8 : 4, delay: j * 0.3 });
+      });
+    },
+    // les invités disent bravo : un petit « ta-da » chacun, de plus en plus haut
+    fumeBravo(i) {
+      const f = [523, 587, 659, 698, 784, 880, 988][i % 7];
+      tone({ type: 'triangle', f, d: 0.18, v: 0.1 });
+      tone({ type: 'triangle', f: f * 1.5, d: 0.3, v: 0.08, delay: 0.1 });
+    },
   };
 
   // ---------- Instruments ----------
@@ -1455,6 +1523,15 @@ const Sound = (() => {
       tracks: [
         { w: 'celesta', v: 0.2, n: 'C5 - C5 - C5 - D5 - | E5 - - - D5 - - - | C5 - E5 - D5 - D5 - | C5 - - - - - - -' },
         { w: 'harp', v: 0.09, n: 'C3 G3 E4 G3 C3 G3 E4 G3 | C3 G3 E4 G3 G2 D3 B3 D3 | C3 G3 E4 G3 G2 D3 B3 D3 | C3 G3 E4 G3 C4 - - -' },
+      ],
+    },
+    // la chanson triste du bébé oiseau, dans sa cage, au bout du combat contre le Professeur Fumerolle : en la mineur,
+    // tout doucement, sifflée (comme un oiseau), avec la harpe en dessous ; elle dit qu'il veut rentrer chez lui
+    'chanson-triste': {
+      bpm: 96, once: true,
+      tracks: [
+        { w: 'whistle', v: 0.1, n: 'A5 - C6 - B5 - A5 - | E5 - - - - - . . | F5 - E5 - D5 - C5 - | B4 - - - - - . . | A5 - C6 - B5 - A5 - | E5 - - - F5 - E5 - | D5 - B4 - C5 - B4 - | A4 - - - - - - -' },
+        { w: 'harp', v: 0.08, n: 'A2 E3 A3 C4 A2 E3 A3 C4 | E2 B2 E3 G3 E2 B2 E3 G3 | D3 A3 D4 F4 D3 A3 D4 F4 | E2 B2 E3 G#3 E2 B2 E3 G#3 | A2 E3 A3 C4 A2 E3 A3 C4 | E2 B2 E3 G3 E2 B2 E3 G3 | D3 A3 D4 F4 E2 B2 E3 G#3 | A2 E3 A3 C4 A3 - - -' },
       ],
     },
     clear: {

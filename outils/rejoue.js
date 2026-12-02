@@ -17,7 +17,8 @@
 // et ceux du plafond jamais, comme l'outil qui suppose qu'on attend qu'ils soufflent, ou qu'ils se taisent ; ceux du
 // plafond qui ne s'arrêtent jamais soufflent comme dans le jeu, jusqu'à leur vanne). Un écart de quelques pixels au bord d'un
 // champignon ou d'une planche n'est pas grave ; un saut du chemin qui retombe ailleurs, ou dans la lave, mérite qu'on
-// regarde.
+// regarde. À la fin, pour chaque porte qui chante (le Piano de Basalte), il joue son air dans le vrai jeu, touche après
+// touche, et dit si la porte s'ouvre (franchissable.js ne vérifie que les notes atteintes).
 // Node 22 ou plus (il utilise fetch et WebSocket), sans rien installer.
 const fs = require('fs');
 const [port, url, pathFile, verbose] = process.argv.slice(2);
@@ -316,5 +317,34 @@ const path = JSON.parse(fs.readFileSync(pathFile, 'utf8'));
   console.log('  ', Object.entries(kinds).map(([k, v]) => `${k}: ${v[0]} ok${v[1] ? ', ' + v[1] + ' ÉCARTS' : ''}`).join(' ; '));
   for (const f of fails) console.log('  ', JSON.stringify(verbose ? f : Object.assign({}, f, { legs: undefined })));
   for (const o of all) if (o.note && (verbose || o.i === +process.env.TRACE)) console.log('   note', o.i, o.e, o.note);
+  // Le Piano de Basalte : chaque porte qui chante s'ouvre-t-elle, dans le vrai jeu, quand on joue son air ? (franchissable.js
+  // ne vérifie que les notes atteintes) Malice retombe sur chaque touche de l'air, l'une après l'autre (une note rejouée :
+  // elle y retombe encore), sans les ennemis.
+  await load();
+  const doors = JSON.parse(await ev(`(${function () {
+    const w = Game.world, p = w.player, out = [];
+    const H = Input.held, P = Input.pressed;
+    for (const pn of w.pianos) {
+      const ds = w.portes.filter((d) => d.c0 >= pn.c0 && d.c0 <= pn.c1);
+      if (!pn.air || !ds.length) continue;
+      let missing = null;
+      for (const n of pn.air) {
+        const k = pn.keys.find((q) => q.note.midi === n.midi);
+        if (!k) { missing = n.name || n.midi; break; }
+        w.enemies.length = 0;
+        for (const q in H) H[q] = false;
+        for (const q in P) P[q] = false;
+        p.x = k.x + k.w / 2 - p.w / 2; p.y = k.y - p.h - 30; p.vx = 0; p.vy = 0; p.onGround = false; p.platform = null;
+        p.energy = Game.energyMax; p.hurtT = 0; p.dead = false;
+        // (d'abord en l'air : la touche ne la porte plus ; puis elle y retombe, et la touche chante)
+        for (let i = 0; i < 30 && k.on; i++) Game.step(1 / 120);
+        for (let i = 0; i < 120 && !k.on; i++) Game.step(1 / 120);
+        for (let i = 0; i < 12; i++) Game.step(1 / 120);
+      }
+      out.push({ cols: pn.c0 + '..' + pn.c1, air: pn.air.length, progress: pn.progress, done: pn.done, open: ds.every((d) => d.opening), missing });
+    }
+    return JSON.stringify(out);
+  }})()`) || '[]');
+  for (const d of doors) console.log(`   porte qui chante (colonnes ${d.cols}) : air de ${d.air} notes joué, ${d.done && d.open ? 'la porte S\'OUVRE' : 'ÉCART : la porte reste fermée (' + d.progress + '/' + d.air + (d.missing ? ', pas de touche ' + d.missing : '') + ')'}`);
   ws.close();
 })();

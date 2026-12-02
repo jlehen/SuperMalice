@@ -95,6 +95,23 @@
 // essoufflée par terre (la deuxième manche ; divisé par bossK) ; aigleLand : à combien de cases de Malice elle se pose,
 // au moins ; aigleRest : sa seule attaque entre deux pauses ('dive' : un piqué ; 'swoop' : un rase-mottes) ; aigleGap :
 // le temps entre deux attaques (divisé par bossK). Avec aigleReturn, la 3e manche a aussi un piqué après le rase-mottes.
+// Le Professeur Fumerolle (le boss du Cœur du Volcan, voir js/boss/fumerolle.js) : fumeCaramel : combien de caramels il
+// faut lui lancer dans le tuyau (la première manche) ; fumeAir : l'air à jouer sur les touches de l'île (la deuxième :
+// « Au clair de la lune », plus ou moins long) ; fumeRobots : combien de robots à pistons ; fumeRobotSpeed : leur vitesse
+// (pixels par seconde) ; fumeDance : combien de temps ils dansent à chaque note juste (ils ne font pas mal en dansant) ;
+// fumeDanceAll : toutes les notes les font danser, même fausses ou rejouées sur place (une aide ; mais un robot qui vient
+// de danser pour une note qui n'est pas la bonne ne redanse pour une autre qu'après fumeDanceCool secondes de marche :
+// sauter sur place ne protège pas de tout) ; sans, seules les notes justes de l'air les font danser ;
+// fumeCrans : combien de fois il faut tirer la poignée de la cage pour qu'elle se pose sur l'île (la dernière) ;
+// fumeRelache : après chaque cran (sauf le dernier), il tire sa chaîne : la poignée remonte hors d'atteinte pendant
+// fumeRelache secondes, et sa chaudière crache aussitôt une volée de suie (0 : jamais) ;
+// fumeLook : combien de temps il reste en bas à regarder Malice (en Bébé, jusqu'à ce qu'il ait du caramel dans le
+// tuyau) ; fumeGap : le temps entre deux attaques (divisé par bossK) ; fumeLavaSafe : pendant le combat, la lave de
+// l'arène fait rebondir Malice (comme avec l'étoile). Bébé en a toujours le moins, et le plus de temps.
+// Ses renforts, tous annoncés : fumeAlarm : il souffle sa douche dès qu'on ramasse son caramel ; fumeDouble : sa douche
+// recommence aussitôt, là où est Malice ; fumeSuie2 : sa chaudière crache deux boules de suie à la fois (la dernière
+// manche) ; fumeDrop : un coup fait s'envoler les dernières notes jouées (la deuxième) ou remonter la cage d'un cran (la
+// dernière).
 const DIFFS = {
   bebe: {
     name: 'Bébé', lives: Infinity, eyeChase: 90, cubeFuse: 2.5, shootMin: 3.6, shootMax: 5,
@@ -117,6 +134,8 @@ const DIFFS = {
     gustHops: 2, gustTickles: 2, gustBells: Infinity,
     aigleEggs: 2, aigleHops: 1, aigleTwigs: 3, aigleBits: 2,
     aigleEggDive: false, aigleDouble: false, aigleReturn: false, aigleDrop: false, aigleTire: 4.5, aigleLand: 3.6, aigleRest: 'dive', aigleGap: 1.5,
+    fumeCaramel: 1, fumeAir: 'do ré mi', fumeRobots: 1, fumeRobotSpeed: 55, fumeDance: 2.4, fumeDanceAll: true, fumeDanceCool: 1.1, fumeCrans: 1, fumeRelache: 0, fumeLook: 6, fumeGap: 1.6, fumeLavaSafe: true,
+    fumeAlarm: false, fumeDouble: false, fumeSuie2: false, fumeDrop: false,
   },
   gentil: {
     name: 'Gentil', lives: Infinity, eyeChase: 135, cubeFuse: 1.55, shootMin: 2.2, shootMax: 3.2,
@@ -139,6 +158,8 @@ const DIFFS = {
     gustHops: 3, gustTickles: 4, gustBells: 11,
     aigleEggs: 2, aigleHops: 2, aigleTwigs: 4, aigleBits: 3,
     aigleEggDive: true, aigleDouble: false, aigleReturn: false, aigleDrop: false, aigleTire: 4.5, aigleLand: 3.6, aigleRest: 'dive', aigleGap: 1.5,
+    fumeCaramel: 2, fumeAir: 'do do do ré mi ré', fumeRobots: 2, fumeRobotSpeed: 72, fumeDance: 1.6, fumeDanceAll: true, fumeDanceCool: 1.6, fumeCrans: 2, fumeRelache: 1.6, fumeLook: 4.5, fumeGap: 1.5, fumeLavaSafe: false,
+    fumeAlarm: true, fumeDouble: false, fumeSuie2: false, fumeDrop: false,
   },
   classique: {
     name: 'Classique', lives: 3, eyeChase: 155, cubeFuse: 1.3, shootMin: 1.7, shootMax: 2.6,
@@ -161,6 +182,8 @@ const DIFFS = {
     gustHops: 4, gustTickles: 5, gustBells: 8,
     aigleEggs: 3, aigleHops: 2, aigleTwigs: 5, aigleBits: 4,
     aigleEggDive: true, aigleDouble: true, aigleReturn: true, aigleDrop: true, aigleTire: 3.4, aigleLand: 3.6, aigleRest: 'dive', aigleGap: 1,
+    fumeCaramel: 3, fumeAir: 'do do do ré mi ré do mi ré ré do', fumeRobots: 2, fumeRobotSpeed: 88, fumeDance: 1.3, fumeDanceAll: false, fumeDanceCool: 0, fumeCrans: 3, fumeRelache: 2.5, fumeLook: 3.6, fumeGap: 1.1, fumeLavaSafe: false,
+    fumeAlarm: true, fumeDouble: true, fumeSuie2: true, fumeDrop: true,
   },
   difficile: {
     name: 'Difficile', lives: 3, eyeChase: 175, cubeFuse: 1.1, shootMin: 1.4, shootMax: 2.1,
@@ -183,6 +206,8 @@ const DIFFS = {
     gustHops: 5, gustTickles: 6, gustBells: 6,
     aigleEggs: 3, aigleHops: 3, aigleTwigs: 6, aigleBits: 6,
     aigleEggDive: true, aigleDouble: true, aigleReturn: true, aigleDrop: true, aigleTire: 3.4, aigleLand: 5, aigleRest: 'swoop', aigleGap: 0.9,
+    fumeCaramel: 4, fumeAir: 'do do do ré mi ré do mi ré ré do', fumeRobots: 3, fumeRobotSpeed: 100, fumeDance: 1.1, fumeDanceAll: false, fumeDanceCool: 0, fumeCrans: 4, fumeRelache: 3, fumeLook: 3, fumeGap: 0.95, fumeLavaSafe: false,
+    fumeAlarm: true, fumeDouble: true, fumeSuie2: true, fumeDrop: true,
   },
 };
 
@@ -955,9 +980,10 @@ const Game = {
     if (this.victoryKind === 'family') {
       Sound.playMusic('family');
     } else {
-      p.holding = (ctx) => Art.heldBird(ctx, w.t);
+      // (au bout du 5-4, il est déjà sur sa casquette, et c'est la musique de la fête : voir le Professeur Fumerolle)
+      if (!p.hatBird) p.holding = (ctx) => Art.heldBird(ctx, w.t);
       Sound.sfx.chirp();
-      Sound.playMusic('victory');
+      Sound.playMusic((w.boss && w.boss.outroSong) || 'victory');
       // maintenant, il faut le ramener chez lui : le retour à la maison s'ouvre
       // (si ce n'était pas le dernier niveau du monde, c'est d'abord le niveau d'après)
       const clouds = !this.save.rescued;
@@ -1002,6 +1028,8 @@ const Game = {
   levelMusic() {
     const w = this.world;
     if (w && w.boss && w.boss.fighting) return w.boss.song;
+    // (pendant sa fin, un boss peut avoir sa propre musique : outroSong, comme la fête du Professeur Fumerolle)
+    if (w && w.boss && w.boss.outroSong) return w.boss.outroSong;
     // (au début de sa fin, un boss peut vouloir le silence : quiet, comme Maman Aigle avant que ses œufs éclosent)
     if (w && w.boss && w.boss.quiet) return null;
     return levelSong(LEVELS[this.levelIndex]);
@@ -1273,9 +1301,18 @@ const Game = {
     ctx.fillStyle = 'rgba(0,0,0,0.25)';
     ellipsePath(ctx, 165, 478, 50 - hop, 10);
     ctx.fill();
+    // (sauvé au bout du 5-4, le bébé oiseau est sur sa casquette ; sinon, dans ses bras)
+    const cap = this.world && this.world.player.hatBird;
     Heroes.draw(ctx, this.hero, 165, 476 - hop, {
-      pose: 'hold', t, facing: 1, scale: 2.7, view: '3q',
-      holding: (c) => Art.heldBird(c, t, { chirp: Math.floor(t * 3) % 2 === 0 }),
+      pose: cap ? 'win' : 'hold', t, facing: 1, scale: 2.7, view: '3q',
+      holding: cap ? null : (c) => Art.heldBird(c, t, { chirp: Math.floor(t * 3) % 2 === 0 }),
+      onHead: cap ? (c) => {
+        c.save();
+        c.translate(-2, -61);
+        c.scale(0.5, 0.5);
+        Art.babyBird(c, 0, 0, t, { noNest: true, happy: true, chirp: Math.floor(t * 3) % 2 === 0 });
+        c.restore();
+      } : null,
     });
     for (let i = 0; i < 6; i++) {
       const a = t * 1.5 + (i * Math.PI) / 3;
