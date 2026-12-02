@@ -183,6 +183,23 @@ const Sound = (() => {
           for (let i = 0; i < 5; i++) noise({ filter: 'bandpass', f: 700 + (i % 2) * 500, d: 0.05, v: 0.2, q: 2, delay: 0.04 + i * 0.07 });
           tone({ type: 'triangle', f: 700, f2: 300, d: 0.35, v: 0.1, vib: 14, vibDepth: 120 });
           break;
+        case 'feu': // pfiou ! ça brûle : un petit « fssh » de flamme, et un cri qui monte très haut
+          noise({ filter: 'bandpass', f: 900, f2: 2400, d: 0.35, v: 0.22, q: 0.8 });
+          tone({ type: 'triangle', f: 600, f2: 1500, d: 0.3, v: 0.12, delay: 0.04, vib: 18, vibDepth: 60 });
+          break;
+        case 'reflet': // bing ! contre la pierre toute lisse, puis un petit rire moqueur qui sonne comme du verre
+          tone({ type: 'sine', f: 1300, f2: 1100, d: 0.25, v: 0.18 });
+          for (let i = 0; i < 4; i++) tone({ type: 'sine', f: 1700 - (i % 2) * 300, d: 0.07, v: 0.05, delay: 0.25 + i * 0.09 });
+          break;
+        case 'wagon': // boum ! la tête la première dans la caisse en bois, et les roues qui grincent
+          tone({ type: 'sine', f: 180, f2: 90, d: 0.2, v: 0.3 });
+          noise({ filter: 'bandpass', f: 600, d: 0.12, v: 0.2, q: 2 });
+          tone({ type: 'sawtooth', f: 1400, f2: 1100, d: 0.25, v: 0.03, delay: 0.12, vib: 25, vibDepth: 80 });
+          break;
+        case 'nez': // pof ! la braise sur le nez : un petit « tss » de braise, et un « oh ! » tout étonné
+          noise({ filter: 'highpass', f: 2600, d: 0.25, v: 0.12 });
+          tone({ type: 'triangle', f: 520, f2: 880, d: 0.18, v: 0.1, delay: 0.03 });
+          break;
         case 'luge': // pouf ! dans la neige, puis « Wiiii ! » : un petit cri qui monte, comme sur un toboggan
           noise({ filter: 'lowpass', f: 1400, f2: 500, d: 0.25, v: 0.3 });
           tone({ type: 'sine', f: 700, f2: 1700, d: 0.55, v: 0.12, delay: 0.05, vib: 9, vibDepth: 40 });
@@ -267,6 +284,14 @@ const Sound = (() => {
     wallJump() { tone({ type: 'square', f: 400, f2: 1000, d: 0.12, v: 0.06 }); noise({ filter: 'highpass', f: 2500, d: 0.04, v: 0.15 }); },
     bubble() { [0, 0.07, 0.15].forEach((delay, i) => tone({ type: 'sine', f: 300 + i * 120, f2: 900 + i * 200, d: 0.08, v: 0.15, delay })); },
     bubblePop() { tone({ type: 'sine', f: 700, f2: 1500, d: 0.05, v: 0.2 }); noise({ filter: 'highpass', f: 3000, d: 0.04, v: 0.15 }); },
+    // la Bulle de Savon (badge de Malice) : on souffle dans le bâton à bulles (fffuu, puis la bulle qui gonfle) ; elle va
+    // éclater : un petit « bloup » qui tremble ; pas encore de savon : un tout petit pschitt
+    bulle() {
+      noise({ filter: 'bandpass', f: 1200, f2: 600, d: 0.22, v: 0.12, q: 1.5 });
+      tone({ type: 'sine', f: 260, f2: 720, d: 0.28, v: 0.12, delay: 0.06, vib: 9, vibDepth: 20 });
+    },
+    bulleWarn() { tone({ type: 'sine', f: 520, f2: 380, d: 0.12, v: 0.08, vib: 22, vibDepth: 40 }); },
+    bulleNo() { noise({ filter: 'highpass', f: 2600, f2: 1800, d: 0.08, v: 0.06 }); },
     wave() { noise({ filter: 'lowpass', f: 400, f2: 2200, d: 0.45, v: 0.4 }); },
     // San Goku : « Kaméhaméha ! » (l'énergie qui grossit, puis le rayon qui part)
     kame() {
@@ -616,6 +641,193 @@ const Sound = (() => {
     squish() {
       noise({ filter: 'lowpass', f: 800, f2: 300, d: 0.07, v: 0.09 });
       tone({ type: 'sine', f: 520, f2: 320, d: 0.05, v: 0.035 });
+    },
+
+    // ---- Le Piano de Basalte ----
+    // une touche de basalte joue sa note (midi : 72 = do) : une cloche de pierre, toute ronde, et un petit « toc »
+    // (k : plus ou moins fort ; l'écho d'une note, ou une braise qui joue, plus doucement)
+    keyNote(midi, k = 1) {
+      const f = 440 * Math.pow(2, (midi - 69) / 12);
+      tone({ type: 'sine', f, d: 1.1, v: 0.17 * k, a: 0.004 });
+      tone({ type: 'sine', f: f * 2, d: 0.5, v: 0.05 * k });
+      tone({ type: 'triangle', f: f * 3.01, d: 0.18, v: 0.025 * k });
+      noise({ filter: 'lowpass', f: 700, d: 0.05, v: 0.12 * k });
+    },
+    // un accord : les trois notes ensemble (midis), comme une grande cloche de pierre
+    keyChord(midis) {
+      midis.forEach((m, i) => {
+        const f = 440 * Math.pow(2, (m - 69) / 12);
+        tone({ type: 'sine', f, d: 1.8, v: 0.12, a: 0.01, delay: i * 0.03 });
+        tone({ type: 'sine', f: f * 2, d: 0.9, v: 0.04, delay: i * 0.03 });
+      });
+      noise({ filter: 'lowpass', f: 500, d: 0.4, v: 0.15, a: 0.05 });
+    },
+    // une note fait monter la touche suivante : « ding » qui monte, et la pierre qui frotte
+    keyRise() {
+      tone({ type: 'sine', f: 660, f2: 1320, d: 0.25, v: 0.07 });
+      noise({ filter: 'lowpass', f: 400, d: 0.3, v: 0.12, a: 0.05 });
+    },
+    // l'air joué en entier : un petit arpège joyeux
+    melodyOk() { arp([523, 659, 784, 1047, 1319, 1568], { type: 'sine', d: 0.45, v: 0.1, gap: 0.08 }); },
+    // une fausse note : plonk (tout grave, un peu triste)
+    melodyMiss() {
+      tone({ type: 'triangle', f: 233, f2: 196, d: 0.35, v: 0.12 });
+      tone({ type: 'triangle', f: 220, f2: 185, d: 0.35, v: 0.08, delay: 0.02 });
+    },
+    // une porte de basalte s'enfonce dans le sol : un grondement de pierre
+    doorOpen() {
+      noise({ filter: 'lowpass', f: 300, f2: 120, d: 1.4, v: 0.3, a: 0.1 });
+      tone({ type: 'sawtooth', f: 60, f2: 45, d: 1.3, v: 0.05, a: 0.1 });
+    },
+    // la Chambre du Magma : un tuyau de vapeur va souffler (son manomètre monte) : il siffle, de plus en plus aigu
+    steamWarn() {
+      tone({ type: 'sine', f: 900, f2: 1500, d: 0.7, v: 0.035, a: 0.15 });
+      tone({ type: 'sine', f: 1350, f2: 2250, d: 0.7, v: 0.02, a: 0.15 });
+    },
+    // il souffle : pschhhh !
+    steamBlow() {
+      noise({ filter: 'highpass', f: 1800, f2: 900, d: 0.9, v: 0.16, a: 0.03 });
+      noise({ filter: 'bandpass', f: 500, d: 0.5, v: 0.08, q: 0.7 });
+    },
+    // un tuyau de l'orgue à vapeur : il siffle sa note (un sifflet de locomotive tout doux), et pschhh
+    steamNote(midi) {
+      const f = 440 * Math.pow(2, (midi - 69) / 12);
+      tone({ type: 'sine', f, d: 1.0, v: 0.1, a: 0.05, vib: 6, vibDepth: 4 });
+      tone({ type: 'triangle', f: f * 2, d: 0.7, v: 0.03, a: 0.05 });
+      noise({ filter: 'highpass', f: 2200, f2: 1200, d: 0.8, v: 0.07, a: 0.03 });
+    },
+    // il faiblit : pff… pff… (il crachote)
+    steamSputter() {
+      noise({ filter: 'bandpass', f: 1400, f2: 700, d: 0.18, v: 0.07, q: 1 });
+      noise({ filter: 'bandpass', f: 1200, f2: 600, d: 0.16, v: 0.05, q: 1, delay: 0.22 });
+    },
+    // une vanne tourne : cric-crac, et la vapeur qui s'ouvre (ou se ferme) : pfffouuu
+    valve() {
+      for (let i = 0; i < 4; i++) tone({ type: 'square', f: 180 + i * 30, d: 0.05, v: 0.05, delay: i * 0.09 });
+      noise({ filter: 'bandpass', f: 900, f2: 300, d: 0.9, v: 0.12, q: 0.6, delay: 0.36 });
+    },
+    // la braise retombe : tic (un grand saut : pof !)
+    emberLand(big) {
+      if (big) noise({ filter: 'bandpass', f: 1200, d: 0.12, v: 0.18, q: 1.5 });
+      else tone({ type: 'sine', f: 900, f2: 600, d: 0.05, v: 0.03 });
+    },
+    // elle se ramasse : ça grésille (c'est l'annonce)
+    emberHiss() {
+      noise({ filter: 'highpass', f: 3500, d: 0.5, v: 0.08, a: 0.1 });
+      tone({ type: 'triangle', f: 500, f2: 900, d: 0.4, v: 0.04 });
+    },
+    // hop ! le grand saut
+    emberJump() { tone({ type: 'triangle', f: 380, f2: 1100, d: 0.2, v: 0.09 }); },
+    // elle refroidit : pfff… (de la fumée)
+    emberCool() { noise({ filter: 'bandpass', f: 1600, f2: 600, d: 0.45, v: 0.07, q: 0.8 }); },
+    // elle se rallume : fwoush !
+    emberHeat() { noise({ filter: 'bandpass', f: 400, f2: 1800, d: 0.35, v: 0.12, q: 0.9 }); },
+    // redevenue gentille : pschitt ! puis un petit « tilin » tout content
+    emberHappy() {
+      noise({ filter: 'highpass', f: 2200, d: 0.3, v: 0.15 });
+      tone({ type: 'sine', f: 1046, f2: 1568, d: 0.2, v: 0.08, delay: 0.2 });
+      tone({ type: 'sine', f: 1568, d: 0.3, v: 0.06, delay: 0.35 });
+    },
+    // « Ah… ah… » : elle aspire en montant
+    sneezeAh() { tone({ type: 'sine', f: 380, f2: 620, d: 0.32, v: 0.07, vib: 7, vibDepth: 15 }); },
+    // « Atchoum ! »
+    sneeze() {
+      noise({ filter: 'bandpass', f: 1800, f2: 900, d: 0.25, v: 0.28, q: 0.8 });
+      tone({ type: 'triangle', f: 700, f2: 300, d: 0.2, v: 0.1 });
+    },
+
+    // ---- La Mine d'Obsidienne ----
+    // un wagonnet démarre : clac ! (le frein qu'on lâche) et un petit « ding »
+    cartStart() {
+      noise({ filter: 'bandpass', f: 1800, d: 0.06, v: 0.25, q: 3 });
+      tone({ type: 'triangle', f: 1320, d: 0.25, v: 0.07, delay: 0.06 });
+    },
+    // contre le butoir : bonk ! (et le fer qui vibre)
+    cartBonk() {
+      tone({ type: 'sine', f: 160, f2: 80, d: 0.25, v: 0.35 });
+      noise({ filter: 'lowpass', f: 900, d: 0.15, v: 0.25 });
+      tone({ type: 'triangle', f: 620, d: 0.4, v: 0.05, vib: 9, vibDepth: 12, delay: 0.03 });
+    },
+    // ça roule : tac-tac, sur les jointures des rails (k : sa vitesse, de 0 à 1)
+    cartRoll(k) {
+      for (let i = 0; i < 2; i++) noise({ filter: 'bandpass', f: 900 + k * 500, d: 0.03, v: 0.06 + k * 0.05, q: 4, delay: i * 0.07 });
+    },
+    // éjectée du wagonnet de la taupe : pop !
+    cartPop() {
+      tone({ type: 'sine', f: 300, f2: 900, d: 0.15, v: 0.15 });
+    },
+    // éblouie par la lampe : des petites clochettes qui scintillent
+    dazzle() {
+      for (let i = 0; i < 5; i++) tone({ type: 'sine', f: 1800 + i * 260, d: 0.12, v: 0.04, delay: i * 0.06 });
+    },
+    // un radeau trop enfoncé : ça grésille (k : de 0 à 1, plus fort quand il s'enfonce)
+    raftHiss(k) {
+      noise({ filter: 'highpass', f: 3000, d: 0.25, v: 0.03 + 0.05 * clamp(k, 0, 1), a: 0.04 });
+    },
+    // les bulles du poisson de lave qui va sauter : blop
+    fishBlop() {
+      tone({ type: 'sine', f: 220, f2: 520, d: 0.09, v: 0.1 });
+    },
+    // il jaillit de la lave : splotch !
+    fishLeap() {
+      noise({ filter: 'lowpass', f: 1200, f2: 400, d: 0.22, v: 0.28 });
+      tone({ type: 'sine', f: 260, f2: 600, d: 0.15, v: 0.1 });
+    },
+    // il replonge : plof
+    fishSplash() {
+      noise({ filter: 'lowpass', f: 900, f2: 300, d: 0.2, v: 0.22 });
+    },
+    // redevenu gentil : blop-blop tout content
+    fishHappy() {
+      tone({ type: 'sine', f: 520, f2: 880, d: 0.1, v: 0.1, delay: 0.05 });
+      tone({ type: 'sine', f: 880, f2: 1320, d: 0.12, v: 0.09, delay: 0.17 });
+    },
+    // le golem ronfle : rrrr… (tout grave, comme des cailloux qui roulent)
+    golemSnore() {
+      noise({ filter: 'lowpass', f: 260, d: 0.6, v: 0.12, a: 0.25 });
+      tone({ type: 'sawtooth', f: 55, f2: 48, d: 0.6, v: 0.04, vib: 14, vibDepth: 6 });
+    },
+    // il se réveille : un grognement de pierre qui monte
+    golemWake() {
+      noise({ filter: 'lowpass', f: 400, f2: 900, d: 0.5, v: 0.25 });
+      tone({ type: 'sawtooth', f: 70, f2: 140, d: 0.5, v: 0.07 });
+    },
+    // un pas de golem : boum
+    golemStep() {
+      tone({ type: 'sine', f: 90, f2: 50, d: 0.18, v: 0.25 });
+      noise({ filter: 'lowpass', f: 300, d: 0.1, v: 0.15 });
+    },
+    // il rit : ho ho ho (tout grave)
+    golemLaugh() {
+      for (let i = 0; i < 3; i++) tone({ type: 'sawtooth', f: 130, f2: 100, d: 0.14, v: 0.06, delay: i * 0.18 });
+    },
+    // redevenu gentil : un accord tout doux, comme une cloche de cristal
+    golemHappy() {
+      for (const [f, d] of [[660, 0], [830, 0.08], [990, 0.16]]) tone({ type: 'sine', f, d: 0.6, v: 0.07, delay: d });
+    },
+    // la taupe mineuse a vu Malice : « Hé ! » (une petite voix aiguë) et la lampe qui clignote (clic clic)
+    minerAlert() {
+      tone({ type: 'square', f: 880, f2: 1100, d: 0.1, v: 0.05 });
+      for (let i = 0; i < 3; i++) noise({ filter: 'highpass', f: 4000, d: 0.02, v: 0.08, delay: 0.12 + i * 0.1 });
+    },
+    // elle fonce : « Hop hop hop ! »
+    minerRush() {
+      for (let i = 0; i < 3; i++) tone({ type: 'square', f: 760 + i * 80, d: 0.06, v: 0.04, delay: i * 0.09 });
+    },
+    // redevenue gentille : un petit air de sifflet
+    minerHappy() {
+      tone({ type: 'sine', f: 1200, f2: 1600, d: 0.15, v: 0.08 });
+      tone({ type: 'sine', f: 1600, f2: 1400, d: 0.2, v: 0.07, delay: 0.16 });
+    },
+    // les fesses en feu : un petit bond, « aïe ! » (i : le premier ou le deuxième)
+    hotHop(i) {
+      tone({ type: 'triangle', f: 700 + (i || 0) * 120, f2: 1100 + (i || 0) * 120, d: 0.12, v: 0.08 });
+      noise({ filter: 'bandpass', f: 2000, d: 0.12, v: 0.06, q: 1 });
+    },
+    // elle boude : « hmpf ! » (un petit souffle par le nez)
+    sulk() {
+      noise({ filter: 'bandpass', f: 700, f2: 400, d: 0.18, v: 0.18, q: 1.2 });
+      tone({ type: 'sine', f: 300, f2: 220, d: 0.15, v: 0.06 });
     },
 
     // ---- Le Glacier Fumant ----
@@ -1032,6 +1244,74 @@ const Sound = (() => {
     goldFeather() { arp([1047, 1319, 1568, 2093, 2637], { type: 'sine', d: 0.4, v: 0.07, gap: 0.08 }); },
     // un grand coup de vent (le nid abîmé, le dessin qui s'envole)
     gust() { noise({ filter: 'bandpass', f: 400, f2: 1600, d: 1.2, v: 0.16, q: 0.8, a: 0.15 }); },
+
+    // ---- Le Professeur Fumerolle (le boss du Cœur du Volcan) ----
+    // un sifflet de locomotive : tchouuu ! (ses ailes se déplient, sa chaudière crache, la pince à vapeur arrive)
+    fumeWhistle() {
+      tone({ type: 'sine', f: 740, d: 0.55, v: 0.07, a: 0.04, vib: 7, vibDepth: 6 });
+      tone({ type: 'sine', f: 932, d: 0.55, v: 0.05, a: 0.04, vib: 7, vibDepth: 6 });
+      noise({ filter: 'highpass', f: 2400, d: 0.5, v: 0.06, a: 0.03 });
+    },
+    // du caramel dans son tuyau : kof ! kof ! (un tuyau qui tousse)
+    fumeCough() {
+      for (let i = 0; i < 2; i++) {
+        noise({ filter: 'bandpass', f: 500, f2: 220, d: 0.16, v: 0.2, q: 1.2, delay: i * 0.24 });
+        tone({ type: 'triangle', f: 160, f2: 90, d: 0.12, v: 0.1, delay: i * 0.24 });
+      }
+    },
+    // ses robots sautent : boing ! (un ressort de métal)
+    fumeBoing() { tone({ type: 'square', f: 300, f2: 700, d: 0.18, v: 0.05, vib: 30, vibDepth: 40 }); },
+    // un robot tombe, ou la boule de robots : clang !
+    fumeClang() {
+      tone({ type: 'square', f: 880, f2: 820, d: 0.3, v: 0.05 });
+      tone({ type: 'triangle', f: 1310, d: 0.25, v: 0.05 });
+      noise({ filter: 'highpass', f: 3000, d: 0.12, v: 0.1 });
+    },
+    // ils s'emmêlent : bing, bang, boing, en tournant
+    fumeTangle() {
+      for (let i = 0; i < 6; i++) tone({ type: i % 2 ? 'square' : 'triangle', f: 400 + ((i * 3) % 5) * 120, f2: 300, d: 0.12, v: 0.05, delay: i * 0.18 });
+    },
+    // on tire la poignée de la cage : dring ! et la chaîne qui descend d'un cran : clac
+    fumePull() {
+      tone({ type: 'sine', f: 1760, d: 0.3, v: 0.07 });
+      tone({ type: 'sine', f: 2217, d: 0.3, v: 0.05, delay: 0.05 });
+      for (let i = 0; i < 4; i++) tone({ type: 'square', f: 220 - i * 15, d: 0.04, v: 0.05, delay: 0.15 + i * 0.07 });
+    },
+    // il remonte sa cage d'un cran : la manivelle
+    fumeWinch() { for (let i = 0; i < 5; i++) tone({ type: 'square', f: 180 + i * 25, d: 0.04, v: 0.05, delay: i * 0.08 }); },
+    // la cage se pose sur l'île : ding !
+    fumeLand() {
+      tone({ type: 'sine', f: 1047, d: 1.2, v: 0.1 });
+      tone({ type: 'sine', f: 2093, d: 0.6, v: 0.04 });
+      noise({ filter: 'lowpass', f: 500, d: 0.3, v: 0.2 });
+    },
+    // sa grande chaudière gronde (elle va cracher)
+    fumeBoiler() {
+      noise({ filter: 'lowpass', f: 260, f2: 160, d: 0.9, v: 0.22, a: 0.1 });
+      tone({ type: 'sawtooth', f: 70, f2: 90, d: 0.8, v: 0.04, a: 0.1 });
+    },
+    // une boule de suie tombe : pouf !
+    fumeSoot() { noise({ filter: 'lowpass', f: 900, f2: 200, d: 0.35, v: 0.24 }); },
+    // il ouvre la cage : clic, et un petit air tout content
+    fumeOpen() {
+      tone({ type: 'square', f: 1500, d: 0.04, v: 0.06 });
+      arp([523, 659, 784, 1047, 1319], { type: 'triangle', d: 0.16, v: 0.12, gap: 0.09 });
+    },
+    // le bébé oiseau, dans sa cage, chante un bout de sa chanson triste (le i-ième, sifflé ; k : de plus en plus fort, à
+    // mesure que la cage descend) : les mêmes notes que le début de 'chanson-triste'
+    fumeSadPhrase(i, k = 1) {
+      const P = [[880, 1047, 988, 880, 659], [698, 659, 587, 523, 494], [880, 1047, 988, 880, 659, 698, 659], [587, 494, 523, 494, 440]][i % 4];
+      P.forEach((f, j) => {
+        const last = j === P.length - 1;
+        tone({ type: 'sine', f, d: last ? 0.6 : 0.28, v: 0.075 * k, a: 0.03, vib: 6, vibDepth: last ? 8 : 4, delay: j * 0.3 });
+      });
+    },
+    // les invités disent bravo : un petit « ta-da » chacun, de plus en plus haut
+    fumeBravo(i) {
+      const f = [523, 587, 659, 698, 784, 880, 988][i % 7];
+      tone({ type: 'triangle', f, d: 0.18, v: 0.1 });
+      tone({ type: 'triangle', f: f * 1.5, d: 0.3, v: 0.08, delay: 0.1 });
+    },
   };
 
   // ---------- Instruments ----------
@@ -1061,6 +1341,8 @@ const Sound = (() => {
     brass: { w: 'sawtooth', a: 0.025, d: 0.25, s: 0.8, r: 0.06, det: 8, f: { f0: 500, f1: 2400, t: 0.06, sus: 1600 } },
     organ: { w: 'organ', a: 0.01, s: 1, r: 0.06 },
     strings: { w: 'sawtooth', a: 0.25, s: 0.9, r: 0.35, det: 16, f: 1700, vib: [5, 5, 0.3] },
+    // piano : une corde frappée, qui sonne longtemps en s'éteignant (le Piano de Basalte)
+    piano: { w: 'triangle', a: 0.002, d: 0.6, s: 0.15, r: 0.25, f: 2800, p: [[2, 0.4, 0.3], [3, 0.14, 0.1], [4, 0.07, 0.05]] },
     // célesta : petite cloche douce (la grotte)
     celesta: { w: 'sine', a: 0.002, d: 0.7, s: 0, ring: true, r: 0.1, p: [[2, 0.3, 0.15], [4, 0.12, 0.05]] },
     // flûte de pan : souffle doux avec un vibrato lent (les nuages)
@@ -1249,6 +1531,15 @@ const Sound = (() => {
       tracks: [
         { w: 'celesta', v: 0.2, n: 'C5 - C5 - C5 - D5 - | E5 - - - D5 - - - | C5 - E5 - D5 - D5 - | C5 - - - - - - -' },
         { w: 'harp', v: 0.09, n: 'C3 G3 E4 G3 C3 G3 E4 G3 | C3 G3 E4 G3 G2 D3 B3 D3 | C3 G3 E4 G3 G2 D3 B3 D3 | C3 G3 E4 G3 C4 - - -' },
+      ],
+    },
+    // la chanson triste du bébé oiseau, dans sa cage, au bout du combat contre le Professeur Fumerolle : en la mineur,
+    // tout doucement, sifflée (comme un oiseau), avec la harpe en dessous ; elle dit qu'il veut rentrer chez lui
+    'chanson-triste': {
+      bpm: 96, once: true,
+      tracks: [
+        { w: 'whistle', v: 0.1, n: 'A5 - C6 - B5 - A5 - | E5 - - - - - . . | F5 - E5 - D5 - C5 - | B4 - - - - - . . | A5 - C6 - B5 - A5 - | E5 - - - F5 - E5 - | D5 - B4 - C5 - B4 - | A4 - - - - - - -' },
+        { w: 'harp', v: 0.08, n: 'A2 E3 A3 C4 A2 E3 A3 C4 | E2 B2 E3 G3 E2 B2 E3 G3 | D3 A3 D4 F4 D3 A3 D4 F4 | E2 B2 E3 G#3 E2 B2 E3 G#3 | A2 E3 A3 C4 A2 E3 A3 C4 | E2 B2 E3 G3 E2 B2 E3 G3 | D3 A3 D4 F4 E2 B2 E3 G#3 | A2 E3 A3 C4 A3 - - -' },
       ],
     },
     clear: {

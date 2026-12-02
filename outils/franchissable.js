@@ -2,6 +2,7 @@
 // Vérifie qu'un niveau est franchissable :
 //   node outils/franchissable.js <numéro du niveau dans LEVELS> [easy|full|kid] [première colonne, dernière colonne]
 //                                [from=colonne,rangée] [goal=colonne,rangée] [mill=secondes] [path=fichier]
+//                                [bulle | bulle=secondes] [sansbulle] [autres]
 //
 // Il simule les sauts de Malice (en marchant, sans courir) depuis chaque endroit où elle peut se tenir, et dit :
 // si l'arrivée est atteinte, quels objets sont hors d'atteinte, et s'il y a des culs-de-sac (des endroits d'où l'on
@@ -17,6 +18,10 @@
 //   from=colonne,rangée : part d'ailleurs ; goal=colonne,rangée : vise une autre arrivée (pour vérifier un morceau) ;
 //   mill=secondes : le temps d'un tour de moulin (7 par défaut, comme en Gentil : voir millTurn dans DIFFS) ;
 //   path=fichier : écrit le chemin trouvé (pour le rejouer dans le vrai jeu).
+//   bulle : Malice a la Bulle de Savon (son badge ; c'est déjà le cas dans son stage, le Défi de la Bulle) ; bulle=secondes :
+//         combien de temps dure la bulle (3,2 par défaut, comme en Difficile : la plus courte, pour garder de la marge ;
+//         voir bulleTime dans DIFFS) ; sansbulle : pas de bulle, même dans son stage ;
+//   autres : comme les autres personnages (sans badge) : avec les cases en plus de "sansBadges", et sans bulle.
 //
 // CE QU'IL CONNAÎT
 //   le sol, les briques, les blocs lutins, les plateformes - = z, la lave, les ronces, l'eau, les nénuphars ;
@@ -31,15 +36,49 @@
 //   la glace + : on y saute avec un peu plus d'élan, qu'on garde en l'air ; en s'y posant avec de l'élan, on dérape
 //     en freinant (jusqu'au bord, parfois : on tombe alors avec ce qui reste d'élan) ;
 //   les éboulis > ("glissades") : on glisse jusqu'en bas sans pouvoir s'arrêter (plus ou moins vite), on saute en
-//     gardant son élan, un rocher arrête, un trou fait tomber.
+//     gardant son élan, un rocher arrête, un trou fait tomber ;
+//   la Mine d'Obsidienne : les rails : (comme une planche), l'obsidienne 8 (solide) et les faux murs 7 (on passe à
+//     travers), les poissons de lave 2 (comptés comme de la lave), les radeaux de pierre 6 (comme une planche, mais on
+//     en saute un peu plus bas : ils se sont enfoncés ; on ne s'y pose pas tout au bord), et les wagonnets 5 : on n'y
+//     monte qu'à leur gare (en tombant dedans), on s'y laisse emporter jusqu'au butoir (et de là, il nous ramène à la
+//     gare), et on en saute à leur vitesse, en gardant son élan en l'air : le wagonnet la lance haut (CART.hop, un saut
+//     toujours entier, même pour une enfant qui lâche le bouton tout de suite) ; juste avant les traverses jaunes, on
+//     ne saute pas (le jeu garde le saut pour elles, voir Wagon.jumpCheck) ;
+//   le Piano de Basalte : les touches de basalte 9 (chacune est une planche qui bouge : on se laisse emporter, on en
+//     saute, on y retombe, et ses côtés sont des murs). En « vague », toutes les touches d'un piano vont au même rythme
+//     (on suit leur mouvement pendant le saut, comme les planches) ; depuis le sol, on attend le bon moment. Une touche
+//     qui dort n'est là où elle monte qu'une fois réveillée par une note atteinte (« monte » : la touche d'avant ;
+//     « écho » : une voix de la même note ; le pont de l'« accord » : les trois touches de l'accord, sans vérifier qu'on
+//     les joue assez vite), et elle ne bouge pas pendant un saut (elle attend keyUp secondes). L'« ascenseur » monte
+//     avec Malice dessus, et on ne s'y pose que tout en bas. Celles qui restent en bas (la première de « monte », les
+//     voix, l'accord, « fixe ») sont du sol. Les portes de basalte / sont des murs, jusqu'à ce que toutes les notes de
+//     l'air de leur piano soient atteintes (il ne vérifie pas qu'on peut les jouer dans l'ordre : outils/rejoue.js joue
+//     l'air dans le vrai jeu) ; le compte rendu dit, pour chacune, si elle s'ouvre.
+//   la Bulle de Savon (avec « bulle », ou dans son stage) : depuis chaque endroit où elle se tient, elle fait une bulle,
+//     qui monte de BULLE.lift et qu'elle pousse vers une colonne (jusqu'à 10 de chaque côté) ; arrivée au-dessus de
+//     cette colonne (ou bien, encore au-dessus, quand la bulle ne monte plus), elle la fait éclater (B) ou en saute ; ou
+//     elle attend qu'elle éclate toute seule. Dedans, la lave ne brûle pas ; les ronces, l'eau et la vapeur la font
+//     éclater (un chemin qui y passe ne compte pas). Seulement depuis le sol (pas en l'air, ni d'une planche qui bouge) ;
+//   la Chambre du Magma : les tuyaux de vapeur $ (le tuyau est solide) : la vapeur d'un tuyau du sol porte Malice jusqu'à
+//     son nuage, en haut du jet, où l'on se tient comme sur une planche. On suppose qu'on attend qu'il souffle : on y
+//     monte depuis le tuyau, ou en sautant (ou en tombant) dans sa vapeur, n'importe où, et on en saute, ou on en descend
+//     par un bord. Les vannes ? sont solides ; un tuyau qu'une vanne ouvre (« vanne : ouvre ») ne souffle qu'une fois la
+//     vanne atteinte (on se tient dessus) ; celui qu'une vanne ferme, on suppose qu'on s'en sert avant. Les tuyaux du
+//     plafond qui soufflent sans s'arrêter (« toujours ») poussent Malice vers le bas, comme Player.update, jusqu'à ce que
+//     la vanne qui les ferme soit atteinte. Un bassin de lave que des vannes vident (« vidange ») est de la lave jusqu'à
+//     ce que toutes ses vannes soient atteintes (il ne vérifie pas l'ordre ; le chemin écrit passe par elles dans
+//     l'ordre). Les roues à aubes sont des moulins.
 //   Ces modèles ont été comparés au vrai moteur, saut par saut (mode full, difficulté Gentil) : ils tombent juste,
 //   sauf quand ça se joue à un pixel près (le bord d'un champignon ou d'une plaque de glace).
 //
 // CE QU'IL NE CONNAÎT PAS (il le rappelle à chaque fois, sur la ligne « non modélisé dans ce niveau »)
-//   les ennemis (ni pour se faire mal, ni pour rebondir dessus), les stalactites, les boss ;
+//   les ennemis (ni pour se faire mal, ni pour rebondir dessus ; les braises qui sautillent ; aussi), les stalactites,
+//     les boss ;
 //   tout ce qui dépend du moment : les éclairs ("storms"), le vent ("winds"), l'eau qui monte ("crue"), les pierres de
-//     lave ("volcan"), les paratonnerres z qui grésillent, les nénuphars c qui coulent (comptés comme solides) ;
-//   les badges et les pouvoirs (la course, le super saut, la roulade, la moustache-grappin @, les bouchons %) ;
+//     lave ("volcan"), les paratonnerres z qui grésillent, les nénuphars c qui coulent (comptés comme solides), les
+//     tuyaux de vapeur du plafond qui soufflent à leur rythme (comptés comme éteints : on attend qu'ils se taisent) ;
+//   les badges et les pouvoirs (la course, le super saut, la roulade, la moustache-grappin @, les bouchons %), sauf la
+//     bulle de savon ;
 //   la bave des escargots, la boue et le chocolat où l'on s'enfonce (comptés comme de la lave) ;
 //   après un rebond ou une liane, le rythme des planches qui bougent (on suppose de nouveau qu'elles sont là où il
 //     faut) ; les lianes qui se balancent un peu toutes seules (en easy, on compte qu'elles penchent du mauvais côté) ;
@@ -60,6 +99,7 @@ const option = (name) => { const a = args.find((s) => s.startsWith(name + '='));
 const pair = (name) => { const v = option(name); return v ? v.split(',').map(Number) : null; };
 const plain = args.filter((s) => !s.includes('='));
 const levelIndex = +plain[0];
+const others = plain.includes('autres');
 const mode = ['easy', 'full', 'kid'].find((m) => plain.includes(m)) || 'easy';
 const [show0, show1] = plain.slice(1).filter((s) => /^\d+$/.test(s)).map(Number);
 
@@ -96,7 +136,20 @@ const ICE = { acc: 650, dec: 300, turn: 760 * K.brake, top: 1.1, airAcc: 1100, a
 const VINE = { min: 40, push: 720 * K.push, damp: 0.2, max: 1.15, jump: 900 * K.jump, wait: 0.5, hold: 0.14 };
 const MILL = { r: 160, hang: 10, plankW: 96, turn: +(option('mill') || 7), steps: 40 };
 const PLATFORM = { w: 3 * T, range: 3 * T, period: 4.6, steps: 7 };
+// la Mine d'Obsidienne : les wagonnets (comme CART dans js/entities.js) ; un radeau de pierre s'enfonce quand on est
+// dessus (sink : de combien plus bas on compte qu'elle saute ; en vrai, de 0 à 16 pixels, selon le temps qu'elle y passe)
+const CART = { w: 64, speed: 600, acc: 1000, bed: 16, air: 320, hop: 1200, zone: 110 };
+CART.hopT = (2 * CART.hop) / G;
+const RAFT_SINK = { kid: 12, easy: 10, full: 4 }[mode];
+// le Piano de Basalte : une touche plus haute que ses pieds de moins de step pixels, on y monte en marchant (comme KEY
+// dans js/entities.js)
+const KEY = { step: 8 };
 
+// la Bulle de Savon (comme BULLE dans js/entities.js) ; dur : combien de temps elle dure (bulle=secondes)
+// (calm : B ne la fait pas éclater pendant ses calm premières secondes)
+const BULLE = { rise: 130, ease: 30, lift: 240, speed: 140 * K.run, acc: 420, dec: 260, climb: 520, reach: 10, top: 24, calm: 0.4 };
+const bulleOpt = plain.includes('bulle') ? '3.2' : option('bulle');
+const BUL = !others && !plain.includes('sansbulle') && (lv.badge === 'bulle' || bulleOpt !== null) ? { dur: +(bulleOpt || 3.2) } : null;
 const approach = (v, target, step) => (v < target ? Math.min(target, v + step) : Math.max(target, v - step));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -107,14 +160,110 @@ const rows = lv.map.length, cols = lv.map[0].length;
 const errs = [];
 lv.map.forEach((row, r) => { if (row.length !== cols) errs.push(`ligne ${r} : ${row.length} colonnes au lieu de ${cols}`); });
 const grid = lv.map.map((row) => row.split(''));
+// (les autres personnages : les cases en plus de "sansBadges", comme World)
+if (others && lv.sansBadges) for (const [r, c, str] of lv.sansBadges.add || []) for (let i = 0; i < str.length; i++) grid[r][c + i] = str[i];
+// (la Mine d'Obsidienne : un poisson de lave nage dans la lave ; un wagonnet est sur ses rails, la case du dessous)
+const carts = [];
+grid.forEach((row, r) => row.forEach((ch, c) => {
+  if (ch === '2') row[c] = '~';
+  if (ch === '5') { row[c] = '.'; carts.push({ c, r: r + 1 }); }
+}));
+// (le Piano de Basalte : chaque suite de 9 les uns sous les autres est le chemin du dessus d'une touche ; côte à côte, avec
+// le même chemin, c'est la même touche ; comme World.findKeys)
+const keyRuns = [];
+for (let c = 0; c < cols; c++) {
+  for (let r = 0; r < rows; r++) {
+    if (grid[r][c] !== '9' || (r > 0 && grid[r - 1][c] === '9')) continue;
+    let r1 = r;
+    while (r1 + 1 < rows && grid[r1 + 1][c] === '9') r1++;
+    const prev = keyRuns.find((q) => q.c1 === c - 1 && q.r0 === r && q.r1 === r1);
+    if (prev) prev.c1 = c; else keyRuns.push({ c0: c, c1: c, r0: r, r1 });
+  }
+}
+grid.forEach((row) => row.forEach((ch, c) => { if (ch === '9') row[c] = '.'; }));
+const NOTE_PC = { do: 0, re: 2, 'ré': 2, mi: 4, fa: 5, sol: 7, la: 9, si: 11 };
+const noteOf = (s) => (NOTE_PC[s.toLowerCase()] || 0) + (s !== s.toLowerCase() ? 12 : 0);
+// (kind : sa façon de jouer, comme Piano dans js/entities.js ; still : combien de premières touches restent en bas)
+const pianoKind = (d) => (d.monte ? 'monte' : d.echo ? 'echo' : d.accord ? 'accord' : d.ascenseur ? 'ascenseur' : d.fixe ? 'fixe' : 'vague');
+const pianos = (lv.pianos || []).map((d, g) => ({
+  g, c0: d.c0, c1: d.c1, periode: d.periode || 4, decalage: d.decalage === undefined ? 0.5 : d.decalage, kind: pianoKind(d),
+  still: { monte: 1, echo: d.echo || 0, accord: 3, fixe: Infinity }[pianoKind(d)] || 0,
+  notes: (d.notes || 'do ré mi fa sol la si DO RÉ MI FA SOL LA SI').split(/\s+/).filter(Boolean).map(noteOf),
+  air: d.air ? d.air.split(/\s+/).filter(Boolean).map(noteOf) : null, keys: [],
+}));
+keyRuns.sort((a, b) => a.c0 - b.c0).forEach((q) => {
+  let pn = pianos.find((p) => q.c0 >= p.c0 && q.c0 <= p.c1);
+  if (!pn) {
+    pn = pianos.find((p) => p.other);
+    if (!pn) pianos.push(pn = { g: pianos.length, other: true, periode: 4, decalage: 0.5, kind: 'vague', still: 0, notes: [0, 2, 4, 5, 7, 9, 11, 12], air: null, keys: [] });
+  }
+  q.piano = pn;
+  q.i = pn.keys.length;
+  q.note = pn.notes[q.i % pn.notes.length];
+  // (wave : elle fait la vague ; fixed : elle reste en bas, comme du sol ; lift : l'ascenseur ; sleeper : elle dort, et
+  // une note la fait monter)
+  q.wave = pn.kind === 'vague';
+  q.fixed = !q.wave && q.i < pn.still;
+  q.lift = pn.kind === 'ascenseur';
+  q.sleeper = !q.wave && !q.fixed && !q.lift;
+  pn.keys.push(q);
+});
+// (les pianos qui ont un air et une porte qui chante : voir le compte rendu)
+for (const pn of pianos) pn.door = !!pn.air && grid.some((row) => row.slice(Math.max(0, pn.c0), pn.c1 + 1).includes('/'));
 // (hors de la carte : des murs sur les côtés, du ciel au-dessus, et en dessous le vide, ou la terre d'un terrier)
 const at = (c, r) => (r < 0 ? '.' : r >= rows ? (lv.terrier ? '#' : ' ') : c < 0 || c >= cols ? '#' : grid[r][c] || '.');
-const SOLID = '#BMLFKCSu+';
+// (8 : l'obsidienne du labyrinthe, solide ; 7 : un faux mur, on passe à travers ; : les rails et 6 un radeau de pierre,
+// sur lesquels on se tient comme sur une planche)
+// (/ : une porte de basalte, fermée ; $ : un tuyau de vapeur ; ? : une vanne)
+const SOLID = '#BMLFKCSu+8/$?';
 const LUTIN = 'LKFCS';
 const solid = (c, r) => SOLID.includes(at(c, r));
-const ledge = (c, r) => '-=ncz'.includes(at(c, r));
+const ledge = (c, r) => '-=ncz:6'.includes(at(c, r));
 const floor = (c, r) => solid(c, r) || ledge(c, r);
 const id = (c, r) => r * cols + c;
+// La Chambre du Magma : chaque suite de $ les uns sous les autres est un jet de vapeur (côte à côte, avec le même chemin :
+// un seul jet, plus large), comme World.findJets. Le tuyau (le $ posé sur la roche, ou accroché au plafond) reste solide ;
+// le chemin de la vapeur est du vide. Les jets qui montent : { x0, x1, topY (le dessus de leur nuage), pipeY (le dessus du
+// tuyau), group } ; leur groupe (le tableau, "vapeurs") : open (ils soufflent ; « vanne : ouvre » : pas encore), valves.
+const STEAM_EDGE = 10, STEAM_PUSH = 620, STEAM_PUSH_ACC = 7000;
+// (closed : la vanne qui les ferme est atteinte)
+const steamGroups = (lv.vapeurs || []).map((d) => ({ c0: d.c0, c1: d.c1, vanne: d.vanne || null, toujours: !!d.toujours, open: d.vanne !== 'ouvre', closed: false, valves: [] }));
+const steamOther = { c0: 0, c1: cols - 1, vanne: null, open: true, valves: [] };
+const steamGroup = (c) => steamGroups.find((g) => c >= g.c0 && c <= g.c1) || steamOther;
+// (les bassins de lave que des vannes vident, comme Drain : vides quand toutes leurs vannes sont atteintes)
+const drains = (lv.vidanges || []).map((d) => ({ bassin: d.bassin, vannes: d.vannes, empty: false }));
+const drainValve = (c, r) => drains.some((d) => d.vannes.some(([vc, vr]) => vc === c && vr === r));
+const jets = [];
+const downJets = [];
+{
+  const runs = [];
+  for (let c = 0; c < cols; c++) {
+    for (let r = 0; r < rows; r++) {
+      if (grid[r][c] !== '$' || (r > 0 && grid[r - 1][c] === '$')) continue;
+      let r1 = r;
+      while (r1 + 1 < rows && grid[r1 + 1][c] === '$') r1++;
+      const prev = runs.find((q) => q.c1 === c - 1 && q.r0 === r && q.r1 === r1);
+      if (prev) prev.c1 = c;
+      else runs.push({ c0: c, c1: c, r0: r, r1, up: solid(c, r1 + 1) || !solid(c, r - 1) });
+    }
+  }
+  for (const q of runs) {
+    const pipe = q.up ? q.r1 : q.r0;
+    for (let c = q.c0; c <= q.c1; c++) for (let r = q.r0; r <= q.r1; r++) if (r !== pipe) grid[r][c] = '.';
+    if (q.up) jets.push({ c0: q.c0, c1: q.c1, x0: q.c0 * T, x1: (q.c1 + 1) * T, topY: q.r0 * T, pipeY: q.r1 * T, pipeR: q.r1, group: steamGroup(q.c0) });
+    else downJets.push({ c0: q.c0, c1: q.c1, x0: q.c0 * T, x1: (q.c1 + 1) * T, pipeY: (q.r0 + 1) * T, botY: (q.r1 + 1) * T, group: steamGroup(q.c0) });
+  }
+  grid.forEach((row, r) => row.forEach((ch, c) => { if (ch === '?' && !drainValve(c, r)) steamGroup(c).valves.push([c, r]); }));
+}
+// Un radeau de pierre (les 6 côte à côte) est un peu moins large que ses cases (3 pixels de chaque côté), et on ne s'y
+// pose qu'en le chevauchant d'au moins 3 pixels (comme Player.checkPlatforms) : 6 pixels depuis le bord de ses cases.
+function raftOk(x, c, r) {
+  if (at(c, r) !== '6') return true;
+  let a = c, b = c;
+  while (at(a - 1, r) === '6') a--;
+  while (at(b + 1, r) === '6') b++;
+  return x + W > a * T + 6 && x < (b + 1) * T - 6;
+}
 const boxSolid = (x, y) => {
   for (let r = Math.floor(y / T); r <= Math.floor((y + H - 0.01) / T); r++) {
     for (let c = Math.floor(x / T); c <= Math.floor((x + W - 0.01) / T); c++) if (solid(c, r)) return true;
@@ -130,7 +279,8 @@ function hurt(x, y) {
   for (let r = r0; r <= r1; r++) {
     for (let c = c0; c <= c1; c++) {
       const ch = at(c, r);
-      if (ch === '~' && y + H > r * T + (at(c, r - 1) === '~' ? 0 : 20)) return true;
+      // (à côté d'un radeau, sous son dessus : la lave)
+      if ((ch === '~' || ch === '6') && y + H > r * T + (at(c, r - 1) === '~' ? 0 : 20)) return true;
       if (ch === '_' && y + H > r * T + 14) return true;
       if (ch === '^' && y + H > r * T + 16) return true;
       if (ch === 'v' && y < r * T + 34) return true;
@@ -281,7 +431,101 @@ for (let r = 0; r < rows; r++) {
     }
   }
 }
+// Les wagonnets (la Mine d'Obsidienne, comme Wagon dans js/entities.js) : chacun roule sur ses rails, de sa gare
+// jusqu'au butoir. Il ne roule que quand Malice est dedans : on n'y monte qu'à sa gare (j = 0 : board), on s'y laisse
+// emporter jusqu'au butoir, d'où il nous ramène à la gare. Un endroit toutes les demi-cases ; v : sa vitesse à cet
+// endroit (il accélère depuis la gare) : en sautant, on part à cette vitesse, et on garde son élan en l'air.
+carts.forEach((cart, k) => {
+  let a = cart.c, b = cart.c;
+  while (at(a - 1, cart.r) === ':') a--;
+  while (at(b + 1, cart.r) === ':') b++;
+  const x0 = a * T, x1 = (b + 1) * T;
+  // (au bout, le vide ? comme Wagon.gapAfter)
+  const gap = !floor(b + 1, cart.r) && !floor(b + 1, cart.r + 1) && !solid(b + 1, cart.r - 1);
+  const home = clamp(cart.c * T + T / 2 - CART.w / 2, x0 + 4, x1 - CART.w - 4);
+  const end = Math.max(home, x1 - CART.w - 4);
+  const y = cart.r * T - CART.bed;
+  const base = movers.length;
+  const n = Math.max(1, Math.ceil((end - home) / (T / 2)));
+  const carrier = { kind: 'cart', src: [cart.c, cart.r - 1], rhythm: 'cart' + k, w: CART.w, x1, gap };
+  for (let j = 0; j <= n; j++) {
+    const x = home + ((end - home) * j) / n;
+    const v = Math.min(CART.speed, Math.sqrt(2 * CART.acc * (x - home)));
+    movers.push({ i: base + j, j, kind: 'cart', src: carrier.src, x, y, w: CART.w, carrier, clocks: [0], next: [j < n ? base + j + 1 : base], v, board: j === 0 });
+  }
+});
 const PERIOD = { mill: MILL.turn, platform: PLATFORM.period };
+// Le nuage de vapeur en haut d'un jet qui monte : une planche qui ne bouge pas (on s'y laisse porter depuis son tuyau,
+// ou depuis n'importe où dans sa vapeur : voir sim).
+const jetOnPipe = new Map();
+jets.forEach((J, k) => {
+  J.mover = movers.length;
+  const rhythm = 'steam' + k;
+  PERIOD[rhythm] = Infinity;
+  const carrier = { kind: 'steam', src: [J.c0, J.topY / T], rhythm, w: J.x1 - J.x0, jet: J };
+  movers.push({ i: J.mover, j: 0, kind: 'steam', src: carrier.src, x: J.x0, y: J.topY, w: J.x1 - J.x0, carrier, clocks: [0], next: [], jet: J });
+  for (let c = J.c0; c <= J.c1; c++) jetOnPipe.set(id(c, J.pipeR - 1), J);
+});
+// Les touches de basalte (le Piano de Basalte, comme BasaltKey dans js/entities.js) : un endroit tous les 12 pixels de
+// leur chemin. En « vague », l'horloge de leur piano (clock, de 0 à 1 : un aller-retour) dit où elles sont toutes :
+// la touche i est en haut quand clock - i × decalage / periode vaut un demi. Les autres (« monte », « écho », le pont de
+// l'« accord », l'« ascenseur »), clock dit seulement leur hauteur (de 0, en bas, à 1, en haut) : elles ne bougent pas
+// pendant un saut. Celles qui dorment n'y sont qu'une fois réveillées (voir unlocked) ; l'ascenseur ne monte qu'avec
+// Malice dessus (d'ailleurs, on ne s'y pose que tout en bas). Celles qui restent en bas sont du sol.
+const keyTops = new Map(); // (une case du dessus d'une touche tout en bas, au ras de la roche : son endroit le plus bas)
+const keyCarriers = [];
+keyRuns.forEach((K) => {
+  const pn = K.piano;
+  // (la première de « monte », les voix de « écho », l'accord, « fixe » : elles restent en bas, au ras de la roche, comme
+  // du sol)
+  if (K.fixed) return;
+  const yLow = (K.r1 + 1) * T, range = yLow - K.r0 * T, w = (K.c1 - K.c0 + 1) * T;
+  const steps = Math.max(2, Math.round(range / 12) + 1);
+  const base = movers.length;
+  const wave = K.wave;
+  const ph = wave ? (K.i * pn.decalage) / pn.periode : 0;
+  const lvl = (clock) => (wave ? (1 - Math.cos((clock - ph) * 2 * Math.PI)) / 2 : clamp(clock, 0, 1));
+  const place = (clock) => ({ x: K.c0 * T, y: yLow - range * lvl(clock) });
+  const rhythm = wave ? 'piano' + pn.g : 'monte' + base;
+  if (!wave) PERIOD[rhythm] = Infinity; else PERIOD[rhythm] = pn.periode;
+  const carrier = { kind: 'key', src: [K.c0, K.r0], rhythm, w, key: K, at: (clock) => Object.assign(place(clock), { i: base + Math.round(lvl(clock) * (steps - 1)) }) };
+  K.carrier = carrier;
+  keyCarriers.push(carrier);
+  K.base = base;
+  K.steps = steps;
+  carriers.push(carrier);
+  for (let j = 0; j < steps; j++) {
+    const k = j / (steps - 1);
+    let clocks;
+    if (wave) {
+      const go = Math.acos(1 - 2 * k) / (2 * Math.PI) + ph;
+      clocks = j === 0 || j === steps - 1 ? [go] : [go, 2 * ph + 1 - go];
+    } else clocks = [k];
+    // (l'ascenseur ne redescend pas avec Malice dessus)
+    const next = (K.lift ? [j + 1] : [j - 1, j + 1]).filter((q) => q >= 0 && q < steps).map((q) => base + q);
+    movers.push({ i: base + j, j, kind: 'key', src: carrier.src, x: K.c0 * T, y: yLow - range * k, w, carrier, clocks, next, low: j === 0 });
+  }
+  for (let c = K.c0; c <= K.c1; c++) keyTops.set(c + ',' + K.r1, base);
+});
+// (une touche est-elle atteinte ? sa planche, ou, pour une touche qui reste en bas, le dessus de sa roche)
+const keyReached = (K) => {
+  if (!K) return true;
+  if (K.carrier) { for (let j = 0; j < K.steps; j++) if (reach.has(MBASE + K.base + j)) return true; return false; }
+  for (let c = K.c0; c <= K.c1; c++) if (reach.has(id(c, K.r1))) return true;
+  return false;
+};
+// (unlocked : les touches qui dorment et qu'une note atteinte réveille, et les portes ouvertes, d'un passage
+// d'exploration au suivant : « monte », la touche d'avant ; « écho », une voix de la même note ; le pont de
+// l'« accord », les trois touches de l'accord (il ne vérifie pas qu'on les joue assez vite))
+const unlocked = new Set();
+const keyReady = (m) => m.kind !== 'key' || !m.carrier.key.sleeper || unlocked.has(m.carrier.key);
+const wakes = (K) => {
+  const pn = K.piano;
+  if (pn.kind === 'monte') return keyReached(pn.keys[K.i - 1]);
+  if (pn.kind === 'echo') return pn.keys.some((V) => V.i < pn.still && V.note === K.note && keyReached(V));
+  if (pn.kind === 'accord') return pn.keys.slice(0, pn.still).every(keyReached);
+  return true;
+};
 
 // ---------------------------------------------------------------------
 //  Les lianes : elles pendent du haut de la première case J (comme Vine.catchAt ; les mains de Malice sont tout
@@ -326,12 +570,16 @@ function steer(vx, dir, s) {
   const against = dir && Math.sign(vx) === -dir;
   // l'image où elle saute, elle a encore les pieds par terre : sur les éboulis, sur la glace, sur le sol
   if (s.ground) {
+    // (d'un wagonnet : elle part à sa vitesse)
+    if (s.air === 'cart') { s.ground = false; return vx; }
     s.ground = false;
     if (s.air === 'slide') return approach(vx, slideSpeed(s.k, dir), SLIDE.acc * DT);
     if (s.air === 'ice') return approach(vx, dir * RUN * ICE.top, (!dir ? ICE.dec : against ? ICE.turn : ICE.acc) * DT);
     return approach(vx, dir * RUN, (dir ? GROUND.acc : GROUND.dec) * (against ? 1.6 : 1) * DT);
   }
   if (s.air === 'slide' && Math.abs(vx) > REAL_RUN * 0.7) return dir ? approach(vx, slideSpeed(s.k, dir), SLIDE.air * DT) : vx;
+  // (sautée d'un wagonnet qui roule : elle garde son élan, ← et → le changent un peu)
+  if (s.air === 'cart' && Math.abs(vx) > REAL_RUN * 0.7) return dir ? approach(vx, dir * Math.max(CART.speed, Math.abs(vx)), CART.air * DT) : vx;
   if (s.boost > 0 && Math.abs(vx) > RUN && (dir === 0 || dir === Math.sign(vx))) {
     s.boost -= DT;
     return approach(vx, Math.sign(vx) * RUN, 260 * DT);
@@ -347,21 +595,42 @@ function sim(x, y, plan, touched) {
   // (seul un saut se raccourcit quand on lâche le bouton : pas un rebond)
   let cut = !plan.jump || plan.vy0 !== undefined;
   const s = { air: plan.air || null, k: plan.k || 0, boost: plan.boost ? 0.8 : 0, ground: !!plan.jump && plan.vy0 === undefined };
+  // (sortie de la bulle de savon : en sautant, un saut ordinaire, qu'on raccourcit en lâchant le bouton, mais jamais plus
+  // haut que le haut du niveau ; ou en la faisant éclater, elle tombe ; déjà en l'air, dans les deux cas)
+  if (plan.fromBulle) {
+    vy = plan.fromBulle === 'saut' ? -Math.min(JUMP, Math.sqrt(2 * G * Math.max(0, y - 10))) : 0;
+    cut = plan.fromBulle !== 'saut';
+    s.ground = false;
+  }
   // Les planches qui bougent. Partie de l'une d'elles, on sait où sont, à chaque instant, toutes celles qui vont au
   // même rythme (moving). Les autres, et toutes quand on part du sol, peuvent être n'importe où sur leur trajet
   // (still) : on suppose qu'on a attendu le bon moment.
   const rhythm = plan.onMover ? plan.onMover.carrier.rhythm : null;
   const close = (m) => Math.abs(m.x - x) < 16 * T && Math.abs(m.y - y) < 24 * T;
-  const still = movers.length ? movers.filter((m) => m.carrier.rhythm !== rhythm && close(m)) : movers;
+  // (un wagonnet : seulement à sa gare, où il attend)
+  const still = movers.length ? movers.filter((m) => m.kind !== 'key' && m.carrier.rhythm !== rhythm && close(m) && (m.kind !== 'cart' || m.board) && (m.kind !== 'steam' || m.jet.group.open)) : movers;
+  // (la vapeur des jets qui soufflent, tout près ; et celle des tuyaux du plafond qui ne s'arrêtent jamais)
+  const liveJets = jets.length ? jets.filter((J) => J.group.open && Math.abs(J.x0 - x) < 16 * T) : jets;
+  const pushJets = downJets.length ? downJets.filter((J) => J.group.toujours && !J.group.closed && Math.abs(J.x0 - x) < 16 * T) : downJets;
+  // (les touches de basalte : touche par touche, on se pose sur le plus haut de ses endroits qu'on traverse)
+  const stillKeys = keyCarriers.length ? keyCarriers.filter((cr) => cr.rhythm !== rhythm && Math.abs(cr.key.c0 * T - x) < 16 * T && (!cr.key.sleeper || unlocked.has(cr.key))) : keyCarriers;
   const moving = rhythm ? carriers.filter((cr) => cr.rhythm === rhythm && close(cr.at(plan.clock))) : [];
   // (les lianes qu'elle peut croiser : pas plus de 10 cases au-dessus d'elle, mais aussi loin en dessous qu'elle peut tomber)
   const nearVines = vines.length ? vines.filter((v) => Math.abs(v.x - x) < 16 * T && y < v.y + v.len + 10 * T) : vines;
   let ang = plan.ang || 0, angV = plan.angV || 0;
+  // (le Piano de Basalte : les côtés des touches qui vont au même rythme sont des murs, là où elles sont ; celle qu'elle
+  // quitte, en « monte », ne bouge pas)
+  const walls = moving.filter((cr) => cr.kind === 'key');
+  if (plan.onMover && plan.onMover.kind === 'key' && !walls.includes(plan.onMover.carrier)) walls.push(plan.onMover.carrier);
   for (let n = 0; n < 600; n++) {
     t += DT;
     if (!cut && t >= plan.hold) { cut = true; if (vy < -CUT) vy = -CUT; }
     vx = steer(vx, t < plan.tau ? plan.d : plan.rev ? -plan.d : 0, s);
     vy = Math.min(vy + G * DT, MAXF);
+    // (la vapeur d'un tuyau du plafond qui souffle sans s'arrêter la pousse vers le bas)
+    for (const J of pushJets) {
+      if (x + W > J.x0 + STEAM_EDGE && x < J.x1 - STEAM_EDGE && y < J.botY && y + H > J.pipeY) { vy = vy < STEAM_PUSH ? Math.min(vy + STEAM_PUSH_ACC * DT, STEAM_PUSH) : Math.max(vy - STEAM_PUSH_ACC * DT, STEAM_PUSH); break; }
+    }
     // de côté : les murs
     if (vx !== 0) {
       x += vx * DT;
@@ -371,6 +640,15 @@ function sim(x, y, plan, touched) {
       for (let r = r0; r <= r1 && !wall; r++) wall = solid(c, r);
       if (!wall && scree) wall = screeWall(y, c, r0, r1, vx > 0 ? c * T + 1 : (c + 1) * T - 1);
       if (wall) { x = vx > 0 ? c * T - W : (c + 1) * T; vx = 0; }
+      for (const cr of walls) {
+        if (wall) break;
+        const m = cr.at(plan.clock + (t - DT) / PERIOD[cr.rhythm]);
+        const kb = (cr.key.r1 + 1) * T;
+        if (x + W <= m.x || x >= m.x + cr.w || y + H <= m.y + KEY.step || y >= kb) continue;
+        const mid = x + W / 2;
+        if (vx > 0 && mid < m.x + cr.w / 2) { x = m.x - W; wall = true; } else if (vx < 0 && mid > m.x + cr.w / 2) { x = m.x + cr.w; wall = true; }
+        if (wall) vx = 0;
+      }
     }
     // de haut en bas : le sol, les planches qui bougent, les éboulis ; ou le plafond
     const prevBottom = y + H;
@@ -379,15 +657,41 @@ function sim(x, y, plan, touched) {
     if (vy > 0) {
       const r = Math.floor((y + H) / T);
       let land = false;
-      for (let c = c0; c <= c1; c++) if ((solid(c, r) && !underScree(x, y, c, r)) || (ledge(c, r) && prevBottom <= r * T + 0.5)) land = true;
+      for (let c = c0; c <= c1; c++) if ((solid(c, r) && !underScree(x, y, c, r)) || (ledge(c, r) && prevBottom <= r * T + 0.5 && raftOk(x, c, r))) land = true;
+      // (le dessus d'une touche tout en bas, au ras de la roche : si on suit cette touche, il faut qu'elle y soit)
+      if (land && walls.length) {
+        for (let c = c0; c <= c1 && land; c++) {
+          const kb = keyTops.get(c + ',' + (r - 1));
+          if (kb === undefined) continue;
+          const cr = movers[kb].carrier;
+          if (walls.includes(cr) && cr.at(plan.clock + t / PERIOD[cr.rhythm]).y < (cr.key.r1 + 1) * T - 2) return null;
+        }
+      }
       if (land) return landOn(x, r, vx, t, s);
+      for (const cr of stillKeys) {
+        const K = cr.key;
+        if (x + W <= K.c0 * T + 3 || x >= K.c0 * T + cr.w - 3) continue;
+        const yLow = (K.r1 + 1) * T, dy = (yLow - K.r0 * T) / (K.steps - 1);
+        let j = Math.min(K.steps - 1, Math.floor((yLow - prevBottom + 0.5) / dy + 1e-9));
+        // (l'ascenseur, quand on n'est pas dessus, est tout en bas ; celui qu'on quitte, voir moving)
+        if (K.lift) j = prevBottom <= yLow + 0.5 ? 0 : -1;
+        if (j < 0 || yLow - j * dy > y + H) continue;
+        const my = yLow - j * dy;
+        // (tout au bord d'une touche, à 3 à 6 pixels : le jeu l'y poserait, mais on ne compte pas dessus)
+        if (x + W <= K.c0 * T + 6 || x >= K.c0 * T + cr.w - 6) return null;
+        return hurt(x, my - H) || boxSolid(x, my - H) ? null : { mover: K.base + j, x, t };
+      }
       for (const m of still) {
-        if (prevBottom > m.y + 0.5 || y + H < m.y || x + W <= m.x + 6 || x >= m.x + m.w - 6) continue;
+        // (un wagonnet qui attend à sa gare : comme Player.checkPlatforms, un pied dedans suffit)
+        const e = m.kind === 'cart' ? 3 : 6;
+        if (prevBottom > m.y + (m.kind === 'cart' ? 8 : 0.5) || y + H < m.y || x + W <= m.x + e || x >= m.x + m.w - e) continue;
         return hurt(x, m.y - H) || boxSolid(x, m.y - H) ? null : { mover: m.i, x, t };
       }
       // (comme Player.checkPlatforms, avec un peu de marge : pas tout au bord de la planche)
       for (const cr of moving) {
         const m = cr.at(plan.clock + t / PERIOD[rhythm]);
+        // (une touche de basalte : le jeu y pose Malice dès qu'un pied dépasse de 3 pixels ; on ne compte pas sur le bord)
+        if (cr.kind === 'key' && !(prevBottom > m.y + 8 || y + H < m.y || x + W <= m.x + 3 || x >= m.x + cr.w - 3) && (x + W <= m.x + 8 || x >= m.x + cr.w - 8)) return null;
         if (prevBottom > m.y + 8 || y + H < m.y || x + W <= m.x + 8 || x >= m.x + cr.w - 8 || boxSolid(x, m.y - H)) continue;
         return hurt(x, m.y - H) ? null : { mover: m.i, x, t };
       }
@@ -396,6 +700,10 @@ function sim(x, y, plan, touched) {
     } else if (vy < 0) {
       const r = Math.floor(y / T);
       for (let c = c0; c <= c1; c++) if (solid(c, r)) { y = (r + 1) * T; vy = 0; break; }
+    }
+    // (la vapeur d'un tuyau qui souffle : elle la porte jusqu'à son nuage, comme SteamJet.holds)
+    for (const J of liveJets) {
+      if (x + W > J.x0 + STEAM_EDGE && x < J.x1 - STEAM_EDGE && y + H > J.topY + 1 && y < J.pipeY) return { mover: J.mover, x, t };
     }
     if (hurt(x, y)) return null;
     const p = puffHit(x, y);
@@ -416,6 +724,71 @@ function sim(x, y, plan, touched) {
     }
   }
   return null;
+}
+
+// La bulle de savon, faite debout en (x, y) (comme Player.updateBulle) : elle monte jusqu'à BULLE.lift au-dessus de ses
+// pieds, et Malice la pousse vers la colonne tc (vers son milieu, à 6 pixels près). Renvoie les moments où elle peut en
+// sortir : { ev : 'arrive' (au-dessus de la colonne visée), 'haut' (encore au-dessus, quand la bulle ne monte plus) ou
+// 'fin' (elle éclate toute seule), x, y, vx, t }, et les cases traversées. null : la bulle éclate en route (ronces, eau,
+// vapeur).
+function bulleSim(x0, y0, tc, touched) {
+  let x = x0, y = y0, vx = 0, vy = 0;
+  const top = y0 + H - BULLE.lift;
+  const tx = tc * T + T / 2;
+  const evs = [];
+  let arrived = false;
+  // (comme dans le jeu : la bulle se forme sans bouger ; à l'image où b.t atteint la durée, elle éclate avant de bouger)
+  const n = Math.ceil(BUL.dur / DT - 1e-9);
+  for (let i = 1; i < n; i++) {
+    const err = tx - (x + W / 2);
+    const dir = Math.abs(err) > 6 ? Math.sign(err) : 0;
+    vx = approach(vx, dir * BULLE.speed, (dir ? BULLE.acc : BULLE.dec) * DT);
+    const k = clamp((y + H - top) / BULLE.ease, 0, 1);
+    vy = approach(vy, -BULLE.rise * k, BULLE.climb * DT);
+    // de côté : les murs (comme moveBody)
+    let ceil = false;
+    if (vx !== 0) {
+      x += vx * DT;
+      const r0 = Math.floor(y / T), r1 = Math.floor((y + H - 0.01) / T);
+      const c = vx > 0 ? Math.floor((x + W - 0.01) / T) : Math.floor(x / T);
+      let wall = false;
+      for (let r = r0; r <= r1 && !wall; r++) wall = solid(c, r);
+      if (wall) { x = vx > 0 ? c * T - W : (c + 1) * T; vx = 0; }
+    }
+    y += vy * DT;
+    if (vy < 0) {
+      const r = Math.floor(y / T);
+      for (let c = Math.floor((x + 0.01) / T); c <= Math.floor((x + W - 0.01) / T); c++) if (solid(c, r)) { y = (r + 1) * T; vy = 0; ceil = true; break; }
+    }
+    // (jamais plus haut que le haut du niveau, ni hors de ses bords)
+    if (y < BULLE.top) { y = BULLE.top; vy = Math.max(0, vy); ceil = true; }
+    if (x < 0) { x = 0; vx = 0; }
+    if (x + W > cols * T) { x = cols * T - W; vx = 0; }
+    // (les ronces, l'eau, la vapeur : Plop ; la lave, non)
+    const c0 = Math.floor((x + 3) / T), c1 = Math.floor((x + W - 3) / T);
+    for (let r = Math.floor(y / T); r <= Math.floor((y + H - 0.01) / T); r++) {
+      for (let c = c0; c <= c1; c++) {
+        const ch = at(c, r);
+        if ((ch === '^' && y + H > r * T + 16) || (ch === 'v' && y < r * T + 34) || (ch === '_' && y + H > r * T + 14)) return null;
+      }
+    }
+    for (const J of jets) if (J.group.open && x + W > J.x0 + STEAM_EDGE && x < J.x1 - STEAM_EDGE && y + H > J.topY && y < J.pipeY) return null;
+    if (touched) {
+      const cc = Math.floor((x + W / 2) / T);
+      touched.push(id(cc, Math.floor((y + 10) / T)), id(cc, Math.floor((y + H - 10) / T)));
+    }
+    const t = i * DT;
+    if (!arrived && Math.abs(tx - (x + W / 2)) <= 6) { arrived = true; evs.push({ ev: 'arrive', x, y, vx, vy, t }); }
+    if (arrived && (ceil || y + H - top < 3)) { evs.push({ ev: 'haut', x, y, vx, vy, t }); break; }
+    if (i === n - 1) evs.push({ ev: 'fin', x, y, vx, vy, t });
+  }
+  return evs;
+}
+// En sortir : la faire éclater (B), en se laissant tomber ou en se dirigeant ; ou en sauter.
+const bullePlans = [];
+for (const d of [-1, 1]) {
+  for (const tau of [0, 0.15, 0.3, 9]) bullePlans.push({ fromBulle: 'pop', jump: 0, d, tau, rev: false });
+  for (const hold of [0.06, 0.16, 9]) for (const tau of [0, 0.2, 0.4, 9]) bullePlans.push({ fromBulle: 'saut', jump: 1, hold, d, tau, rev: false });
 }
 
 // Elle se pose en x sur le sol de la rangée r, avec l'élan vx.
@@ -720,6 +1093,21 @@ const jumpFrom = (from, x, y, list, extra, kind) => arrive(from, tryAll(x, y, li
 // Depuis une case.
 function exploreCell(n, k) {
   for (const rr of [n.r, n.r - 1]) collect([id(n.c, rr)]);
+  // (la Chambre du Magma : sur un tuyau de vapeur qui monte, on attend qu'il souffle, et sa vapeur nous porte)
+  const J = jetOnPipe.get(k);
+  if (J && J.group.open) {
+    addEdge(k, MBASE + J.mover, { kind: 'ride' });
+    todo.push({ mover: J.mover });
+  }
+  // (le Piano de Basalte : sur le dessus d'une touche tout en bas, au ras de la roche : la touche la soulève)
+  const kb = keyTops.get(n.c + ',' + n.r);
+  if (kb !== undefined && keyReady(movers[kb])) {
+    addEdge(k, MBASE + kb, { kind: 'ride' });
+    todo.push({ mover: kb });
+  }
+  // (une touche qui fait la vague n'y reste qu'un instant : on en saute, ou on en tombe, depuis la touche elle-même,
+  // qui bouge : voir exploreMover)
+  const onWave = kb !== undefined && movers[kb].carrier.key.wave;
   const y = (n.r + 1) * T - H;
   // un pissenlit planté ici ?
   const here = puffHit(n.c * T + 10, y);
@@ -734,10 +1122,34 @@ function exploreCell(n, k) {
       // on marche sur un champignon : dès qu'on y pose le pied, on rebondit
       const x = d > 0 ? (n.c + 1) * T - W + 2 : n.c * T - 3;
       for (const vx of [d * RUN, d * 60]) arrive(k, settle({ spring: true, x, y, vx, t: 0 }, 0), { kind: 'walkM', x, y, vx });
-    } else if (free && !floor(n.c + d, n.r + 1)) {
+    } else if (free && !floor(n.c + d, n.r + 1) && !onWave) {
       // on tombe du bord
       const x = d > 0 ? (n.c + 1) * T + 1 : n.c * T - W - 1;
       jumpFrom(k, x, y, fallPlans.filter((p) => p.d === d), null, 'fall');
+    }
+  }
+  // une bulle de savon (badge), vers chaque colonne pas trop loin
+  if (BUL && !onWave) {
+    const x = n.c * T + 10;
+    if (!hurt(x, y) && !boxSolid(x, y)) {
+      for (let tc = n.c - BULLE.reach; tc <= n.c + BULLE.reach; tc++) {
+        if (tc < 0 || tc >= cols) continue;
+        const bt = [];
+        const evs = bulleSim(x, y, tc, bt);
+        if (!evs) continue;
+        for (const e of evs) {
+          const leg = { bulle: true, tc, ev: e.ev, dur: BUL.dur };
+          const outs = [];
+          for (const base of bullePlans) {
+            if (e.ev === 'fin' && base.fromBulle === 'saut') continue;
+            if (base.fromBulle === 'pop' && e.t < BULLE.calm) continue;
+            const plan = Object.assign({}, base, { vx0: e.vx });
+            const touched = [];
+            for (const o of settle(sim(e.x, e.y, plan, touched), 0)) outs.push(Object.assign({}, o, { parts: [bt, touched, ...o.parts], legs: [leg, plan, ...(o.legs || [])], t: o.t + e.t }));
+          }
+          arrive(k, outs, { kind: 'bulle', x, y });
+        }
+      }
     }
   }
   // un bloc lutin posé sur un trou : on l'écrase et on tombe
@@ -746,11 +1158,34 @@ function exploreCell(n, k) {
   }
   // sauter (de trois endroits de la case ; pas d'un endroit où l'on serait dans un mur, ou avec déjà un pied sur
   // un champignon)
-  for (const off of [-8, 10, 28]) {
+  // (d'un radeau de pierre : il s'est un peu enfoncé, elle saute d'un peu plus bas)
+  const sunk = at(n.c, n.r + 1) === '6' ? RAFT_SINK : 0;
+  for (const off of onWave ? [] : [-8, 10, 28]) {
     const x = n.c * T + off;
     if (hurt(x, y) || boxSolid(x, y) || springUnder(x, n.r + 1)) continue;
-    jumpFrom(k, x, y, iceUnder(x, n.r + 1) ? icePlans : plans, null, 'jump');
+    if (sunk && at(Math.floor((x + W / 2) / T), n.r + 1) !== '6') continue;
+    jumpFrom(k, x, y + sunk, iceUnder(x, n.r + 1) ? icePlans : plans, null, 'jump');
   }
+}
+
+// Dans un wagonnet (la Mine d'Obsidienne) : on se laisse emporter jusqu'au bout des rails (et de là, il nous ramène à
+// sa gare), ou on saute, à sa vitesse (on ne peut pas en descendre autrement).
+const cartPlans = plans.filter((p) => p.vx0 === 0);
+function exploreCart(m, k) {
+  const x = m.x + m.w / 2 - W / 2, y = m.y - H;
+  // (là où le wagonnet passe sous un plafond trop bas, il ne nous emporte pas)
+  if (hurt(x, y) || boxSolid(x, y)) return;
+  collect([id(Math.floor((x + W / 2) / T), Math.floor((y + 10) / T)), id(Math.floor((x + W / 2) / T), Math.floor((y + H - 10) / T))]);
+  for (const j of m.next) {
+    addEdge(k, MBASE + j, { kind: 'ride' });
+    todo.push({ mover: j });
+  }
+  // (juste avant les traverses jaunes, le saut attend : comme Wagon.jumpCheck ; d'un wagonnet qui roule, il la lance
+  // haut, jamais plus haut que le haut du niveau)
+  const d = m.carrier.x1 - (m.x + m.w / 2);
+  if (m.carrier.gap && m.v >= 200 && d > CART.zone && d - (CART.w / 2 + 4) <= CART.speed * CART.hopT + 12) return;
+  const hop = m.v > 200 ? { vy0: -Math.min(CART.hop, Math.sqrt(2 * G * Math.max(0, y))) } : {};
+  jumpFrom(k, x, y, cartPlans, Object.assign({ vx0: m.v, air: m.v > 0 ? 'cart' : null, onMover: m, clock: 0 }, hop), 'jump');
 }
 
 // Depuis un endroit d'une planche qui bouge : on se laisse emporter, on saute, on tombe du bord.
@@ -763,6 +1198,12 @@ function exploreMover(m, k) {
   for (const j of m.next) {
     addEdge(k, MBASE + j, { kind: 'ride' });
     todo.push({ mover: j });
+  }
+  // (une touche de basalte tout en bas, au ras de la roche : elle y reste, comme sur le sol)
+  if (m.kind === 'key' && m.low) {
+    const K = m.carrier.key;
+    addEdge(k, id(K.c0, K.r1), { kind: 'ride' });
+    todo.push({ c: K.c0, r: K.r1 });
   }
   // (à chaque moment où la planche passe ici : une plateforme, à l'aller et au retour)
   for (const clock of m.clocks) {
@@ -823,15 +1264,77 @@ const start = (() => {
   return null;
 })();
 if (!start) { console.log('pas de départ P'); process.exit(1); }
-todo.push(start);
-while (todo.length) {
-  const n = todo.pop();
-  const k = keyOf(n);
-  if (reach.has(k)) continue;
-  reach.add(k);
-  if (n.mover !== undefined) exploreMover(movers[n.mover], k);
+// (le Piano de Basalte : une touche qui dort et qu'une note atteinte réveille, ou une porte qui s'ouvre, change ce
+// qu'on peut atteindre : on explore de nouveau, depuis les endroits déjà atteints tout autour)
+const nodeOf = (k) => (isCell(k) ? { c: colOf0(k), r: Math.floor(k / cols) } : isMover(k) ? { mover: k - MBASE } : { slide: scree.all[Math.floor((k - SBASE) / cols)], c: (k - SBASE) % cols });
+const colOf0 = (k) => k % cols;
+const nodeX = (k) => (isCell(k) ? colOf0(k) * T : isMover(k) ? movers[k - MBASE].x : ((k - SBASE) % cols) * T);
+const explore = (n, k) => {
+  if (n.mover !== undefined) (movers[n.mover].kind === 'cart' ? exploreCart : exploreMover)(movers[n.mover], k);
   else if (n.slide) exploreSlide(n, k);
   else exploreCell(n, k);
+};
+let again = [];
+todo.push(start);
+for (let pass = 0; pass < 40; pass++) {
+  for (const k of again) explore(nodeOf(k), k);
+  while (todo.length) {
+    const n = todo.pop();
+    const k = keyOf(n);
+    if (reach.has(k)) continue;
+    reach.add(k);
+    explore(n, k);
+  }
+  if (process.env.PASSES) console.log('passage', pass, reach.size, again.length);
+  // (ce qui vient de s'ouvrir : [x0, x1])
+  const opened = [];
+  for (const K of keyRuns) {
+    if (K.sleeper && !unlocked.has(K) && wakes(K)) {
+      unlocked.add(K);
+      opened.push([K.c0 * T, (K.c1 + 1) * T]);
+    }
+  }
+  // (une vanne atteinte, quand on se tient dessus : les tuyaux qu'elle ouvre soufflent)
+  for (const g of steamGroups) {
+    // (celle qui ferme les tuyaux du plafond qui ne s'arrêtent jamais : ils se taisent)
+    if (g.vanne === 'ferme' && g.toujours && !g.closed && g.valves.some(([c, r]) => reach.has(id(c, r - 1)))) {
+      g.closed = true;
+      opened.push([g.c0 * T, (g.c1 + 1) * T]);
+      springMemo.clear();
+      vineMemo.clear();
+      continue;
+    }
+    if (g.open || !g.valves.some(([c, r]) => reach.has(id(c, r - 1)))) continue;
+    g.open = true;
+    opened.push([g.c0 * T, (g.c1 + 1) * T]);
+    springMemo.clear();
+    vineMemo.clear();
+  }
+  // (un bassin dont toutes les vannes sont atteintes : la lave s'en va)
+  for (const d of drains) {
+    if (d.empty || !d.vannes.every(([c, r]) => reach.has(id(c, r - 1)))) continue;
+    d.empty = true;
+    const [c0, r0, c1, r1] = d.bassin;
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (grid[r][c] === '~') grid[r][c] = '.';
+    opened.push([c0 * T, (c1 + 1) * T]);
+    springMemo.clear();
+    vineMemo.clear();
+  }
+  for (const pn of pianos) {
+    if (!pn.air || pn.open || !pn.air.every((nt) => pn.keys.some((K) => K.note === nt && keyReached(K)))) continue;
+    pn.open = true;
+    for (let r = 0; r < rows; r++) {
+      for (let c = pn.c0; c <= pn.c1; c++) {
+        if (grid[r][c] !== '/') continue;
+        grid[r][c] = '.';
+        opened.push([c * T, (c + 1) * T]);
+      }
+    }
+    springMemo.clear();
+    vineMemo.clear();
+  }
+  if (!opened.length) break;
+  again = [...reach].filter((k) => opened.some(([x0, x1]) => nodeX(k) > x0 - 17 * T && nodeX(k) < x1 + 17 * T));
 }
 
 // ---------------------------------------------------------------------
@@ -840,7 +1343,8 @@ while (todo.length) {
 let goal = null;
 const asked = pair('goal');
 if (asked) goal = { c: asked[0], r: asked[1] };
-for (let r = 0; r < rows && !goal; r++) for (let c = 0; c < cols && !goal; c++) if ('GZ&'.includes(grid[r][c])) goal = { c, r };
+// (N : le bébé oiseau sur son rocher, au bout du 5-1 : l'arrivée apparaît là, une fois qu'il est emporté)
+for (let r = 0; r < rows && !goal; r++) for (let c = 0; c < cols && !goal; c++) if ('GZ&N'.includes(grid[r][c])) goal = { c, r };
 // (devant un boss : deux cases avant lui)
 if (lv.boss && !asked) for (let r = 0; r < rows; r++) { const c = grid[r].indexOf('&'); if (c >= 0) goal = { c: c - 2, r }; }
 if (!goal) {
@@ -870,10 +1374,18 @@ const cr = (k) => `${colOf(k)},${rowOf(k)}`;
 //  Le compte rendu
 // ---------------------------------------------------------------------
 const far = lv.grimpe ? 'plus haut : rangée ' + Math.min(...cells.map(rowOf)) : 'plus loin : colonne ' + Math.max(...cells.map(colOf));
-console.log(`${lv.name} [${mode}] ${cols}x${rows} : arrivée ${reach.has(goalKey) ? 'ATTEINTE' : `PAS ATTEINTE (${far})`}`);
+console.log(`${lv.name} [${mode}${others ? ', autres' : ''}${BUL ? ', bulle ' + BUL.dur + ' s' : ''}] ${cols}x${rows} : arrivée ${reach.has(goalKey) ? 'ATTEINTE' : `PAS ATTEINTE (${far})`}`);
 errs.forEach((e) => console.log('ERREUR', e));
 const miss = [...items].filter(([k, ch]) => !got.has(k) && !LUTIN.includes(ch));
 console.log('objets pas attrapés :', miss.map(([k, ch]) => ch + '@' + cr(k)).join(' ') || 'aucun');
+// (le Piano de Basalte : chaque porte qui chante doit s'ouvrir, toutes les notes de son air atteintes ; outils/rejoue.js
+// joue ensuite l'air dans le vrai jeu)
+for (const pn of pianos) {
+  if (pn.door) console.log(`porte qui chante (colonnes ${pn.c0}..${pn.c1}) : ${pn.open ? 'OUVERTE' : 'FERMÉE (des notes de son air ne sont pas atteintes)'}`);
+}
+for (const d of drains) {
+  console.log(`bassin qui se vide (colonnes ${d.bassin[0]}..${d.bassin[2]}) : ${d.empty ? 'VIDÉ' : 'PLEIN (des vannes ne sont pas atteintes)'}`);
+}
 if (stuck.length) {
   const byRow = {};
   stuck.sort((a, b) => a - b).forEach((k) => { (byRow[rowOf(k)] = byRow[rowOf(k)] || []).push(colOf(k)); });
@@ -895,7 +1407,7 @@ if (flowers !== lv.talk.length) console.log(`FLEURS : ${flowers} T pour ${lv.tal
 const all = lv.map.join('');
 const letters = (set) => [...set].filter((ch) => all.includes(ch)).join(' ');
 const unknown = [];
-if (letters('EORDWVYUmhsfa01')) unknown.push(`les ennemis (${letters('EORDWVYUmhsfa01')})`);
+if (letters('EORDWVYUmhsfa01234;')) unknown.push(`les ennemis (${letters('EORDWVYUmhsfa01234;')})`);
 if (all.includes('A')) unknown.push('les stalactites (A)');
 if (lv.boss) unknown.push('le boss');
 if (lv.storms && lv.storms.length) unknown.push('les éclairs');
@@ -904,9 +1416,10 @@ if (lv.crue) unknown.push('l\'eau qui monte');
 if (lv.volcan) unknown.push('les pierres de lave');
 if (all.includes('z')) unknown.push('les paratonnerres qui grésillent (z)');
 if (all.includes('c')) unknown.push('les nénuphars qui coulent (c)');
+if (downJets.some((J) => !J.group.toujours)) unknown.push('les tuyaux du plafond qui soufflent à leur rythme ($ : comptés comme éteints)');
 const theme = lv.theme || (WORLDS[lv.world - 1] || {}).theme;
 if (all.includes('~') && (theme === 'candy' || theme === 'marsh')) unknown.push(`${theme === 'marsh' ? 'la boue' : 'le chocolat'} où l'on s'enfonce (~ : compté comme de la lave)`);
-if (all.includes('@')) unknown.push('la moustache-grappin (@)');
+if (all.includes('@') && !others) unknown.push('la moustache-grappin (@)');
 if (all.includes('%')) unknown.push('les bouchons en chocolat (%)');
 if (scree && scree.all.some((L) => L.k <= 0)) unknown.push('une glissade qui ne descend pas vers la droite');
 if (unknown.length) console.log('non modélisé dans ce niveau :', unknown.join(', '));
@@ -932,21 +1445,41 @@ if (show1 > show0) {
 // le chemin jusqu'à l'arrivée, pour le rejouer dans le vrai jeu (path=fichier) : le plus court, en nombre d'étapes
 const pathFile = option('path');
 if (pathFile && reach.has(goalKey)) {
-  const startKey = keyOf(start);
-  const prev = new Map([[startKey, null]]);
-  const queue = [startKey];
-  for (let i = 0; i < queue.length && queue[i] !== goalKey; i++) {
-    for (const b of edges.get(queue[i]) || []) if (!prev.has(b)) { prev.set(b, queue[i]); queue.push(b); }
+  // (la Chambre du Magma : une vanne qui ferme des tuyaux du plafond qui ne s'arrêtent jamais, on passe d'abord par
+  // elle : le chemin va jusqu'à la vanne, puis de la vanne jusqu'à l'arrivée)
+  const stops = [keyOf(start)];
+  for (const g of steamGroups.filter((q) => q.closed).sort((a, b) => a.c0 - b.c0)) {
+    const v = g.valves.map(([c, r]) => id(c, r - 1)).find((k) => reach.has(k));
+    if (v !== undefined) stops.push(v);
+  }
+  // (et les vannes d'un bassin qui se vide, une à une, dans l'ordre)
+  for (const d of drains.filter((q) => q.empty)) for (const [c, r] of d.vannes) stops.push(id(c, r - 1));
+  stops.push(goalKey);
+  // (les étapes du chemin : [d'où, où], morceau par morceau)
+  const hops = [];
+  for (let s = 1; s < stops.length; s++) {
+    const prev = new Map([[stops[s - 1], null]]);
+    const queue = [stops[s - 1]];
+    for (let i = 0; i < queue.length && queue[i] !== stops[s]; i++) {
+      for (const b of edges.get(queue[i]) || []) if (!prev.has(b)) { prev.set(b, queue[i]); queue.push(b); }
+    }
+    const part = [];
+    for (let k = stops[s]; prev.get(k) != null; k = prev.get(k)) part.push([prev.get(k), k]);
+    hops.push(...part.reverse());
   }
   // (une case : [colonne, rangée] ; une planche qui bouge ou des éboulis : de quoi les retrouver)
   const name = (k) => {
     if (isCell(k)) return [colOf(k), rowOf(k)];
-    if (isMover(k)) { const m = movers[k - MBASE]; return { mover: m.kind, src: m.src, j: m.j, x: m.x, y: m.y }; }
+    if (isMover(k)) {
+      const m = movers[k - MBASE];
+      // (une touche de basalte : son piano, et les moments où elle passe là)
+      if (m.kind === 'key') return { mover: m.kind, src: m.src, j: m.j, x: m.x, y: m.y, piano: m.carrier.key.piano.g, wave: m.carrier.key.wave, clocks: m.clocks, w: m.w };
+      return { mover: m.kind, src: m.src, j: m.j, x: m.x, y: m.y };
+    }
     return { slide: Math.floor((k - SBASE) / cols), c: (k - SBASE) % cols };
   };
   const out = [];
-  for (let k = goalKey; prev.get(k) != null; k = prev.get(k)) {
-    const f = prev.get(k);
+  for (const [f, k] of hops) {
     const info = Object.assign({}, how.get(f + '>' + k), { from: name(f), to: name(k) });
     // (dans le fichier, pas besoin de la planche ou de la liane entières)
     const light = (plan) => plan && Object.assign({}, plan, { onMover: undefined, skip: undefined });
@@ -954,7 +1487,6 @@ if (pathFile && reach.has(goalKey)) {
     info.legs = info.legs && info.legs.map(light);
     out.push(info);
   }
-  out.reverse();
   fs.writeFileSync(pathFile, JSON.stringify(out));
   const count = {};
   out.forEach((e) => { count[e.kind] = (count[e.kind] || 0) + 1; });

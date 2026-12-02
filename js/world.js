@@ -6,10 +6,26 @@ const LUTIN_BLOCKS = 'LFKCS';
 const PLUG = '%';
 // la glace du Glacier Fumant : un bloc solide où l'on glisse (voir ICE_PHYS dans entities.js, et iceUnder)
 const ICE = '+';
+// la Mine d'Obsidienne : les murs de pierre noire toute brillante du labyrinthe (solides), les faux murs des passages
+// secrets (on passe à travers : ils s'effacent quand Malice entre, voir findSecrets), et les rails des wagonnets (on
+// marche dessus, et on les traverse par dessous, comme une planche : voir Wagon)
+const OBSIDIAN = '8';
+const SECRET = '7';
+const RAIL = ':';
+// le Piano de Basalte : les touches de basalte (le chemin de leur dessus : voir BasaltKey), les portes de basalte (un mur,
+// jusqu'à ce qu'on joue l'air du piano : voir BasaltDoor) et les braises qui sautillent (voir Ember)
+const KEY_CH = '9';
+const PORTE = '/';
+const BRAISE = ';';
+// la Chambre du Magma : les tuyaux de vapeur du professeur (le chemin de leur vapeur ; le tuyau lui-même reste dans les
+// cases, solide : voir SteamJet) et les vannes (solides : on les tourne en sautant dessus, voir Valve)
+const STEAM_CH = '$';
+const VALVE_CH = '?';
 // u : bloc magique du Lutin (il disparaît tout seul)
-const isSolidCh = (ch) => ch === '#' || ch === 'B' || ch === 'M' || ch === 'u' || ch === ICE || ch === PLUG || LUTIN_BLOCKS.includes(ch);
-// plateformes qu'on traverse par dessous : planche, nuage… pont arc-en-ciel, ou paratonnerre (le Phare sur la Falaise)
-const isLedgeCh = (ch) => ch === '-' || ch === '=' || ch === 'z';
+const isSolidCh = (ch) => ch === '#' || ch === 'B' || ch === 'M' || ch === 'u' || ch === ICE || ch === PLUG || ch === OBSIDIAN || ch === PORTE || ch === STEAM_CH || ch === VALVE_CH || LUTIN_BLOCKS.includes(ch);
+// plateformes qu'on traverse par dessous : planche, nuage… pont arc-en-ciel, paratonnerre (le Phare sur la Falaise), ou
+// rails (la Mine d'Obsidienne)
+const isLedgeCh = (ch) => ch === '-' || ch === '=' || ch === 'z' || ch === RAIL;
 // l'eau de la rivière (la Rivière aux Nénuphars)
 const WATER = '_';
 // les éboulis de la Grande Glissade : une case où passe la pente de cailloux (voir "glissades" et findScree)
@@ -79,6 +95,12 @@ class World {
     const noBadge = !game.withBadges() && def.sansBadges;
     if (noBadge) {
       for (const [r, c, s] of noBadge.add || []) {
+        for (let i = 0; i < s.length; i++) this.tiles[r][c + i] = s[i];
+      }
+    }
+    // en Bébé, quelques cases changent aussi (voir "bebe" dans levels.js : moins de poissons de lave au Piano de Basalte)
+    if (game.diffKey === 'bebe' && def.bebe) {
+      for (const [r, c, s] of def.bebe.add || []) {
         for (let i = 0; i < s.length; i++) this.tiles[r][c + i] = s[i];
       }
     }
@@ -201,6 +223,23 @@ class World {
     // avant les ennemis : les hérissons de roche se posent sur la pente)
     this.scree = def.glissades ? this.findScree(def.glissades) : null;
     this.screeHit = null;
+    // le Piano de Basalte : les pianos (un par tableau, "piano" dans levels.js), leurs touches (avant les braises, qui
+    // ne sautent jamais dessus), et les portes de basalte
+    this.pianos = [];
+    this.keys = [];
+    this.portes = [];
+    if (def.map.some((row) => row.includes(KEY_CH))) this.findKeys(def);
+    const embers = [];
+    // la Chambre du Magma : les tuyaux de vapeur (un groupe par tableau, "vapeur" dans levels.js), leurs jets (ceux qui
+    // montent sont aussi des planches : leur nuage de vapeur) et leurs vannes ; les machines du professeur et la cage du
+    // bébé oiseau, dans le décor
+    this.steams = [];
+    this.jets = [];
+    this.valves = [];
+    this.drains = [];
+    if (def.map.some((row) => row.includes(STEAM_CH) || row.includes(VALVE_CH))) this.findJets(def);
+    this.machines = (def.machines || []).map(([c, r, kind], i) => ({ x: (c + 0.5) * TILE, y: r * TILE, kind, v: hash2(c, r + i) }));
+    this.cage = def.cage ? { x: (def.cage[0] + 0.5) * TILE, y: def.cage[1] * TILE } : null;
 
     let start = { x: 3 * TILE, y: 11 * TILE };
     const flowerSpots = [];
@@ -247,6 +286,37 @@ class World {
           case 'h': this.enemies.push(new Hedgehog(this, mx - 20, by - 30)); break;
           // le Glacier Fumant : un pingouin grincheux (ses pieds sur le sol de la case du dessous)
           case '1': this.enemies.push(new GrumpyPenguin(this, mx, by)); break;
+          // la Mine d'Obsidienne : un poisson de lave (dans la case de la surface de la lave, qui continue dessous), un
+          // golem d'obsidienne et une taupe mineuse (leurs pieds sur le sol de la case du dessous), un wagonnet (posé sur
+          // les rails de la case du dessous), un radeau de pierre (les 6 côte à côte, à la surface de la lave)
+          case '2':
+            this.enemies.push(new LavaFish(this, mx, r));
+            this.tiles[r][c] = '~';
+            keep = true;
+            break;
+          case '3': this.enemies.push(new Golem(this, mx, by)); break;
+          case '4': this.enemies.push(new MoleMiner(this, mx, by)); break;
+          case '5': this.platforms.push(new Wagon(this, mx, c, r + 1)); break;
+          case '6': {
+            if (c === 0 || def.map[r][c - 1] !== '6') {
+              let e = c;
+              while (e + 1 < this.cols && def.map[r][e + 1] === '6') e++;
+              this.platforms.push(new Raft(this, x, (e + 1) * TILE, r));
+            }
+            this.tiles[r][c] = '~';
+            keep = true;
+            break;
+          }
+          case SECRET: keep = true; break;
+          case OBSIDIAN: keep = true; break;
+          // le Piano de Basalte : une case du chemin d'une touche (déjà trouvée, voir findKeys), une porte de basalte (elle
+          // reste dans les cases : voir findPortes), une braise (ses pieds sur le sol de la case du dessous)
+          case KEY_CH: break;
+          case PORTE: keep = true; break;
+          // la Chambre du Magma : un tuyau de vapeur, une vanne (déjà trouvés, voir findJets : ils restent dans les cases)
+          case STEAM_CH: keep = true; break;
+          case VALVE_CH: keep = true; break;
+          case BRAISE: embers.push([mx, by]); break;
           case ICE: this.ice = true; keep = true; break;
           // la Grande Glissade : un hérisson de roche, posé sur la pente (sa case reste des éboulis), ou sur le sol de la
           // case du dessous
@@ -309,6 +379,8 @@ class World {
     }
     // (le sol du départ, P : dans un niveau où l'on grimpe, on y marche comme dans un niveau ordinaire, voir Checkpoint)
     this.startFloor = start.y;
+    for (const [ex, ey] of embers) this.enemies.push(new Ember(this, ex, ey));
+    this.portes = this.findPortes();
     // (le boss cache l'arrivée jusqu'à ce qu'il soit battu, et appelle ses aides)
     if (this.boss) this.boss.setup();
     // les fleurs parlent dans l'ordre, de gauche à droite (pendant le retour, c'est le bébé oiseau) ;
@@ -350,7 +422,14 @@ class World {
       // (les pingouins grincheux, eux, regardent du côté où elle arrive : ils sont tous loin des drapeaux, et une bosse ou
       // un trou les sépare du drapeau d'avant)
       if (e instanceof GrumpyPenguin) e.dir = e.cx < start.x ? 1 : -1;
+      // (la Mine d'Obsidienne : les taupes mineuses et les golems aussi ; la lampe d'une taupe éclaire là où elle va)
+      if (e instanceof MoleMiner || e instanceof Golem) e.dir = e.cx < start.x ? 1 : -1;
     }
+    // la Mine d'Obsidienne : les passages secrets (les faux murs 7 qui se touchent, voir findSecrets), et les poteaux
+    // de bois sous les rails qui passent au-dessus du vide (voir findTrestles)
+    this.secrets = this.findSecrets();
+    this.trestles = this.findTrestles();
+    this.hops = this.findHops();
     // les paratonnerres (chaque suite de z côte à côte), numérotés de bas en haut
     this.rods = this.findRods();
     // le Glacier Fumant : les fumerolles, là où la glace touche la roche chaude (voir findVents)
@@ -391,7 +470,7 @@ class World {
   // (sinon Malice attraperait sans sauter celles qui flottent juste au-dessus de sa tête).
   treatY(kind, c, r) {
     const below = this.tileAt(c, r + 1);
-    if (isSolidCh(below) || below === '-' || below === 'z') return (r + 1) * TILE - ITEM_SIZE[kind] / 2 - 3;
+    if (isSolidCh(below) || below === '-' || below === 'z' || below === RAIL) return (r + 1) * TILE - ITEM_SIZE[kind] / 2 - 3;
     return r * TILE + TILE / 2;
   }
 
@@ -544,6 +623,22 @@ class World {
         if (!res.wall && this.scree && this.screeWall(b, c, r0, r1, (c + 1) * T - 1)) {
           b.x = (c + 1) * T;
           res.wall = -1;
+        }
+      }
+      // (le Piano de Basalte : les côtés des touches de basalte sont des murs ; une touche à peine plus haute que ses
+      // pieds, on y monte en marchant : voir KEY.step, et BasaltKey)
+      if (!res.wall && this.keys.length) {
+        for (const k of this.keys) {
+          if (b.x + b.w <= k.x || b.x >= k.x + k.w || b.y + b.h <= k.y + KEY.step || b.y >= k.bottom) continue;
+          const mid = b.x + b.w / 2;
+          if (b.vx > 0 && mid < k.x + k.w / 2) {
+            b.x = k.x - b.w;
+            res.wall = 1;
+          } else if (b.vx < 0 && mid > k.x + k.w / 2) {
+            b.x = k.x + k.w;
+            res.wall = -1;
+          }
+          if (res.wall) break;
         }
       }
       if (res.wall) b.vx = 0;
@@ -730,7 +825,7 @@ class World {
   // Une plateforme qu'on voit (seulement celles dont on connaît la taille : les autres sont toujours dessinées ; les
   // planches du moulin regardent elles-mêmes si on voit le moulin).
   platformSeen(pl) {
-    return !(pl instanceof MovingPlatform || pl instanceof LilyPad) || this.onScreen(pl, 120);
+    return !(pl instanceof MovingPlatform || pl instanceof LilyPad || pl instanceof Wagon || pl instanceof Raft || pl instanceof BasaltKey) || this.onScreen(pl, 120);
   }
 
   // ---------- Les Grands Arbres ----------
@@ -995,6 +1090,283 @@ class World {
   updateSlime(dt) {
     for (const s of this.slime) s.t += dt;
     if (this.slime.length && this.slime[0].t >= SLIME_TIME) this.slime = this.slime.filter((s) => s.t < SLIME_TIME);
+  }
+
+  // ---------- La Mine d'Obsidienne ----------
+  // Les passages secrets : chaque groupe de faux murs 7 qui se touchent. Ils ressemblent aux murs d'obsidienne (avec une
+  // petite fissure qui scintille, pour qui regarde bien), et sont dessinés par-dessus Malice : quand elle entre dedans,
+  // ils s'effacent (k : de 1, fermé, à 0), et restent un peu transparents une fois trouvés.
+  findSecrets() {
+    const out = [];
+    const seen = new Set();
+    for (let r = 0; r < this.rows; r++) {
+      for (let c = 0; c < this.cols; c++) {
+        if (this.tiles[r][c] !== SECRET || seen.has(r * this.cols + c)) continue;
+        const cells = [];
+        const stack = [[c, r]];
+        seen.add(r * this.cols + c);
+        while (stack.length) {
+          const [cc, rr] = stack.pop();
+          cells.push([cc, rr]);
+          for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const nc = cc + dc;
+            const nr = rr + dr;
+            if (nc < 0 || nr < 0 || nc >= this.cols || nr >= this.rows || this.tiles[nr][nc] !== SECRET || seen.has(nr * this.cols + nc)) continue;
+            seen.add(nr * this.cols + nc);
+            stack.push([nc, nr]);
+          }
+        }
+        // (une cachette : les cases vides au milieu des faux murs, là où sont posés les bonbons, sont cachées aussi)
+        const xs = cells.map((q) => q[0]);
+        const ys = cells.map((q) => q[1]);
+        const [c0, c1, r0, r1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+        const all = [];
+        for (let rr = r0; rr <= r1; rr++) {
+          for (let cc = c0; cc <= c1; cc++) if (!isSolidCh(this.tiles[rr][cc])) all.push([cc, rr]);
+        }
+        out.push({ cells: all, keys: new Set(all.map(([cc, rr]) => rr * this.cols + cc)), k: 1, found: false, inside: false, x0: c0 * TILE, y0: r0 * TILE, x1: (c1 + 1) * TILE, y1: (r1 + 1) * TILE });
+      }
+    }
+    return out;
+  }
+
+  updateSecrets(dt) {
+    const p = this.player;
+    for (const s of this.secrets) {
+      let inside = false;
+      if (!p.dead && p.x + p.w > s.x0 && p.x < s.x1 && p.y + p.h > s.y0 && p.y < s.y1) {
+        inside = s.cells.some(([c, r]) => p.x + p.w > c * TILE && p.x < (c + 1) * TILE && p.y + p.h > r * TILE && p.y < (r + 1) * TILE);
+      }
+      if (inside && !s.found) {
+        s.found = true;
+        Sound.sfx.secret();
+        this.popText(p.cx, p.y - 20, 'Un passage secret !', '#fff27a', 26);
+        for (let i = 0; i < 10; i++) {
+          this.spawn({ type: 'spark', x: p.cx + rand(-30, 30), y: p.y + rand(0, 50), vx: rand(-90, 90), vy: rand(-120, -20), life: 0.6, size: rand(3, 5), color: choose(['#c8b8ff', '#ffffff', '#9a7aff']) });
+        }
+      }
+      s.inside = inside;
+      s.k = approach(s.k, inside ? 0.15 : s.found ? 0.6 : 1, dt * (inside ? 3 : 1.2));
+    }
+  }
+
+  // Les faux murs, par-dessus Malice (et tout ce qui est caché derrière).
+  drawSecrets(ctx, camX, camY) {
+    for (const s of this.secrets) {
+      if (s.x1 < camX - 10 || s.x0 > camX + VIEW_W + 10 || s.y1 < camY - 10 || s.y0 > camY + VIEW_H + 10) continue;
+      ctx.save();
+      ctx.globalAlpha = s.k;
+      for (const [c, r] of s.cells) {
+        const inS = (cc, rr) => s.keys.has(rr * this.cols + cc) || this.obsidianAt(cc, rr);
+        const m = { t: !inS(c, r - 1), l: !inS(c - 1, r), r: !inS(c + 1, r), b: !inS(c, r + 1) };
+        ctx.drawImage(Scenery.obsidianSprite(m, Math.floor(hash2(c, r) * 4), true), c * TILE - Scenery.PAD, r * TILE - Scenery.PAD, TILE + Scenery.PAD * 2, TILE + Scenery.PAD * 2);
+      }
+      // (la petite fissure qui scintille : un éclat de lumière qui la parcourt de temps en temps)
+      if (!s.found) {
+        const ph = (this.t * 0.45 + hash(s.x0 * 0.01)) % 1;
+        if (ph < 0.25) {
+          const [c, r] = s.cells[Math.floor(hash(s.y0 * 0.013) * s.cells.length)];
+          const a = Math.sin((ph / 0.25) * Math.PI);
+          ctx.globalAlpha = 0.8 * a;
+          Art.star(ctx, c * TILE + 14 + hash(c) * 20, r * TILE + 12 + hash(r) * 20, 4 + 3 * a, this.t);
+        }
+      }
+      ctx.restore();
+    }
+  }
+
+  // De la pierre noire (un mur du labyrinthe ou un faux mur) dans cette case ?
+  obsidianAt(c, r) {
+    const ch = this.tileAt(c, r);
+    return ch === OBSIDIAN || ch === SECRET;
+  }
+
+  // Les poteaux de bois sous les rails qui passent au-dessus du vide (ou de la lave) : une colonne sur deux, ils
+  // descendent jusqu'au sol, ou jusque dans la lave (au plus 9 cases). { x, y0, y1 }
+  findTrestles() {
+    const out = [];
+    for (let r = 0; r < this.rows - 1; r++) {
+      for (let c = 0; c < this.cols; c++) {
+        if (this.tiles[r][c] !== RAIL) continue;
+        const below = this.tiles[r + 1][c];
+        if (isSolidCh(below) || below === RAIL) continue;
+        // (aux deux bouts, et une colonne sur deux entre les deux)
+        const left = this.tiles[r][c - 1] !== RAIL;
+        const right = this.tiles[r][c + 1] !== RAIL;
+        if (!left && !right && c % 2) continue;
+        let rr = r + 1;
+        while (rr < this.rows && rr - r < 10 && !isSolidCh(this.tiles[rr][c]) && this.tiles[rr][c] !== '~') rr++;
+        out.push({ x: c * TILE + (left ? 10 : right ? TILE - 10 : TILE / 2), y0: (r + 1) * TILE - 6, y1: rr * TILE + (this.tiles[rr] && this.tiles[rr][c] === '~' ? 30 : 4) });
+      }
+    }
+    return out;
+  }
+
+  // Les panneaux « HOP ! » : au début des traverses jaunes (les 3 dernières cases des rails qui donnent sur le vide,
+  // voir drawTiles et CART.zone). { x, y }
+  findHops() {
+    const out = [];
+    const flr = (c, r) => isSolidCh(this.tileAt(c, r)) || isLedgeCh(this.tileAt(c, r));
+    for (let r = 0; r < this.rows - 1; r++) {
+      for (let c = 0; c < this.cols; c++) {
+        if (this.tiles[r][c] !== RAIL || this.tileAt(c + 1, r) === RAIL) continue;
+        if (flr(c + 1, r) || flr(c + 1, r + 1)) continue;
+        let a = c;
+        while (c - a < 2 && this.tileAt(a - 1, r) === RAIL) a--;
+        out.push({ x: a * TILE + 4, y: r * TILE });
+      }
+    }
+    return out;
+  }
+
+  drawTrestles(ctx, camX) {
+    for (const tr of this.trestles) {
+      if (tr.x < camX - 40 || tr.x > camX + VIEW_W + 40) continue;
+      Scenery.trestle(ctx, tr.x, tr.y0, tr.y1);
+    }
+    for (const h of this.hops) {
+      if (h.x < camX - 60 || h.x > camX + VIEW_W + 60) continue;
+      Scenery.hopSign(ctx, h.x, h.y, this.t || 0);
+    }
+  }
+
+  // ---------- Le Piano de Basalte ----------
+  // Les touches de basalte : dans chaque colonne, chaque suite de 9 les uns sous les autres est le chemin du dessus d'une
+  // touche ; côte à côte, avec le même chemin, c'est la même touche (plus large). Chaque touche va dans le piano de son
+  // tableau ("pianos", voir levels.js), et y est numérotée de gauche à droite (sa note : la suivante de "notes").
+  findKeys(def) {
+    const runs = [];
+    for (let c = 0; c < this.cols; c++) {
+      for (let r = 0; r < this.rows; r++) {
+        if (def.map[r][c] !== KEY_CH || (r > 0 && def.map[r - 1][c] === KEY_CH)) continue;
+        let r1 = r;
+        while (r1 + 1 < this.rows && def.map[r1 + 1][c] === KEY_CH) r1++;
+        const prev = runs.find((q) => q.c1 === c - 1 && q.r0 === r && q.r1 === r1);
+        if (prev) prev.c1 = c;
+        else runs.push({ c0: c, c1: c, r0: r, r1 });
+      }
+    }
+    const defs = def.pianos || [];
+    this.pianos = defs.map((d) => new Piano(this, d));
+    let other = null;
+    runs.sort((a, b) => a.c0 - b.c0);
+    for (const q of runs) {
+      let pn = this.pianos.find((p) => q.c0 >= p.c0 && q.c0 <= p.c1);
+      if (!pn) {
+        if (!other) this.pianos.push(other = new Piano(this, {}));
+        pn = other;
+      }
+      const k = new BasaltKey(this, pn, pn.keys.length, q.c0, q.c1, q.r0, q.r1);
+      pn.keys.push(k);
+      this.keys.push(k);
+      this.platforms.push(k);
+    }
+  }
+
+  // ---------- La Chambre du Magma ----------
+  // Les tuyaux de vapeur : dans chaque colonne, chaque suite de $ les uns sous les autres est un jet ; côte à côte, avec
+  // le même chemin, c'est le même jet (plus large). Son tuyau est le $ du bas s'il est posé sur la roche (le jet monte),
+  // ou celui du haut s'il est accroché au plafond (le jet descend) : il reste dans les cases (solide) ; les autres $ sont
+  // le chemin de la vapeur (du vide). Chaque jet va dans le groupe de son tableau ("vapeurs", voir levels.js), et y est
+  // numéroté de gauche à droite (son décalage ; "ordre" : "bas" : de bas en haut) ; les vannes ? aussi.
+  findJets(def) {
+    const solidAt = (c, r) => r >= 0 && r < this.rows && isSolidCh(def.map[r][c]);
+    const runs = [];
+    for (let c = 0; c < this.cols; c++) {
+      for (let r = 0; r < this.rows; r++) {
+        if (def.map[r][c] !== STEAM_CH || (r > 0 && def.map[r - 1][c] === STEAM_CH)) continue;
+        let r1 = r;
+        while (r1 + 1 < this.rows && def.map[r1 + 1][c] === STEAM_CH) r1++;
+        const prev = runs.find((q) => q.c1 === c - 1 && q.r0 === r && q.r1 === r1);
+        if (prev) prev.c1 = c;
+        else runs.push({ c0: c, c1: c, r0: r, r1, up: solidAt(c, r1 + 1) || !solidAt(c, r - 1) });
+      }
+    }
+    this.steams = (def.vapeurs || []).map((d) => new SteamGroup(this, d));
+    let other = null;
+    const groupAt = (c) => {
+      let g = this.steams.find((q) => c >= q.c0 && c <= q.c1);
+      if (!g) {
+        if (!other) this.steams.push(other = new SteamGroup(this, {}));
+        g = other;
+      }
+      return g;
+    };
+    runs.sort((a, b) => a.c0 - b.c0);
+    for (const q of runs) {
+      const g = groupAt(q.c0);
+      const pipe = q.up ? q.r1 : q.r0;
+      const jet = new SteamJet(this, g, g.jets.length, q.c0, q.c1, pipe, q.up ? q.r0 : q.r1);
+      g.jets.push(jet);
+      this.jets.push(jet);
+      if (jet.up) this.platforms.push(jet);
+      for (let c = q.c0; c <= q.c1; c++) {
+        for (let r = q.r0; r <= q.r1; r++) if (r !== pipe) this.tiles[r][c] = '.';
+      }
+    }
+    // (une cheminée qu'on grimpe : ses tuyaux soufflent l'un après l'autre de bas en haut)
+    for (const g of this.steams) {
+      if (g.ordre === 'bas') g.jets.slice().sort((a, b) => b.pipeY - a.pipeY || a.x - b.x).forEach((j, i) => j.number(i));
+    }
+    // (les bassins de lave que des vannes vident, dans l'ordre : voir Drain)
+    this.drains = (def.vidanges || []).map((d) => new Drain(this, d));
+    for (let r = 0; r < this.rows; r++) {
+      for (let c = 0; c < this.cols; c++) {
+        if (def.map[r][c] !== VALVE_CH) continue;
+        const dr = this.drains.find((q) => q.owns(c, r));
+        if (dr) {
+          const v = new Valve(this, dr, c, r);
+          dr.add(v, dr.owns(c, r));
+          this.valves.push(v);
+          continue;
+        }
+        const g = groupAt(c);
+        const v = new Valve(this, g, c, r);
+        g.valves.push(v);
+        this.valves.push(v);
+        // (déjà tournée avant de repartir d'un drapeau : elle l'est encore)
+        if (this.game && this.game.turnedValves && this.game.turnedValves.has(v.key) && !g.turned) {
+          g.turned = true;
+          for (const j of g.jets) j.number(j.i);
+        }
+      }
+    }
+    // (les vannes d'un bassin déjà tournées avant de repartir d'un drapeau : la lave est déjà descendue)
+    for (const d of this.drains) if (this.game && this.game.turnedValves) d.restore(this.game.turnedValves);
+  }
+
+  // La vapeur où est la boîte b (un jet qui souffle, et qui la porte ou la pousse), ou null. (Pas celui du nuage de
+  // vapeur où elle se tient.)
+  steamAt(b) {
+    for (const j of this.jets) if (b.platform !== j && j.holds(b)) return j;
+    return null;
+  }
+
+  // Les portes de basalte : chaque groupe de cases / qui se touchent.
+  findPortes() {
+    const out = [];
+    const seen = new Set();
+    for (let r = 0; r < this.rows; r++) {
+      for (let c = 0; c < this.cols; c++) {
+        if (this.tiles[r][c] !== PORTE || seen.has(r * this.cols + c)) continue;
+        const cells = [];
+        const stack = [[c, r]];
+        seen.add(r * this.cols + c);
+        while (stack.length) {
+          const [cc, rr] = stack.pop();
+          cells.push([cc, rr]);
+          for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const nc = cc + dc;
+            const nr = rr + dr;
+            if (nc < 0 || nr < 0 || nc >= this.cols || nr >= this.rows || this.tiles[nr][nc] !== PORTE || seen.has(nr * this.cols + nc)) continue;
+            seen.add(nr * this.cols + nc);
+            stack.push([nc, nr]);
+          }
+        }
+        out.push(new BasaltDoor(this, cells));
+      }
+    }
+    return out;
   }
 
   // ---------- Le Glacier Fumant ----------
@@ -1301,7 +1673,13 @@ class World {
   update(dt) {
     this.t += dt;
     const p = this.player;
+    for (const pn of this.pianos) pn.update(dt);
     for (const pl of this.platforms) pl.update(dt);
+    // (les jets qui montent sont des planches, déjà mis à jour)
+    for (const j of this.jets) if (!j.up) j.update(dt);
+    for (const v of this.valves) v.update(dt);
+    for (const d of this.drains) d.update(dt);
+    for (const d of this.portes) d.update(dt);
     for (const rod of this.rods) rod.update(dt);
     p.update(dt);
     if (this.arena) this.keepInArena(p);
@@ -1346,6 +1724,7 @@ class World {
     this.updateUpdrafts(dt);
     this.updateSlime(dt);
     if (this.ice) this.updateVents(dt);
+    if (this.secrets.length) this.updateSecrets(dt);
     if (this.rain) this.updateRain(dt);
     this.updateLight(dt);
     for (const [k, v] of this.springs) {
@@ -1499,7 +1878,7 @@ class World {
     // pendant qu'il repousse, on ne le reprend pas tout seul : il faut bouger, ou sauter)
     const still = p.onGround && Math.abs(p.vx) < 1 && !Input.held.left && !Input.held.right;
     for (const d of this.puffs) {
-      const touch = !p.grap && overlap(pb, d.box());
+      const touch = !p.grap && !p.bulle && overlap(pb, d.box());
       if (touch && d.ready() && (!d.touched || !still)) p.grabPuff(d);
       d.touched = touch;
     }
@@ -2015,6 +2394,14 @@ class World {
     // la Crue : l'eau du fond (derrière tout ce qui bouge ; l'eau de devant est dessinée plus loin)
     if (this.flood) this.flood.draw(ctx, false);
     this.drawDecor(ctx, camX, camY);
+    // (la Chambre du Magma : les machines du professeur, dans le décor)
+    for (const m of this.machines) {
+      if (m.x > camX - 200 && m.x < camX + VIEW_W + 200 && m.y > camY - 40 && m.y < camY + VIEW_H + 260) Art.machine(ctx, m.x, m.y, m.kind, this.t, m.v);
+    }
+    // (la Mine d'Obsidienne : les poteaux de bois sous les rails, derrière tout)
+    if (this.trestles.length || this.hops.length) this.drawTrestles(ctx, camX);
+    // (le Piano de Basalte : les partitions gravées au-dessus des pianos)
+    for (const pn of this.pianos) pn.draw(ctx);
     // les moulins à vent : la tour et les ailes (leurs planches sont dessinées avec les plateformes)
     for (const m of this.mills) {
       if (m.seen(camX)) m.draw(ctx);
@@ -2050,6 +2437,7 @@ class World {
     this.drawLutinShine(ctx, camX, camY);
     this.drawMagic(ctx);
     for (const rod of this.rods) rod.draw(ctx);
+    for (const d of this.portes) d.draw(ctx);
     for (const cp of this.checkpoints) {
       if (this.flagSeen(cp)) cp.draw(ctx);
     }
@@ -2061,10 +2449,16 @@ class World {
     }
     // le grand nid de Maman Aigle, sur son pic
     if (this.nest && this.onScreen({ x: this.nest.x - 130, y: this.nest.y - 100, w: 260, h: 120 })) Scenery.eagleNest(ctx, this.nest.x, this.nest.y);
+    // la cage du bébé oiseau, suspendue au-dessus de la Chambre du Magma
+    if (this.cage && this.onScreen({ x: this.cage.x - 60, y: this.cage.y - 120, w: 120, h: 140 }, 40)) Art.birdCage(ctx, this.cage.x, this.cage.y, this.t, this.cam.y);
     if (this.goal) this.goal.draw(ctx);
     // (les nénuphars qui flottent sont dessinés par-dessus l'eau, plus loin)
+    // (un wagonnet où Malice est assise est dessiné par-dessus elle : ses bords cachent ses jambes)
+    // (les tuyaux de vapeur, leur vapeur et les vannes de la Chambre du Magma ; les jets qui montent sont aussi des planches)
+    for (const j of this.jets) j.draw(ctx);
+    for (const v of this.valves) v.draw(ctx);
     for (const pl of this.platforms) {
-      if (!pl.onWater && this.platformSeen(pl)) pl.draw(ctx);
+      if (!pl.onWater && !(pl instanceof SteamJet) && this.platformSeen(pl) && !(pl instanceof Wagon && pl.loaded)) pl.draw(ctx);
     }
     for (const a of this.anchors) {
       if (this.onScreen(a, 100)) a.draw(ctx);
@@ -2103,6 +2497,11 @@ class World {
     const hd = this.hideout;
     if (hd && hd.x1 + 64 > camX && hd.x0 - 64 < camX + VIEW_W) Scenery.hideout(ctx, hd.x0, hd.y0, hd.x1, hd.y1, hd.k, this.t, this.hideStyle);
     this.player.draw(ctx);
+    // (la Mine d'Obsidienne : le wagonnet où elle est assise, le wagonnet de la taupe mineuse où elle est tombée la tête
+    // la première, et les faux murs des passages secrets, par-dessus elle)
+    if (this.player.platform instanceof Wagon && this.player.platform.loaded) this.player.platform.draw(ctx);
+    if (this.player.carry && this.player.carry.drawFront) this.player.carry.drawFront(ctx);
+    if (this.secrets.length) this.drawSecrets(ctx, camX, camY);
     if (this.goal && this.goal.drawFront) this.goal.drawFront(ctx);
     for (const ec of this.eclairs) ec.drawWarning(ctx);
     for (const lb of this.bombs) {
@@ -2166,7 +2565,10 @@ class World {
         const ch = this.tiles[r][c];
         // (les troncs sont dessinés avant, avec le feuillage : voir drawTrunks)
         // (les plaques des paratonnerres aussi, avec leur pointe : voir LightningRod)
-        if (ch === '.' || ch === '~' || ch === '|' || ch === WATER || ch === 'z') continue;
+        // (et les faux murs des passages secrets, par-dessus Malice : voir drawSecrets)
+        // (et les portes de basalte, qui s'enfoncent dans le sol : voir BasaltDoor)
+        // (et les tuyaux de vapeur et les vannes de la Chambre du Magma : voir SteamJet et Valve)
+        if (ch === '.' || ch === '~' || ch === '|' || ch === WATER || ch === 'z' || ch === SECRET || ch === PORTE || ch === STEAM_CH || ch === VALVE_CH) continue;
         if (capped && (ch === '-' || ch === 'M')) continue;
         // (les ponts de corde du marais sont dessinés à part : voir drawBridges)
         if (ch === '=' && this.cabins) continue;
@@ -2184,6 +2586,21 @@ class World {
           const ice = (cc, rr) => rr >= this.rows || (cc >= 0 && cc < this.cols && (this.tiles[rr] ? isSolidCh(this.tiles[rr][cc]) && !LUTIN_BLOCKS.includes(this.tiles[rr][cc]) && this.tiles[rr][cc] !== 'B' : false));
           const m = { t: r === 0 || !ice(c, r - 1), l: !ice(c - 1, r), r: !ice(c + 1, r), b: !ice(c, r + 1) };
           img = Scenery.iceSprite(m, Math.floor(hash2(c, r) * 4));
+        } else if (ch === OBSIDIAN) {
+          // un mur de pierre noire toute brillante (la Mine d'Obsidienne) : ses bords là où il n'y a pas d'obsidienne
+          const m = { t: !this.obsidianAt(c, r - 1), l: !this.obsidianAt(c - 1, r), r: !this.obsidianAt(c + 1, r), b: !this.obsidianAt(c, r + 1) };
+          img = Scenery.obsidianSprite(m, Math.floor(hash2(c, r) * 4), false);
+        } else if (ch === RAIL) {
+          // des rails (la Mine d'Obsidienne) : sur le sol, du gravier dessous ; au-dessus du vide, une charpente de bois ;
+          // un butoir à chaque bout
+          // (les 3 dernières cases avant un bout qui donne sur le vide sont peintes en jaune et noir : c'est là qu'il
+          // faut sauter du wagonnet)
+          const below = this.tileAt(c, r + 1);
+          let e = c;
+          while (e - c < 3 && this.tileAt(e + 1, r) === RAIL) e++;
+          const flr = (cc, rr) => isSolidCh(this.tileAt(cc, rr)) || isLedgeCh(this.tileAt(cc, rr));
+          const zone = this.tileAt(e + 1, r) !== RAIL && !flr(e + 1, r) && !flr(e + 1, r + 1);
+          img = Scenery.railSprite(this.tileAt(c - 1, r) !== RAIL, this.tileAt(c + 1, r) !== RAIL, isSolidCh(below), Math.floor(hash2(c, r) * 3), zone);
         } else if (ch === 'B') {
           img = Scenery.brickSprite(th);
         } else if (LUTIN_BLOCKS.includes(ch)) {
@@ -2362,7 +2779,11 @@ class World {
         while (e + 1 <= c1 && this.tiles[r][e + 1] === '~' && (this.tileAt(e + 1, r - 1) !== '~') === surface) e++;
         let bottom = (r + 1) * TILE;
         if (r === this.rows - 1) bottom += 40;
-        run(ctx, c * TILE, (e + 1) * TILE, r * TILE, surface, bottom, this.t);
+        // (dans la Mine d'Obsidienne, la lave est un peu plus bas dans sa case, juste là où elle brûle les pieds : on voit
+        // bien les radeaux de pierre qui flottent dessus, et s'enfoncent)
+        // (de même dans la rivière chantante du Piano de Basalte, et dans la Chambre du Magma)
+        const drop = surface && (this.theme === 'mine' || this.theme === 'basalte' || this.theme === 'magma') ? 10 : 0;
+        run(ctx, c * TILE, (e + 1) * TILE, r * TILE + drop, surface, bottom, this.t);
         // dans le noir de la grotte, la lave éclaire
         if (this.dark && surface) {
           for (let k = c; k <= e; k++) this.lights.push({ x: k * TILE + TILE / 2, y: r * TILE + 10, r: 95, a: 0.7 });
@@ -2870,6 +3291,10 @@ class World {
           break;
         case 'heart':
           Art.heart(ctx, q.x, q.y, 1.3, '#ff4f8a');
+          break;
+        case 'soap':
+          // une toute petite bulle de savon qui monte en se dandinant (la Bulle de Savon de Malice, le Défi de la Bulle)
+          Art.soapBubble(ctx, q.x + Math.sin(q.life * 5 + (q.wob || 0)) * 3, q.y, q.size, q.life * 2 + (q.wob || 0), 0);
           break;
         case 'flake':
           // un flocon de neige (éternué par Malice, le nez tout rouge) qui tourne en flottant

@@ -14,7 +14,7 @@
 //           sur l'écran de choix pour le faire apparaître (jusqu'au prochain chargement du jeu)
 // =====================================================================
 const HEROES = [
-  { id: 'malice', name: 'Super Malice', call: 'Malice', power: 'L\'héroïne', desc: 'Elle seule gagne les badges\u00a0: roulade, super saut, bocal à éclairs et moustache-grappin\u00a0!', headY: -46 },
+  { id: 'malice', name: 'Super Malice', call: 'Malice', power: 'L\'héroïne', desc: 'Elle seule gagne les badges\u00a0: roulade, super saut, bocal à éclairs, moustache-grappin et bulle de savon\u00a0!', headY: -46 },
   { id: 'lutin', name: 'Le Lutin', call: 'Lutin', power: 'Bloc magique', desc: '{POUVOIR}\u00a0: un bloc lutin apparaît sous tes pieds, monte dessus\u00a0!', headY: -44 },
   { id: 'biche', name: 'La Biche', call: 'Biche', power: 'Double saut', desc: 'Saute une deuxième fois en l\'air\u00a0!', headY: -50 },
   { id: 'bonbon', name: 'Gros Bonbon', call: 'Gros Bonbon', power: 'Boule rebondissante', desc: 'Reste appuyé sur {POUVOIR}\u00a0: tu roules en boule et tu rebondis très haut\u00a0!', headY: -36 },
@@ -211,6 +211,11 @@ const Heroes = (() => {
         R.bob = Math.sin(t * 2.5) * 0.7;
         R.armF = -0.12 - Math.sin(t * 2.5) * 0.04;
     }
+    // ébloui par la lampe de la taupe mineuse : il marche les bras tendus devant lui, comme Malice
+    if (k && k.kind === 'wagon' && pose !== 'ouch' && pose !== 'hang' && pose !== 'vine' && pose !== 'crouch' && Art.dazed(k) > 0) {
+      R.armF = -1.45 + Math.sin(t * 4) * 0.08;
+      R.armB = -1.3 + Math.cos(t * 4) * 0.08;
+    }
     // il enlève un piquant du hérisson
     if (k && k.kind === 'pins' && Art.PIN_REACH_POSES.includes(pose)) {
       const a = Art.pinsReach(k, head);
@@ -294,6 +299,8 @@ const Heroes = (() => {
       // tout rouge d'avoir été piqué, au début
       // (ensuite plus rien : inutile de redessiner le personnage à part)
       case 'pins': return k.t < 0.6 ? { color: '#ff5a6a', a: 0.22 * (1 - k.t / 0.6) } : null;
+      // les fesses et les cheveux en feu (le poisson de lave) : un peu rouge, tant que ça brûle
+      case 'feu': return { color: '#ff6a2a', a: 0.2 * Art.feuFlame(k) };
       default: return null;
     }
   }
@@ -395,6 +402,68 @@ const Heroes = (() => {
       ctx.restore();
       return;
     }
+    // une braise qui sautille lui a sauté sur le nez : il louche dessus, « Ah… ah… » (la tête en arrière), puis
+    // « Atchoum ! » (tout son corps part en avant d'un coup, autour de ses pieds), et la braise s'envole ; le bout du nez
+    // reste un peu rouge. Voir Art.nezShape (Malice louche pour de vrai : voir l'œil 'cross' dans art.js ; les autres,
+    // de petits traits montrent qu'ils regardent leur nez)
+    const nez = o.ouch && o.ouch.kind === 'nez' && !o.nezDone ? Art.nezShape(o.ouch) : null;
+    if (nez) {
+      const sc = o.scale || 1;
+      const f = o.facing || 1;
+      ctx.save();
+      if (nez.jerk) {
+        ctx.translate(x, y);
+        ctx.rotate(f * nez.jerk);
+        ctx.translate(-x, -y);
+      }
+      draw(ctx, id, x, y, Object.assign({}, o, { nezDone: true }));
+      // (le nez suit sa tête : comme dans rig)
+      const R = rig(o.pose || 'idle', o.t || 0, o.ph || 0, o.pose === 'ouch' ? o.ouch : null, null);
+      const [nx, ny0] = nose(id, o);
+      const ny = ny0 + R.bob + (R.crouch || 0) * 0.8;
+      const c = Math.cos(R.lean);
+      const sn = Math.sin(R.lean);
+      const px = x + f * (nx * c - ny * sn) * sc;
+      const py = y + (nx * sn + ny * c) * sc;
+      if (nez.nose > 0) Art.redNose(ctx, px, py, 3.4 * sc, nez.nose, o.t || 0);
+      if (nez.ember > 0) {
+        ctx.save();
+        ctx.translate(px + f * 6.5 * sc, py + 0.5 * sc);
+        ctx.scale(0.42 * sc * nez.ember, 0.42 * sc * nez.ember);
+        Art.ember(ctx, 0, 12, { t: o.t || 0, state: 'hop', heat: 1, look: -f * 100 });
+        ctx.restore();
+      }
+      if (nez.cross && id !== 'malice') {
+        ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+        ctx.lineWidth = 1.6 * sc;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        for (let i = 0; i < 3; i++) {
+          const k = (i + 0.5) / 3;
+          const qx = px - f * (14 - 10 * k) * sc;
+          const qy = py - (18 - 8 * k) * sc;
+          ctx.moveTo(qx, qy);
+          ctx.lineTo(qx + f * 2.5 * sc, qy + 1.2 * sc);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
+    // tombé la tête la première dans le wagonnet d'une taupe mineuse : la tête en bas, les jambes en l'air ; puis éjecté,
+    // il fait une cabriole (autour du milieu de son corps), voir Art.wagonTurn
+    const flip = o.ouch && o.ouch.kind === 'wagon' && !o.flipped ? Art.wagonTurn(o.ouch) : 0;
+    if (flip) {
+      const top = id === 'malice' || !HERO_BY_ID[id] ? -62 : HERO_BY_ID[id].headY - 16;
+      const cy = y + (top / 2) * (o.scale || 1);
+      ctx.save();
+      ctx.translate(x, cy);
+      ctx.rotate(flip * (o.facing || 1));
+      ctx.translate(-x, -cy);
+      draw(ctx, id, x, y, Object.assign({}, o, { flipped: true }));
+      ctx.restore();
+      return;
+    }
     // trempé par la pluie d'un petit nuage, il s'ébroue comme un chien : tout son corps se tortille de gauche à droite
     // (autour du milieu de son corps), voir Art.shakeTilt
     const tilt = o.ouch && o.ouch.kind === 'shake' && !o.shook ? Art.shakeTilt(o.ouch) : 0;
@@ -460,6 +529,18 @@ const Heroes = (() => {
     if (k && k.kind === 'dirt') Art.dirtOverlay(ctx, k, info.headY - 12);
     if (k && k.kind === 'pins') Art.pinsOverlay(ctx, k, head);
     if (k && k.kind === 'croak') Art.croakOverlay(ctx, k, info.headY, head[0]);
+    // le poisson de lave : les fesses et les cheveux en feu (ses fesses : derrière, à un tiers de sa hauteur)
+    if (k && k.kind === 'feu') Art.feuOverlay(ctx, k, t, -9, info.headY * 0.34, head[0] - 2, head[1] + 2);
+    // le golem : il boude, un petit nuage gribouillé au-dessus de la tête
+    if (k && k.kind === 'reflet') Art.sulkCloud(ctx, head[0] + 2, head[1] - 22, t, Art.sulking(k));
+    // la taupe mineuse : ébloui par sa lampe, des étoiles dans les yeux (juste derrière et au-dessus du nez)
+    if (k && k.kind === 'wagon' && Art.dazed(k) > 0) {
+      const [nx, ny] = nose(id, o);
+      const by = R.bob + (R.crouch || 0) * 0.8;
+      const a = Art.dazed(k);
+      Art.eyeStar(ctx, nx - 7, ny - 7 + by, 4.2, t, a);
+      Art.eyeStar(ctx, nx - 15, ny - 8 + by, 3.2, t + 0.7, a * 0.85);
+    }
     // le bébé oiseau assis sur la tête
     if (o.onHead) {
       const [hx, hy] = head;

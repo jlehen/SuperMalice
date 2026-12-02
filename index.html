@@ -121,7 +121,7 @@
                 <tr><td><kbd>C</kbd></td><td>Lancer des chips</td></tr>
                 <tr><td><kbd>V</kbd></td><td>Moustache-grappin (badge de Malice)</td></tr>
                 <tr><td><kbd>E</kbd></td><td>Lancer un éclair du bocal (badge de Malice)</td></tr>
-                <tr><td><kbd>B</kbd></td><td>Pouvoir du personnage</td></tr>
+                <tr><td><kbd>B</kbd></td><td>Pouvoir du personnage (Malice&nbsp;: bulle de savon, son badge)</td></tr>
                 <tr><td><kbd>Échap</kbd> ou <kbd>P</kbd></td><td>Pause</td></tr>
                 <tr><td><kbd>M</kbd></td><td>Couper le son</td></tr>
                 <tr><td><kbd>N</kbd></td><td>Couper la musique (les bruitages restent)</td></tr>
@@ -135,6 +135,7 @@
               <p class="row"><canvas data-icon="badge-saut" width="36"></canvas><span><b>Super Saut</b>&nbsp;: accroupis-toi (↓) puis saute, beaucoup plus haut.</span></p>
               <p class="row"><canvas data-icon="badge-bocal" width="36"></canvas><span><b>Bocal à éclairs</b>&nbsp;: sous un éclair au chocolat qui tombe, ton bocal l'attrape (jusqu'à 3)&nbsp;; appuie sur E (sur tablette&nbsp;: le bouton bocal) pour le relancer sur un ennemi&nbsp;!</span></p>
               <p class="row"><canvas data-icon="badge-grappin" width="36"></canvas><span><b>Moustache-Grappin</b>&nbsp;: près d'un anneau doré, appuie sur V, balance-toi puis saute&nbsp;!</span></p>
+              <p class="row"><canvas data-icon="badge-bulle" width="36"></canvas><span><b>Bulle de Savon</b>&nbsp;: appuie sur B (sur tablette&nbsp;: le bouton bulle)&nbsp;: tu montes dans une bulle et tu flottes, même au-dessus de la lave&nbsp;! Dirige-la avec ← →, saute pour en sortir. Quand elle tremble, elle va éclater. Pour en refaire une, pose d'abord les pieds par terre.</span></p>
             </div>
             <div class="col">
               <h3>Les bonus</h3>
@@ -201,6 +202,7 @@
         <div class="tb grapple hidden" id="t-grapple" data-btn="grapple"><canvas data-icon="mustache" width="34"></canvas></div>
         <div class="tb power hidden" id="t-power" data-btn="power"><canvas data-icon="power" width="50"></canvas></div>
         <div class="tb small item empty bocal hidden" id="t-bocal" data-btn="bocal"><canvas data-icon="bocal" width="40"></canvas></div>
+        <div class="tb small bulle hidden" id="t-bulle" data-btn="bulle"><canvas data-icon="bulle" width="40"></canvas></div>
         <div class="tb jump" data-btn="jump">⤒</div>
       </div>
     </div>
@@ -238,6 +240,7 @@
   <script src="js/boss/chene.js"></script>
   <script src="js/boss/bourrasque.js"></script>
   <script src="js/boss/aigle.js"></script>
+  <script src="js/boss/fumerolle.js"></script>
   <script src="js/world.js"></script>
   <script src="js/levels.js"></script>
   <script src="js/carte.js"></script>

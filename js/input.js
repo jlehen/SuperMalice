@@ -2,8 +2,10 @@
 
 // Regroupe clavier, écran tactile et manette en une seule liste d'actions.
 const Input = (() => {
-  // roll : la roulade (voir plus bas, « askRoll ») ; bocal : relancer un éclair du bocal (badge Bocal à éclairs)
-  const ACTIONS = ['left', 'right', 'down', 'jump', 'caramel', 'chips', 'grapple', 'power', 'pause', 'roll', 'bocal'];
+  // roll : la roulade (voir plus bas, « askRoll ») ; bocal : relancer un éclair du bocal (badge Bocal à éclairs) ;
+  // bulle : le bouton bulle sur tablette (badge Bulle de Savon ; au clavier et à la manette, c'est la touche du pouvoir,
+  // B ou Y : Super Malice n'a pas d'autre pouvoir)
+  const ACTIONS = ['left', 'right', 'down', 'jump', 'caramel', 'chips', 'grapple', 'power', 'pause', 'roll', 'bocal', 'bulle'];
   const keys = {};
   const touch = {};
   const pad = {};
@@ -67,13 +69,13 @@ const Input = (() => {
   // ---------- Boutons tactiles ----------
   // Pas besoin de viser : tout le côté gauche de l'écran sert à marcher
   // (◀ ou ▶ selon où se pose le doigt) et tout le côté droit
-  // à sauter. Les petits boutons (▼, caramel, chips, moustache, pouvoir, bocal) ne comptent
+  // à sauter. Les petits boutons (▼, caramel, chips, moustache, pouvoir, bocal, bulle) ne comptent
   // que si le doigt se pose dessus.
   // Un doigt garde son bouton jusqu'à ce qu'il se lève : il peut seulement
   // glisser de ◀ à ▶, pour ne jamais lancer des chips en voulant sauter, ni
   // s'écraser en l'air en voulant avancer.
   const SMALL_LEFT = ['down'];
-  const SMALL_RIGHT = ['caramel', 'chips', 'grapple', 'power', 'bocal'];
+  const SMALL_RIGHT = ['caramel', 'chips', 'grapple', 'power', 'bocal', 'bulle'];
   let touchButtons = [];
   const B = {};
   const pointers = new Map();
@@ -203,6 +205,7 @@ const Input = (() => {
       if (b(0) || b(12)) pad.jump = true;
       if (b(2)) pad.caramel = true;
       if (b(1)) pad.chips = true;
+      // (Y : le pouvoir du personnage ; pour Super Malice, la bulle de savon)
       if (b(3)) pad.power = true;
       // les boutons de devant : en haut (L1, R1) la moustache-grappin, en bas (L2, R2) le bocal à éclairs
       if (b(4) || b(5)) pad.grapple = true;

@@ -132,6 +132,17 @@ const Scenery = (() => {
       plat: '#a5764a', platDark: '#6a4a2a', platLight: '#d4a26c', hideout: 'vapeur', embers: true,
       bramble: '#5a4a7a', brambleDark: '#22182e', thorn: '#e8f6ff',
     },
+    // le Défi de la Bulle de Savon, dans les sources savonneuses tout au fond du volcan : une roche douce, mauve et
+    // rose (comme les terrasses de calcaire des sources chaudes), un peu chaude en dessous (glow), couverte de mousse
+    // blanche (snow : une mousse toute ronde, avec des reflets roses et bleus) ; la cachette est derrière un gros nuage de
+    // mousse (hideout 'vapeur', voir hideoutSprite), et des braises sautent de la lave (embers : voir World.updateEmbers)
+    savon: {
+      dirt: '#9a7aa8', dirtDark: '#6e5080', dirtLight: '#bfa0c8', stripe: 'rgba(255,255,255,0.12)',
+      top: '#fbf6ff', topDark: '#d8c6f0', topLight: '#ffffff', blades: false, snow: true, glow: true,
+      brick: '#e6a8cc', brickDark: '#a8648c', brickLight: '#ffd6ec',
+      plat: '#fff4fc', platDark: '#c8a8d8', platLight: '#ffffff', platDots: '#ffb8e0', hideout: 'vapeur', embers: true,
+      bramble: '#6a3a7a', brambleDark: '#2a1030', thorn: '#ffe8ff',
+    },
     badge: {
       dirt: '#5b4bb8', dirtDark: '#3e318a', dirtLight: '#7a6ad8', stripe: 'rgba(255,255,255,0.08)',
       top: '#7ff0ff', topDark: '#33b4d6', topLight: '#e8fdff', blades: false,
@@ -144,6 +155,34 @@ const Scenery = (() => {
       top: '#6a4c58', topDark: '#3e2b34', topLight: '#8c6b78', blades: false, crust: true,
       brick: '#4f3b44', brickDark: '#2a1d24', brickLight: '#76606b', glow: true,
       plat: '#5b4650', platDark: '#2f2329', platLight: '#86707b', ember: true,
+      bramble: '#4a2030', brambleDark: '#12060a', thorn: '#ffd27a',
+    },
+    // la Mine d'Obsidienne : la roche sombre du Cœur du Volcan, fendillée de lave (crust), chaude en dessous (glow) ; les
+    // briques sont des caisses de mineur, et les planches de vieilles planches de bois
+    mine: {
+      dirt: '#3e2c36', dirtDark: '#26181f', dirtLight: '#584250', stripe: 'rgba(255,90,20,0.09)',
+      top: '#5e4652', topDark: '#3a2830', topLight: '#806470', blades: false, crust: true, glow: true,
+      brick: '#a07448', brickDark: '#5e4224', brickLight: '#caa070', crate: true,
+      plat: '#a5764a', platDark: '#6a4a2a', platLight: '#d4a26c',
+      bramble: '#4a2030', brambleDark: '#12060a', thorn: '#ffd27a',
+    },
+    // le Piano de Basalte : de grandes colonnes de basalte, à six côtés, toutes sombres (basalt : chaque case est une
+    // colonne, son dessus un hexagone, voir drawBasalt), avec des reflets de lave (glow) ; les briques sont des blocs de
+    // basalte, et les planches de vieilles planches de bois
+    basalte: {
+      dirt: '#36323f', dirtDark: '#201d28', dirtLight: '#4c4858', stripe: 'rgba(0,0,0,0.2)',
+      top: '#5c586e', topDark: '#36324a', topLight: '#7c7892', blades: false, basalt: true, glow: true,
+      brick: '#4a4658', brickDark: '#25222e', brickLight: '#6e6a84',
+      plat: '#a5764a', platDark: '#6a4a2a', platLight: '#d4a26c',
+      bramble: '#4a2030', brambleDark: '#12060a', thorn: '#ffd27a',
+    },
+    // la Chambre du Magma : la roche du tout fond du volcan, presque noire et rouge sombre, fendillée de lave (crust), bien
+    // chaude en dessous (glow) ; les briques sont les caisses du professeur, et les planches de vieilles planches de bois
+    magma: {
+      dirt: '#38202a', dirtDark: '#200e16', dirtLight: '#52303c', stripe: 'rgba(255,90,20,0.12)',
+      top: '#5a3440', topDark: '#341c26', topLight: '#7a4a58', blades: false, crust: true, glow: true,
+      brick: '#a07448', brickDark: '#5e4224', brickLight: '#caa070', crate: true,
+      plat: '#a5764a', platDark: '#6a4a2a', platLight: '#d4a26c',
       bramble: '#4a2030', brambleDark: '#12060a', thorn: '#ffd27a',
     },
     // le Bord du Cratère : de la roche de volcan brune, couverte de cendre grise, fendillée de lave (crust), un peu
@@ -242,9 +281,10 @@ const Scenery = (() => {
     }
     if (th.bark) drawBark(g, false);
     if (th.masonry) drawMasonry(g, th, m, v);
+    if (th.basalt) drawBasalt(g, th, m, v);
     // strates
     g.fillStyle = th.stripe;
-    for (const sy of th.fluffy || th.bark || th.masonry ? [] : [12, 36]) {
+    for (const sy of th.fluffy || th.bark || th.masonry || th.basalt ? [] : [12, 36]) {
       g.beginPath();
       g.moveTo(0, sy);
       for (let x = 0; x <= T; x += 8) g.lineTo(x, sy + Math.sin((x / T) * TAU) * 2.5);
@@ -280,7 +320,7 @@ const Scenery = (() => {
       }
     }
     // cailloux
-    for (let i = 0; i < (th.fluffy || th.biscuit || th.bark || th.masonry ? 0 : 3); i++) {
+    for (let i = 0; i < (th.fluffy || th.biscuit || th.bark || th.masonry || th.basalt ? 0 : 3); i++) {
       const px = 7 + hash(v * 5.3 + i) * 34;
       const py = (m.t ? 20 : 6) + hash(v * 9.7 + i * 2) * (m.t ? 22 : 36);
       const r = 2.5 + hash(v * 3.1 + i * 5) * 3;
@@ -343,10 +383,84 @@ const Scenery = (() => {
     }
   }
 
+  // Une colonne de basalte (le Piano de Basalte) : chaque case est une colonne à six côtés ; on en voit trois faces (celle
+  // du milieu plus claire), avec des reflets de lave sur les arêtes, et de temps en temps un joint (la colonne est faite
+  // de gros blocs posés les uns sur les autres).
+  function drawBasalt(g, th, m, v) {
+    const T = TILE;
+    const l = T * 0.24;
+    const r = T * 0.76;
+    g.fillStyle = th.dirtDark;
+    g.fillRect(0, 0, l, T);
+    g.fillRect(r, 0, T - r, T);
+    g.fillStyle = 'rgba(0,0,0,0.18)';
+    g.fillRect(r, 0, T - r, T);
+    g.fillStyle = th.dirt;
+    g.fillRect(l, 0, r - l, T);
+    g.fillStyle = 'rgba(255,255,255,0.05)';
+    g.fillRect(l, 0, 4, T);
+    g.strokeStyle = 'rgba(255,120,40,0.3)';
+    g.lineWidth = 1.2;
+    g.beginPath();
+    g.moveTo(l, 0);
+    g.lineTo(l, T);
+    g.moveTo(r, 0);
+    g.lineTo(r, T);
+    g.stroke();
+    g.strokeStyle = 'rgba(8,6,12,0.7)';
+    g.lineWidth = 1.4;
+    g.beginPath();
+    g.moveTo(0.5, 0);
+    g.lineTo(0.5, T);
+    g.moveTo(T - 0.5, 0);
+    g.lineTo(T - 0.5, T);
+    if (hash(v * 7.3) < 0.45 && !m.t) {
+      const jy = 10 + hash(v * 3.9) * 28;
+      g.moveTo(0, jy + 3);
+      g.lineTo(l, jy);
+      g.lineTo(r, jy);
+      g.lineTo(T, jy + 3);
+    }
+    g.stroke();
+  }
+
   function drawTopCap(g, th, m, v) {
     const T = TILE;
     const lipL = m.l ? -3 : 0;
     const lipR = m.r ? T + 3 : T;
+    if (th.basalt) {
+      // le dessus d'une colonne de basalte : un hexagone vu un peu d'en haut (un peu plus haut ou plus bas que ses
+      // voisines : comme une chaussée de géants), avec un reflet de lave sur le bord
+      const l = T * 0.24;
+      const r = T * 0.76;
+      const dy = (hash(v * 5.1) - 0.5) * 3;
+      g.beginPath();
+      g.moveTo(0, 4 + dy);
+      g.lineTo(l, -3 + dy);
+      g.lineTo(r, -3 + dy);
+      g.lineTo(T, 4 + dy);
+      g.lineTo(r, 10 + dy);
+      g.lineTo(l, 10 + dy);
+      g.closePath();
+      g.fillStyle = th.top;
+      g.fill();
+      g.strokeStyle = '#14111c';
+      g.lineWidth = 1.3;
+      g.stroke();
+      g.strokeStyle = 'rgba(255,255,255,0.25)';
+      g.lineWidth = 1.1;
+      g.beginPath();
+      g.moveTo(3, 3.5 + dy);
+      g.lineTo(l + 1, -1.5 + dy);
+      g.lineTo(r - 1, -1.5 + dy);
+      g.stroke();
+      g.strokeStyle = 'rgba(255,130,50,0.45)';
+      g.beginPath();
+      g.moveTo(l + 2, 9 + dy);
+      g.lineTo(r - 2, 9 + dy);
+      g.stroke();
+      return;
+    }
     if (th.masonry) {
       // une dalle de pierre bien plate, qui dépasse un peu
       g.fillStyle = th.topDark;
@@ -551,6 +665,249 @@ const Scenery = (() => {
       if (l) g.fillRect(x0, 0, 2, T);
       if (r) g.fillRect(x1 - 2, 0, 2, T);
     });
+  }
+
+  // ---------- La Mine d'Obsidienne ----------
+  // Un mur de pierre noire toute brillante (les cases 8 du labyrinthe), m : ses bords visibles. Des facettes violettes,
+  // des reflets en biais qui se raccordent d'une case à l'autre, et une arête claire sur les bords. secret : un faux mur
+  // (les cases 7 : exactement pareil, avec en plus une toute petite fissure, pour qui regarde bien).
+  function obsidianSprite(m, v, secret) {
+    return sprite(`obs:${m.t | 0}${m.l | 0}${m.r | 0}${m.b | 0}:${v}:${secret | 0}`, TILE + PAD * 2, TILE + PAD * 2, (g) => {
+      const T = TILE;
+      g.translate(PAD, PAD);
+      const R = 7;
+      cornerRect(g, 0, 0, T, T, m.t && m.l ? R : 0, m.t && m.r ? R : 0, m.b && m.r ? R : 0, m.b && m.l ? R : 0);
+      g.save();
+      g.clip();
+      const gr = g.createLinearGradient(0, 0, T, T);
+      gr.addColorStop(0, '#2c2440');
+      gr.addColorStop(0.55, '#15101f');
+      gr.addColorStop(1, '#231a34');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, T, T);
+      // des facettes, comme une pierre taillée
+      g.fillStyle = 'rgba(110,90,170,0.25)';
+      g.beginPath();
+      const a = 8 + hash(v * 3.1) * 18;
+      g.moveTo(a, 0);
+      g.lineTo(T, a * 0.6);
+      g.lineTo(T * 0.55, T * 0.5);
+      g.closePath();
+      g.fill();
+      g.fillStyle = 'rgba(0,0,0,0.3)';
+      g.beginPath();
+      g.moveTo(0, T * 0.55);
+      g.lineTo(T * 0.45, T * 0.6);
+      g.lineTo(T * 0.2, T);
+      g.lineTo(0, T);
+      g.closePath();
+      g.fill();
+      // des reflets en biais, tout brillants (ils se raccordent d'une case à l'autre)
+      g.fillStyle = 'rgba(200,185,255,0.16)';
+      for (const k of [-26, 10]) {
+        g.beginPath();
+        g.moveTo(k + 8, 0);
+        g.lineTo(k + 14, 0);
+        g.lineTo(k + 38, T);
+        g.lineTo(k + 32, T);
+        g.closePath();
+        g.fill();
+      }
+      g.fillStyle = 'rgba(255,255,255,0.5)';
+      for (let i = 0; i < 2; i++) {
+        const sx = 6 + hash(v * 5.3 + i * 7) * 34;
+        const sy = 6 + hash(v * 2.9 + i * 3) * 34;
+        g.save();
+        g.translate(sx, sy);
+        g.rotate(0.785);
+        g.fillRect(-1.1, -1.1, 2.2, 2.2);
+        g.restore();
+      }
+      if (secret) {
+        // la petite fissure du faux mur
+        g.strokeStyle = 'rgba(190,170,255,0.45)';
+        g.lineWidth = 1.1;
+        g.beginPath();
+        const fx = 14 + hash(v * 1.7) * 18;
+        g.moveTo(fx, 6);
+        g.lineTo(fx + 5, 17);
+        g.lineTo(fx + 1, 26);
+        g.lineTo(fx + 7, 36);
+        g.stroke();
+      }
+      g.restore();
+      // l'arête claire sur les bords visibles
+      g.strokeStyle = '#7a66b8';
+      g.lineWidth = 1.6;
+      g.beginPath();
+      if (m.t) { g.moveTo(m.l ? R : 0, 1); g.lineTo(T - (m.r ? R : 0), 1); }
+      if (m.l) { g.moveTo(1, m.t ? R : 0); g.lineTo(1, T - (m.b ? R : 0)); }
+      if (m.r) { g.moveTo(T - 1, m.t ? R : 0); g.lineTo(T - 1, T - (m.b ? R : 0)); }
+      if (m.b) { g.moveTo(m.l ? R : 0, T - 1); g.lineTo(T - (m.r ? R : 0), T - 1); }
+      g.stroke();
+      if (m.t) {
+        g.fillStyle = 'rgba(220,205,255,0.55)';
+        g.fillRect(m.l ? 6 : 0, 2.5, T - (m.l ? 6 : 0) - (m.r ? 6 : 0), 1.6);
+      }
+    });
+  }
+
+  // Des rails, dans une case (les cases :) : les deux rails vus de côté (un seul trait d'acier brillant), sur des
+  // traverses de bois. ground : il y a du sol dessous (du gravier remplit la case) ; sinon, une charpente de bois en X
+  // (les poteaux qui descendent plus bas sont dessinés à part : voir trestle). left / right : un bout des rails, avec
+  // son butoir rouge et blanc. zone : juste avant un bout qui donne sur le vide, les traverses sont peintes en jaune et
+  // noir (c'est là qu'il faut sauter du wagonnet).
+  function railSprite(left, right, ground, v, zone) {
+    return sprite(`rail:${left | 0}${right | 0}${ground | 0}${zone | 0}:${v}`, TILE + PAD * 2, TILE + PAD * 2, (g) => {
+      const T = TILE;
+      g.translate(PAD, PAD);
+      g.lineJoin = 'round';
+      if (ground) {
+        // le gravier (un remblai sous les rails)
+        g.beginPath();
+        g.moveTo(left ? 6 : 0, 8);
+        g.lineTo(right ? T - 6 : T, 8);
+        g.lineTo(right ? T + 2 : T, T);
+        g.lineTo(left ? -2 : 0, T);
+        g.closePath();
+        g.fillStyle = '#4a3c44';
+        g.fill();
+        g.fillStyle = 'rgba(160,140,150,0.45)';
+        for (let i = 0; i < 9; i++) {
+          ellipsePath(g, 3 + hash(v * 3 + i) * 42, 12 + hash(v * 7 + i * 1.3) * 32, 2.2, 1.6);
+          g.fill();
+        }
+      } else {
+        // la charpente : une poutre sous les traverses, et un X
+        g.fillStyle = '#6a4424';
+        g.fillRect(0, 9, T, 6);
+        g.strokeStyle = '#5a3a1e';
+        g.lineWidth = 4;
+        g.beginPath();
+        g.moveTo(3, 14);
+        g.lineTo(T - 3, T - 4);
+        g.moveTo(T - 3, 14);
+        g.lineTo(3, T - 4);
+        g.stroke();
+        g.fillStyle = '#6a4424';
+        g.fillRect(0, T - 6, T, 5);
+      }
+      // là où il faut sauter : une large bande jaune et noire sous les rails (on la voit sous le wagonnet qui roule)
+      if (zone) {
+        g.save();
+        g.beginPath();
+        g.rect(0, 6, T, 14);
+        g.fillStyle = '#ffd23a';
+        g.fill();
+        g.clip();
+        g.strokeStyle = '#231a1a';
+        g.lineWidth = 5;
+        g.beginPath();
+        for (let k = -16; k < T + 16; k += 14) {
+          g.moveTo(k, 20);
+          g.lineTo(k + 14, 6);
+        }
+        g.stroke();
+        g.restore();
+        g.strokeStyle = '#5a4010';
+        g.lineWidth = 1.5;
+        g.strokeRect(0, 6, T, 14);
+      }
+      // les traverses (en jaune et noir, là où il faut sauter)
+      g.strokeStyle = '#3a2210';
+      g.lineWidth = 1;
+      for (const x of [4, 20, 36]) {
+        g.beginPath();
+        g.rect(x, 3, 9, 7);
+        g.fillStyle = zone ? '#ffd23a' : '#7a4e2a';
+        g.fill();
+        g.stroke();
+        if (zone) {
+          g.save();
+          g.beginPath();
+          g.rect(x, 3, 9, 7);
+          g.clip();
+          g.strokeStyle = '#2a2020';
+          g.lineWidth = 2.4;
+          g.beginPath();
+          for (let k = -8; k < 12; k += 6) {
+            g.moveTo(x + k, 10);
+            g.lineTo(x + k + 7, 3);
+          }
+          g.stroke();
+          g.restore();
+        }
+      }
+      // le rail d'acier
+      g.fillStyle = '#9a96a8';
+      g.fillRect(0, 0, T, 4);
+      g.fillStyle = '#e8e6f2';
+      g.fillRect(0, 0, T, 1.4);
+      g.fillStyle = '#4a4656';
+      g.fillRect(0, 3.4, T, 1.2);
+      // les butoirs, aux bouts
+      for (const [on, x] of [[left, 2], [right, T - 14]]) {
+        if (!on) continue;
+        roundRectPath(g, x, -16, 12, 16, 2);
+        g.fillStyle = '#d83a3a';
+        g.fill();
+        g.strokeStyle = '#5a1010';
+        g.lineWidth = 1.2;
+        g.stroke();
+        g.fillStyle = '#ffffff';
+        g.fillRect(x + 1, -11, 10, 4);
+      }
+    });
+  }
+
+  // Le panneau « HOP ! » au-dessus des traverses jaunes (x : le début des traverses jaunes ; rail : le haut des rails) :
+  // un poteau, et une pancarte jaune qui clignote doucement, avec une flèche qui monte.
+  function hopSign(ctx, x, rail, t) {
+    const y = rail - 118;
+    ctx.fillStyle = '#5a3a1e';
+    ctx.fillRect(x - 3, y + 20, 6, rail - y - 20);
+    const glow = 0.5 + 0.5 * Math.sin(t * 6);
+    ctx.save();
+    ctx.shadowColor = `rgba(255,220,60,${0.4 + 0.5 * glow})`;
+    ctx.shadowBlur = 10;
+    roundRectPath(ctx, x - 30, y - 4, 60, 26, 6);
+    ctx.fillStyle = '#ffd23a';
+    ctx.fill();
+    ctx.restore();
+    roundRectPath(ctx, x - 30, y - 4, 60, 26, 6);
+    ctx.strokeStyle = '#231a1a';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#231a1a';
+    ctx.font = '700 15px Fredoka, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('HOP !', x - 6, y + 9);
+    // la flèche qui monte vers la droite
+    ctx.beginPath();
+    ctx.moveTo(x + 15, y + 15);
+    ctx.lineTo(x + 24, y + 4);
+    ctx.lineTo(x + 24, y + 10);
+    ctx.moveTo(x + 24, y + 4);
+    ctx.lineTo(x + 18, y + 4);
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+  }
+
+  // Un poteau de bois sous les rails, de y0 jusqu'à y1 (dans la lave, son bout est tout noirci).
+  function trestle(ctx, x, y0, y1) {
+    ctx.fillStyle = '#5a3a1e';
+    ctx.fillRect(x - 4, y0, 8, y1 - y0);
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    ctx.fillRect(x - 3, y0, 2, y1 - y0);
+    ctx.strokeStyle = 'rgba(40,20,8,0.6)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let y = y0 + 40; y < y1 - 10; y += 48) {
+      ctx.moveTo(x - 4, y);
+      ctx.lineTo(x + 4, y + 3);
+    }
+    ctx.stroke();
   }
 
   // ---------- Les plaques de glace du Glacier Fumant ----------
@@ -4738,6 +5095,73 @@ const Scenery = (() => {
       ctx.stroke();
     },
 
+    // Le Défi de la Bulle de Savon : les sources savonneuses, tout au fond du volcan. Une grande grotte violette, rose en
+    // bas (la lueur de la lave) ; au fond, des terrasses de calcaire toutes pâles, avec leurs petites mares turquoise qui
+    // débordent, et de la vapeur qui monte ; de grosses bulles de savon qui s'envolent doucement en se dandinant (de
+    // plus en plus près : elles bougent plus vite) ; des stalactites mauves en haut, et la lave qui rougeoie en bas.
+    savon(ctx, cx, cy, t) {
+      sky(ctx, [[0, '#2a1640'], [0.45, '#5a3270'], [0.8, '#a8507a'], [1, '#e07a60']]);
+      // les terrasses du fond : trois bassins l'un sur l'autre, du plus large (en bas) au plus petit
+      const off1 = cx * 0.18;
+      forEachItem(off1, 300, 61, (x, i, h) => {
+        const base = 470 - cy * 0.12;
+        for (let k = 0; k < 3; k++) {
+          const w = (120 - k * 30) * (0.8 + h * 0.4);
+          const y = base - k * (58 + h * 12);
+          ctx.fillStyle = k % 2 ? '#8a6a9c' : '#7a5c8e';
+          ctx.beginPath();
+          ctx.moveTo(x - w, y + 60);
+          ctx.quadraticCurveTo(x - w, y, x - w * 0.7, y - 4);
+          ctx.lineTo(x + w * 0.7, y - 4);
+          ctx.quadraticCurveTo(x + w, y, x + w, y + 60);
+          ctx.closePath();
+          ctx.fill();
+          // la petite mare turquoise sur le dessus, qui brille
+          ctx.fillStyle = `rgba(120,230,230,${0.45 + 0.1 * Math.sin(t * 1.5 + i + k)})`;
+          ellipsePath(ctx, x, y - 2, w * 0.7, 5);
+          ctx.fill();
+          // (elle déborde : un petit filet d'eau qui coule sur le bord)
+          ctx.fillStyle = 'rgba(170,240,240,0.35)';
+          ctx.fillRect(x + w * 0.62, y, 4, 40);
+        }
+        // la vapeur qui monte de la mare du haut
+        for (let k = 0; k < 3; k++) {
+          const ph = (t * 0.18 + k / 3 + h) % 1;
+          ctx.fillStyle = `rgba(255,240,250,${0.3 * (1 - ph)})`;
+          circlePath(ctx, x + Math.sin(t * 0.8 + k + i) * 8, base - 190 - ph * 120, 12 + ph * 26);
+          ctx.fill();
+        }
+      });
+      // les grosses bulles du fond (petites et lentes), puis celles d'un peu plus près
+      for (const [n, sp, par, r0, seed] of [[14, 22, 0.25, 9, 3], [9, 38, 0.45, 16, 11]]) {
+        for (let i = 0; i < n; i++) {
+          const x = ((hash(i * 1.9 + seed) * 1300 - cx * par + Math.sin(t * 0.9 + i * 2) * 14) % 1100 + 1100) % 1100 - 70;
+          const y = VIEW_H + 60 - ((t * sp * (0.7 + hash(i + seed) * 0.6) + hash(i * 3.3 + seed) * (VIEW_H + 120)) % (VIEW_H + 120));
+          Art.soapBubble(ctx, x, y, r0 * (0.7 + hash(i * 5.1 + seed) * 0.7), t + i, 0);
+        }
+      }
+      // les stalactites mauves
+      const off3 = cx * 0.5;
+      forEachItem(off3, 70, 67, (x, i, h) => {
+        const len = 26 + h * 70;
+        ctx.fillStyle = '#3a2250';
+        ctx.beginPath();
+        ctx.moveTo(x - 20, -cy * 0.4 - 5);
+        ctx.lineTo(x, len - cy * 0.4);
+        ctx.lineTo(x + 20, -cy * 0.4 - 5);
+        ctx.closePath();
+        ctx.fill();
+      });
+      ctx.fillStyle = '#3a2250';
+      ctx.fillRect(0, -10, VIEW_W, 14 - cy * 0.4);
+      // la lave qui rougeoie, tout en bas
+      const gl = ctx.createLinearGradient(0, VIEW_H - 180, 0, VIEW_H);
+      gl.addColorStop(0, 'rgba(255,110,60,0)');
+      gl.addColorStop(1, 'rgba(255,110,60,0.35)');
+      ctx.fillStyle = gl;
+      ctx.fillRect(0, VIEW_H - 180, VIEW_W, 180);
+    },
+
     volcano(ctx, cx, cy, t) {
       sky(ctx, [[0, '#1a0608'], [0.6, '#4a1210'], [1, '#8a2a10']]);
       // cascades de lave au fond
@@ -4800,6 +5224,207 @@ const Scenery = (() => {
         const sp = 30 + hash(i + 2) * 50;
         const x = ((hash(i) * 1400 - cx * 0.7 + Math.sin(t + i) * 20) % 1000 + 1000) % 1000 - 20;
         const y = VIEW_H - ((t * sp + hash(i + 5) * VIEW_H) % (VIEW_H + 40));
+        const a = 0.5 + 0.5 * Math.sin(t * 5 + i);
+        ctx.fillStyle = `rgba(255,${150 + (i % 3) * 40},60,${a})`;
+        circlePath(ctx, x, y, 1.5 + (i % 3));
+        ctx.fill();
+      }
+    },
+
+    // La Mine d'Obsidienne : le fond du Cœur du Volcan (les cascades de lave au loin), un peu plus sombre, avec les vieux
+    // étais de bois de la mine (deux poteaux et une poutre), des lanternes qui pendent et se balancent, et de grands
+    // éclats d'obsidienne qui brillent.
+    mine(ctx, cx, cy, t) {
+      BG.volcano(ctx, cx, cy, t);
+      ctx.fillStyle = 'rgba(16,6,22,0.4)';
+      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+      // des éclats d'obsidienne, au fond
+      forEachItem(cx * 0.4, 330, 71, (x, i, h) => {
+        const by = 470 - cy * 0.1;
+        const s = 0.7 + h * 0.6;
+        ctx.fillStyle = '#1a1226';
+        ctx.beginPath();
+        ctx.moveTo(x - 50 * s, by + 80);
+        ctx.lineTo(x - 22 * s, by - 90 * s);
+        ctx.lineTo(x + 4 * s, by - 130 * s);
+        ctx.lineTo(x + 30 * s, by - 60 * s);
+        ctx.lineTo(x + 52 * s, by + 80);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = `rgba(170,150,255,${0.18 + 0.12 * Math.sin(t * 1.2 + i * 2)})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x - 22 * s, by - 90 * s);
+        ctx.lineTo(x + 4 * s, by - 130 * s);
+        ctx.lineTo(x + 30 * s, by - 60 * s);
+        ctx.stroke();
+      });
+      // les étais de bois, et les lanternes qui pendent à leur poutre
+      forEachItem(cx * 0.6, 300, 73, (x, i, h) => {
+        const top = 70 + h * 40 - cy * 0.25;
+        const w = 120 + h * 50;
+        ctx.fillStyle = '#3a2616';
+        ctx.fillRect(x - w / 2, top, 14, VIEW_H - top);
+        ctx.fillRect(x + w / 2 - 14, top, 14, VIEW_H - top);
+        ctx.fillRect(x - w / 2 - 12, top - 14, w + 24, 16);
+        ctx.fillStyle = 'rgba(255,190,120,0.12)';
+        ctx.fillRect(x - w / 2 + 2, top, 3, VIEW_H - top);
+        ctx.fillRect(x - w / 2 - 12, top - 14, w + 24, 3);
+        const sw = Math.sin(t * 1.4 + i) * 0.12;
+        const lx = x + Math.sin(sw) * 40;
+        const ly = top + Math.cos(sw) * 40;
+        ctx.strokeStyle = '#2a1a10';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(x, top + 2);
+        ctx.lineTo(lx, ly);
+        ctx.stroke();
+        // (la lueur de la lanterne : toujours la même, gardée en mémoire)
+        ctx.drawImage(sprite('mineGlow', 92, 92, (g) => {
+          const gl = g.createRadialGradient(46, 46, 2, 46, 46, 46);
+          gl.addColorStop(0, 'rgba(255,210,120,0.45)');
+          gl.addColorStop(1, 'rgba(255,170,60,0)');
+          g.fillStyle = gl;
+          g.fillRect(0, 0, 92, 92);
+        }), lx - 46, ly + 8 - 46, 92, 92);
+        roundRectPath(ctx, lx - 6, ly, 12, 16, 3);
+        ctx.fillStyle = '#ffd27a';
+        ctx.fill();
+        ctx.strokeStyle = '#4a2a10';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      });
+    },
+
+    // Le Piano de Basalte : le fond du Cœur du Volcan (les cascades de lave au loin), un peu plus sombre, avec de grands
+    // orgues de basalte : des colonnes à six côtés serrées les unes contre les autres, de toutes les hauteurs, que la lave
+    // éclaire par en dessous (et sur leur dessus, de temps en temps, une lueur de couleur, comme une note qui sonne).
+    basalte(ctx, cx, cy, t) {
+      BG.volcano(ctx, cx, cy, t);
+      ctx.fillStyle = 'rgba(14,10,24,0.42)';
+      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+      const COLS = ['#ff4a4a', '#ff9a2a', '#ffe23a', '#5ad84a', '#3ad0e0', '#9a72ff', '#ff6ad0'];
+      for (const [par, sp, seed, dark, base] of [[0.25, 380, 81, '#1c1726', 300], [0.45, 300, 83, '#141019', 360]]) {
+        forEachItem(cx * par, sp, seed, (x, i, h) => {
+          const by = base - cy * par * 0.4;
+          const n = 4 + Math.floor(h * 4);
+          const cw = 26 + h * 8;
+          for (let k = 0; k < n; k++) {
+            const hh = 90 + hash(i * 3.3 + k * 1.7 + seed) * 170;
+            const px = x + (k - n / 2) * cw;
+            const top = by - hh;
+            ctx.fillStyle = dark;
+            ctx.fillRect(px, top + 5, cw - 2, VIEW_H - top);
+            ctx.fillStyle = 'rgba(255,255,255,0.04)';
+            ctx.fillRect(px + cw * 0.24, top + 5, cw * 0.5, VIEW_H - top);
+            // le dessus, et le reflet de la lave sur les arêtes
+            ctx.fillStyle = 'rgba(120,110,150,0.35)';
+            ctx.beginPath();
+            ctx.moveTo(px, top + 5);
+            ctx.lineTo(px + cw * 0.24, top);
+            ctx.lineTo(px + cw * 0.74, top);
+            ctx.lineTo(px + cw - 2, top + 5);
+            ctx.lineTo(px + cw * 0.74, top + 9);
+            ctx.lineTo(px + cw * 0.24, top + 9);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = 'rgba(255,110,40,0.18)';
+            ctx.fillRect(px + cw * 0.74, top + 8, 1.5, VIEW_H - top);
+            // une note qui sonne au loin
+            const ph = (t * 0.35 + hash(i * 5.1 + k * 2.3 + seed)) % 1;
+            if (ph < 0.12) {
+              ctx.globalAlpha = Math.sin((ph / 0.12) * Math.PI) * 0.5;
+              ctx.fillStyle = COLS[(i * 3 + k) % 7];
+              ctx.fillRect(px + 3, top + 2, cw - 8, 6);
+              ctx.globalAlpha = 1;
+            }
+          }
+        });
+      }
+      const gl = ctx.createLinearGradient(0, VIEW_H - 160, 0, VIEW_H);
+      gl.addColorStop(0, 'rgba(255,100,20,0)');
+      gl.addColorStop(1, 'rgba(255,100,20,0.3)');
+      ctx.fillStyle = gl;
+      ctx.fillRect(0, VIEW_H - 160, VIEW_W, 160);
+    },
+
+    // La Chambre du Magma : tout au fond du volcan, le ciel de la grotte est rouge sombre, et au loin, en bas, la grande
+    // mer de magma brille (de plus en plus, à mesure qu'on descend). Devant, de grandes arches de roche ; et de plus en
+    // plus de gros tuyaux de laiton du professeur, qui montent le long de la roche, avec leurs manomètres, et lâchent de
+    // temps en temps une bouffée de vapeur (au début, presque pas : les machines apparaissent peu à peu).
+    magma(ctx, cx, cy, t) {
+      const deep = clamp(cy / 2200, 0, 1);
+      sky(ctx, [[0, '#12040a'], [0.55, '#3a0c10'], [1, '#8a240c']]);
+      // la mer de magma, au loin, tout en bas
+      const sea = VIEW_H - 70 - deep * 50;
+      const gs = ctx.createLinearGradient(0, sea - 90, 0, VIEW_H);
+      gs.addColorStop(0, 'rgba(255,90,20,0)');
+      gs.addColorStop(0.5, `rgba(255,120,30,${0.35 + deep * 0.3})`);
+      gs.addColorStop(1, `rgba(255,190,60,${0.5 + deep * 0.3})`);
+      ctx.fillStyle = gs;
+      ctx.fillRect(0, sea - 90, VIEW_W, VIEW_H - sea + 90);
+      ctx.strokeStyle = `rgba(255,230,140,${0.25 + deep * 0.25})`;
+      ctx.lineWidth = 2;
+      for (let k = 0; k < 3; k++) {
+        ctx.beginPath();
+        for (let x = 0; x <= VIEW_W; x += 24) {
+          const y = sea + k * 16 + Math.sin(x * 0.012 + t * (0.6 + k * 0.2) + k + cx * 0.002) * 4;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      // de grandes arches de roche, au loin
+      forEachItem(cx * 0.2, 520, 91, (x, i, h) => {
+        const w = 160 + h * 120;
+        const top = 80 + h * 90;
+        ctx.fillStyle = '#26080c';
+        ctx.beginPath();
+        ctx.moveTo(x - w, VIEW_H);
+        ctx.lineTo(x - w * 0.75, top + 60);
+        ctx.quadraticCurveTo(x, top - 50, x + w * 0.75, top + 60);
+        ctx.lineTo(x + w, VIEW_H);
+        ctx.lineTo(x + w * 0.45, VIEW_H);
+        ctx.quadraticCurveTo(x, top + 120, x - w * 0.45, VIEW_H);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,100,30,0.25)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      });
+      // les gros tuyaux du professeur (de plus en plus nombreux plus loin)
+      forEachItem(cx * 0.4, 230, 93, (x, i, h) => {
+        if (h > clamp(0.12 + i * 0.012, 0.12, 0.85)) return;
+        const pw = 18 + h * 16;
+        const g = ctx.createLinearGradient(x, 0, x + pw, 0);
+        g.addColorStop(0, '#3a2208');
+        g.addColorStop(0.35, '#8a6028');
+        g.addColorStop(1, '#2a1606');
+        ctx.fillStyle = g;
+        const top = -20;
+        const bend = 170 + h * 180;
+        ctx.fillRect(x, top, pw, bend - top);
+        ctx.fillRect(x, bend - pw, 90 + h * 60, pw);
+        // (un reflet de laiton, et une bride, de loin en loin)
+        ctx.fillStyle = 'rgba(255,210,140,0.18)';
+        ctx.fillRect(x + pw * 0.3, top, 3, bend - top - pw);
+        ctx.fillStyle = 'rgba(20,10,4,0.5)';
+        for (let k = top + 90; k < bend - pw - 20; k += 160) ctx.fillRect(x - 3, k, pw + 6, 6);
+        // un manomètre, et une bouffée de vapeur de temps en temps
+        Art.gauge(ctx, x + pw + 10, bend - pw - 26, 9, 0.4 + 0.3 * Math.sin(t * 0.8 + i), 0);
+        const u = (t * 0.35 + h * 3) % 1;
+        if (u < 0.35) {
+          ctx.globalAlpha = 0.35 * (1 - u / 0.35);
+          ctx.fillStyle = '#ffffff';
+          circlePath(ctx, x + 90 + h * 60 + u * 60, bend - pw / 2 - u * 30, 10 + u * 40);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+      });
+      // braises qui montent
+      for (let i = 0; i < 34; i++) {
+        const sp = 30 + hash(i + 7) * 50;
+        const x = ((hash(i + 1) * 1400 - cx * 0.7 + Math.sin(t + i) * 20) % 1000 + 1000) % 1000 - 20;
+        const y = VIEW_H - ((t * sp + hash(i + 3) * VIEW_H) % (VIEW_H + 40));
         const a = 0.5 + 0.5 * Math.sin(t * 5 + i);
         ctx.fillStyle = `rgba(255,${150 + (i % 3) * 40},60,${a})`;
         circlePath(ctx, x, y, 1.5 + (i % 3));
@@ -5536,6 +6161,59 @@ const Scenery = (() => {
         ellipsePath(ctx, 3, 0, 8, 2.4);
         ctx.fill();
       }
+    } else if (theme === 'savon') {
+      if (v < 0.3) {
+        // un petit tas de mousse, avec trois bulles dessus
+        ctx.fillStyle = '#ffffff';
+        ellipsePath(ctx, 0, -3, 12, 6);
+        ctx.fill();
+        ctx.fillStyle = '#f0e0fa';
+        ellipsePath(ctx, 4, -1, 7, 2.6);
+        ctx.fill();
+        Art.soapBubble(ctx, -4, -11, 4, t + v * 9, 0);
+        Art.soapBubble(ctx, 4, -14 - Math.sin(t * 2 + v * 20) * 1.5, 3, t + v * 7, 0);
+      } else if (v < 0.5) {
+        // un petit canard en plastique jaune, oublié là
+        ctx.rotate(Math.sin(t * 1.6 + v * 30) * 0.06);
+        ctx.fillStyle = '#ffd23a';
+        ellipsePath(ctx, 0, -6, 9, 6);
+        ctx.fill();
+        circlePath(ctx, 5, -13, 4.5);
+        ctx.fill();
+        ctx.fillStyle = '#ff8a1f';
+        ctx.beginPath();
+        ctx.moveTo(9, -14);
+        ctx.lineTo(13, -12.5);
+        ctx.lineTo(9, -11);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#1c1717';
+        circlePath(ctx, 6, -14, 1);
+        ctx.fill();
+      } else if (v < 0.7) {
+        // une petite mare chaude qui fait des bulles
+        ctx.fillStyle = '#7ad8e0';
+        ellipsePath(ctx, 0, -1, 13, 3.5);
+        ctx.fill();
+        for (let k = 0; k < 2; k++) {
+          const ph = (t * 0.7 + k / 2 + v * 5) % 1;
+          Art.soapBubble(ctx, (k ? 5 : -5) + Math.sin(t * 3 + k) * 1.5, -3 - ph * 26, 2 + ph * 3, t + k, 0);
+        }
+      } else {
+        // un bâton à bulles planté dans la mousse
+        ctx.rotate(-0.2 + sway * 0.5);
+        ctx.strokeStyle = '#ff7ab8';
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, -16);
+        ctx.stroke();
+        circlePath(ctx, 0, -21, 5);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(200,240,255,0.35)';
+        ctx.fill();
+      }
     } else if (theme === 'badge') {
       // petit cristal lumineux
       const a = 0.65 + 0.35 * Math.sin(t * 3 + v * 20);
@@ -5579,6 +6257,123 @@ const Scenery = (() => {
           circlePath(ctx, Math.sin(t * 2 + k) * 3, -4 - ph * 26, 3 + ph * 6);
           ctx.fill();
         }
+      }
+    } else if (theme === 'basalte') {
+      if (v < 0.35) {
+        // un petit tronçon de colonne de basalte, tombé par terre
+        ctx.fillStyle = '#2a2632';
+        ctx.beginPath();
+        ctx.moveTo(-8, 0);
+        ctx.lineTo(-8, -8);
+        ctx.lineTo(-4, -11);
+        ctx.lineTo(4, -11);
+        ctx.lineTo(8, -8);
+        ctx.lineTo(8, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,130,50,0.35)';
+        ctx.fillRect(3, -8, 1.2, 8);
+      } else if (v < 0.55) {
+        // une petite note de musique gravée dans la pierre, qui brille
+        const a = 0.35 + 0.3 * Math.sin(t * 2 + v * 20);
+        ctx.font = '700 14px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = `rgba(255,170,90,${a})`;
+        ctx.fillText(v < 0.45 ? '♪' : '♫', 0, -3);
+      } else {
+        // un petit cristal de lave qui brille
+        const a = 0.6 + 0.4 * Math.sin(t * 3 + v * 20);
+        ctx.fillStyle = `rgba(255,${120 + Math.floor(v * 80)},60,${a})`;
+        ctx.beginPath();
+        ctx.moveTo(-4, 0);
+        ctx.lineTo(-1, -10 - v * 6);
+        ctx.lineTo(4, 0);
+        ctx.closePath();
+        ctx.fill();
+      }
+    } else if (theme === 'magma') {
+      if (v < 0.3) {
+        // un gros boulon tombé d'une machine du professeur
+        ctx.fillStyle = '#8a8478';
+        ctx.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const a = (k / 6) * Math.PI * 2;
+          ctx.lineTo(Math.cos(a) * 6, -5 + Math.sin(a) * 4);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#3a3630';
+        circlePath(ctx, 0, -5, 2);
+        ctx.fill();
+      } else if (v < 0.5) {
+        // un petit bout de tuyau de laiton
+        ctx.fillStyle = '#b8823a';
+        ctx.fillRect(-9, -7, 18, 7);
+        ctx.fillStyle = '#5e3a12';
+        ctx.fillRect(-10, -8, 3, 9);
+        ctx.fillRect(7, -8, 3, 9);
+      } else {
+        // une petite fissure de lave qui brille
+        const a = 0.5 + 0.4 * Math.sin(t * 2.5 + v * 20);
+        ctx.strokeStyle = `rgba(255,${110 + Math.floor(v * 90)},40,${a})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-8, -1);
+        ctx.lineTo(-2, -3);
+        ctx.lineTo(3, -1);
+        ctx.lineTo(8, -4);
+        ctx.stroke();
+      }
+    } else if (theme === 'mine') {
+      if (v < 0.3) {
+        // un éclat d'obsidienne tout brillant
+        ctx.fillStyle = '#1e1630';
+        ctx.beginPath();
+        ctx.moveTo(-6, 0);
+        ctx.lineTo(-3, -12 - v * 10);
+        ctx.lineTo(4, -8 - v * 6);
+        ctx.lineTo(6, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = `rgba(200,185,255,${0.5 + 0.4 * Math.sin(t * 3 + v * 20)})`;
+        ctx.fillRect(-2, -9 - v * 6, 1.5, 5);
+      } else if (v < 0.42) {
+        // une pioche oubliée, appuyée contre un caillou
+        ctx.rotate(-0.5);
+        ctx.fillStyle = '#8a5a32';
+        ctx.fillRect(-1.5, -20, 3, 20);
+        ctx.strokeStyle = '#9a96a8';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-9, -16);
+        ctx.quadraticCurveTo(0, -23, 9, -16);
+        ctx.stroke();
+      } else if (v < 0.5) {
+        // une petite lanterne posée par terre
+        const a = 0.7 + 0.3 * Math.sin(t * 4 + v * 30);
+        const gl = ctx.createRadialGradient(0, -8, 1, 0, -8, 22);
+        gl.addColorStop(0, `rgba(255,210,120,${0.5 * a})`);
+        gl.addColorStop(1, 'rgba(255,170,60,0)');
+        ctx.fillStyle = gl;
+        circlePath(ctx, 0, -8, 22);
+        ctx.fill();
+        roundRectPath(ctx, -5, -14, 10, 14, 2);
+        ctx.fillStyle = '#ffd27a';
+        ctx.fill();
+        ctx.strokeStyle = '#4a2a10';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      } else {
+        // un petit cristal de lave qui brille
+        const a = 0.6 + 0.4 * Math.sin(t * 3 + v * 20);
+        ctx.fillStyle = `rgba(255,${120 + Math.floor(v * 80)},60,${a})`;
+        ctx.beginPath();
+        ctx.moveTo(-4, 0);
+        ctx.lineTo(-1, -10 - v * 6);
+        ctx.lineTo(4, 0);
+        ctx.closePath();
+        ctx.fill();
       }
     } else if (theme === 'volcano') {
       // cristal qui brille
@@ -6147,7 +6942,7 @@ const Scenery = (() => {
     windmill, millPlank, rain,
     lightningRod, lightningRodSky, lighthouse,
     THEMES, PAD, setScale, groundSprite, screeSprite, boulderSprite, brickSprite, lutinSprite, plugSprite, platformSprite, thornSprite,
-    iceSprite, steamVent: (ctx, x, y, t, v) => Art.steamPuffs(ctx, x, y, t, v),
+    iceSprite, steamVent: (ctx, x, y, t, v) => Art.steamPuffs(ctx, x, y, t, v), obsidianSprite, railSprite, trestle, hopSign,
     rainbowSprite, bounceSprite, capSprite, capRim, stalkSprite, puddle, drawLavaRun, drawChocoRun, drawBackground, decor, fluffyCloud, cornerRect,
     drawMudRun, mudMist, stilt, cabinSprite, CABIN_H, ropeBridge,
     trunkSprite, crown, riverBed, drawWaterRun, reeds, burrowCell, burrowSunbeam, burrowLantern,

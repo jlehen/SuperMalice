@@ -678,6 +678,22 @@ const Art = (() => {
       ctx.stroke();
       return;
     }
+    if (style === 'cross') {
+      // elle louche sur la braise posée sur son nez : la pupille tout en bas, tout devant
+      ellipsePath(ctx, ex + 0.4, ey - 0.6, 3.2, 5);
+      paint(ctx, '#ffffff', C.eye, 1);
+      circlePath(ctx, ex + 2.1, ey + 2.4, 1.6);
+      ctx.fillStyle = C.eye;
+      ctx.fill();
+      return;
+    }
+    if (style === 'star') {
+      // éblouie par la lampe de la taupe mineuse : une étoile dans l'œil
+      circlePath(ctx, ex + 0.4, ey - 0.4, 4.4);
+      paint(ctx, '#ffffff', C.eye, 1);
+      eyeStar(ctx, ex + 0.4, ey - 0.4, 4.2, t, 1);
+      return;
+    }
     if (style === 'spiral') {
       // hypnotisée : une spirale qui tourne dans l'oeil
       circlePath(ctx, ex + 0.4, ey - 0.4, 4.4);
@@ -1477,6 +1493,31 @@ const Art = (() => {
       if (ot < up + LUGE.up) return { legF: -0.9, legB: 0.6, armF: -0.8, armB: 0.7, lean: 0.2, crouch: 5 };
       return { legF: 0.12, legB: -0.12, armF: -2.0, armB: 0.4, lean: 0 };
     }
+    if (k.kind === 'feu') {
+      // les fesses en feu : elle saute partout en se tenant les fesses à deux mains, les jambes qui pédalent
+      const kick = Math.sin(ot * 24) * 0.35;
+      return { legF: -0.7 + kick, legB: 0.7 - kick, armF: 0.95, armB: 0.75, lean: 0.18 };
+    }
+    if (k.kind === 'reflet') {
+      // elle boude : les bras croisés, toute droite, le nez en l'air (d'abord, un petit sursaut)
+      if (ot < 0.3) return { legF: 0.35, legB: -0.35, armF: -1.3, armB: 1.4, lean: -0.15 };
+      return { legF: 0.08, legB: -0.08, armF: 0.95, armB: 0.75, lean: -0.13 };
+    }
+    if (k.kind === 'wagon') {
+      // la tête en bas dans le wagonnet : les jambes en l'air qui gigotent (voir wagonTurn) ; éjectée : écartée
+      const s = Math.sin(ot * 18);
+      if (wagonPhase(k) === 'cart') return { legF: -0.3 + s * 0.35, legB: 0.35 - s * 0.35, armF: -2.8, armB: 2.7, lean: 0 };
+      return { legF: -0.8, legB: 0.7, armF: -2.3, armB: 2.2, lean: 0 };
+    }
+    if (k.kind === 'nez') {
+      // pof ! un petit sursaut ; puis elle louche sur la braise, les mains levées sans oser y toucher ; « Ah… ah… » ;
+      // « Atchoum ! » les bras qui partent en arrière ; puis elle se frotte le nez
+      if (ot < NEZ.land) return { legF: 0.35, legB: -0.35, armF: -1.3, armB: 1.4, lean: -0.15 };
+      if (ot < NEZ.ah) return { legF: 0.1, legB: -0.1, armF: -1.05 + Math.sin(ot * 9) * 0.06, armB: -0.7, lean: 0.04 };
+      if (ot < NEZ.sneeze) return { legF: 0.15, legB: -0.15, armF: -0.4, armB: 0.6, lean: 0 };
+      if (ot < NEZ.sneeze + NEZ.jerk) return { legF: -0.2, legB: 0.35, armF: 0.6, armB: 1.2, lean: 0 };
+      return { legF: 0.08, legB: -0.08, armF: -1.55, armB: 0.3, lean: 0 };
+    }
     if (k.kind === 'wet') {
       // elle se serre dans ses bras, les genoux qui s'entrechoquent
       const s = Math.sin(ot * 40) * 0.05;
@@ -1608,6 +1649,50 @@ const Art = (() => {
           fx.mouth = 'wide';
         } else {
           fx.mouth = 'small';
+        }
+        break;
+      }
+      case 'feu':
+        // ouille ! les yeux tout ronds, la bouche grande ouverte, les cheveux dressés sur la tête
+        fx.eye = 'wide';
+        fx.mouth = 'wide';
+        fx.hair = 'up';
+        break;
+      case 'nez':
+        // aïe ! puis elle louche sur la braise posée sur son nez ; « Ah… ah… » (les yeux qui se ferment) ; « Atchoum ! »
+        if (t < NEZ.land) {
+          fx.eye = 'wide';
+          fx.mouth = 'o';
+        } else if (t < NEZ.ah) {
+          fx.eye = 'cross';
+          fx.mouth = 'small';
+        } else if (t < NEZ.sneeze) {
+          fx.eye = 'blink';
+          fx.mouth = 'o';
+        } else if (t < NEZ.sneeze + NEZ.jerk) {
+          fx.eye = 'squeeze';
+          fx.mouth = 'wide';
+        }
+        break;
+      case 'reflet':
+        // d'abord surprise, puis elle boude : les yeux fermés, le nez en l'air, la bouche toute petite
+        if (t < 0.3) {
+          fx.eye = 'wide';
+          fx.mouth = 'o';
+        } else if (t < 1.45) {
+          fx.eye = 'blink';
+          fx.mouth = 'small';
+        }
+        break;
+      case 'wagon': {
+        // la tête la première dans le wagonnet : aïe ! ; puis des étoiles dans les yeux, la bouche ouverte, toute éblouie
+        const ph = wagonPhase(k);
+        if (ph === 'cart' || ph === 'fly') {
+          fx.eye = 'squeeze';
+          fx.mouth = 'wide';
+        } else {
+          fx.eye = 'star';
+          fx.mouth = 'o';
         }
         break;
       }
@@ -2044,6 +2129,11 @@ const Art = (() => {
         armF = -2.8 + Math.sin(t * 3) * 0.04; armB = 2.8 - Math.sin(t * 3) * 0.04;
         legF = 0.35 + Math.sin(t * 3) * 0.2; legB = -0.2 - Math.sin(t * 3) * 0.2;
         break;
+      // dans sa bulle de savon (badge) : assise en tailleur, les mains posées contre la bulle, qui flotte
+      case 'bulle':
+        crouch = 6; legF = -1.45 + Math.sin(t * 2) * 0.08; legB = -1.05; legLen = 8;
+        armF = -1.75 + Math.sin(t * 2.4) * 0.12; armB = 1.6; bob = Math.sin(t * 2.2) * 1.2;
+        break;
       // pendue à un pissenlit géant : les bras en l'air, les jambes qui se balancent
       case 'float':
         armF = -2.25 + Math.sin(t * 2.6) * 0.05; armB = -2.0;
@@ -2058,8 +2148,8 @@ const Art = (() => {
       const a = pinsReach(k);
       if (a !== null) armF = a;
     }
-    if (kind === 'hypno' && pose !== 'ouch' && pose !== 'hang' && pose !== 'crouch') {
-      // hypnotisée : elle avance les bras tendus, comme une somnambule
+    if ((kind === 'hypno' || (kind === 'wagon' && dazed(k) > 0)) && pose !== 'ouch' && pose !== 'hang' && pose !== 'crouch') {
+      // hypnotisée : elle avance les bras tendus, comme une somnambule (éblouie par la lampe de la taupe mineuse aussi)
       armF = -1.45 + Math.sin(t * 4) * 0.08;
       armB = -1.3 + Math.cos(t * 4) * 0.08;
     }
@@ -2097,6 +2187,9 @@ const Art = (() => {
     if (kind === 'dirt') dirtOverlay(ctx, k, -62);
     if (kind === 'pins') pinsOverlay(ctx, k);
     if (kind === 'croak') croakOverlay(ctx, k, -46);
+    // le poisson de lave : les fesses et les cheveux en feu ; le golem : elle boude, un petit nuage au-dessus de la tête
+    if (kind === 'feu') feuOverlay(ctx, k, t, -9.2, -15.8, -4, -62);
+    if (kind === 'reflet') sulkCloud(ctx, 2, -86, t, sulking(k));
     if (o.holding) {
       o.holding(ctx);
       drawArm(ctx, C, 1.2, -27.8, armF, false);
@@ -3596,7 +3689,46 @@ const Art = (() => {
     ctx.restore();
   }
 
-  const BADGE_COLORS = { saut: ['#7fd0ff', '#2a7de0'], grappin: ['#d6a6ff', '#7a3ad8'], roulade: ['#b8f07a', '#3fa84a'], bocal: ['#ffd88a', '#e07a1e'] };
+  const BADGE_COLORS = { saut: ['#7fd0ff', '#2a7de0'], grappin: ['#d6a6ff', '#7a3ad8'], roulade: ['#b8f07a', '#3fa84a'], bocal: ['#ffd88a', '#e07a1e'], bulle: ['#ffc6ec', '#e0569e'] };
+
+  // Une bulle de savon (la Bulle de Savon de Malice, et les petites bulles du Défi de la Bulle) : presque transparente,
+  // avec un bord irisé (rose, jaune, vert, bleu) qui tourne doucement, et deux petits reflets de lumière. shake (de 0 à
+  // 1) : elle tremble et se déforme (elle va éclater).
+  function soapBubble(ctx, x, y, r, t, shake) {
+    shake = shake || 0;
+    ctx.save();
+    ctx.translate(x + (shake ? Math.sin(t * 47) * 2.4 * shake : 0), y + (shake ? Math.cos(t * 39) * 1.2 * shake : 0));
+    const wob = Math.sin(t * 3.1) * 0.035 + Math.sin(t * 29) * 0.08 * shake;
+    ctx.scale(1 + wob, 1 - wob);
+    const g = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r);
+    g.addColorStop(0, 'rgba(255,255,255,0.05)');
+    g.addColorStop(0.7, 'rgba(200,235,255,0.10)');
+    g.addColorStop(0.92, 'rgba(255,200,240,0.26)');
+    g.addColorStop(1, 'rgba(180,240,255,0.45)');
+    ctx.fillStyle = g;
+    circlePath(ctx, 0, 0, r);
+    ctx.fill();
+    const lw = Math.max(1, r * 0.07);
+    ctx.lineWidth = lw;
+    const hues = [320, 50, 140, 195];
+    for (let i = 0; i < 4; i++) {
+      const a0 = t * 0.8 + (i * Math.PI) / 2;
+      ctx.strokeStyle = `hsla(${hues[i]},95%,74%,${0.55 + 0.35 * shake})`;
+      ctx.beginPath();
+      ctx.arc(0, 0, r - lw / 2, a0, a0 + Math.PI / 2 + 0.06);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+    ctx.lineWidth = Math.max(0.8, r * 0.025);
+    circlePath(ctx, 0, 0, r);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ellipsePath(ctx, -r * 0.42, -r * 0.5, r * 0.2, r * 0.09, -0.7);
+    ctx.fill();
+    circlePath(ctx, r * 0.5, r * 0.45, Math.max(0.8, r * 0.06));
+    ctx.fill();
+    ctx.restore();
+  }
 
   // Médaille de badge avec ses rubans.
   function badge(ctx, x, y, r, kind, t) {
@@ -3679,6 +3811,24 @@ const Art = (() => {
       ctx.fillStyle = '#ffffff';
       circlePath(ctx, 0.5, -2, 2);
       ctx.fill();
+    } else if (kind === 'bulle') {
+      // un bâton à bulles (son anneau tout rond), et une grosse bulle qui s'envole, avec deux petites
+      ctx.strokeStyle = '#ffe66a';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-17, 19);
+      ctx.lineTo(-9, 8);
+      ctx.stroke();
+      circlePath(ctx, -6, 3, 5.5);
+      ctx.stroke();
+      soapBubble(ctx, 6, -6, 13, 0.6, 0);
+      soapBubble(ctx, -10, -14, 4.5, 2, 0);
+      soapBubble(ctx, 16, 12, 3.5, 4, 0);
+      ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+      ctx.lineWidth = 2;
+      circlePath(ctx, 6, -6, 13);
+      ctx.stroke();
     } else if (kind === 'bocal') {
       // le bocal, avec un éclair au chocolat dedans, et un éclair électrique qui en sort
       ctx.strokeStyle = '#fff59a';
@@ -7284,13 +7434,1631 @@ const Art = (() => {
     ctx.restore();
   }
 
+  // =====================================================================
+  //  LA MINE D'OBSIDIENNE
+  // =====================================================================
+
+  // Un wagonnet de mine, posé sur ses rails : le milieu de ses roues en cx, le haut des rails en rail. Une caisse de bois
+  // cerclée de fer, un peu plus large en haut, avec ses rivets et ses deux roues. o : wheel (de combien les roues ont
+  // tourné), t, full (des pierres qui brillent dedans : le wagonnet d'une taupe), w (sa largeur), bonk (de 0 à 1 : il
+  // vient de taper le butoir, il tremble).
+  function mineCart(ctx, cx, rail, o) {
+    o = o || {};
+    const w = o.w || 64;
+    const top = rail - (o.h || 44);
+    const bot = rail - 9;
+    const sh = o.bonk ? Math.sin((o.t || 0) * 70) * 1.5 * o.bonk : 0;
+    ctx.save();
+    ctx.translate(cx + sh, 0);
+    ctx.lineJoin = 'round';
+    // l'ombre sous le wagonnet
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    ellipsePath(ctx, 0, rail + 1, w * 0.48, 3);
+    ctx.fill();
+    // la caisse
+    ctx.beginPath();
+    ctx.moveTo(-w / 2, top);
+    ctx.lineTo(w / 2, top);
+    ctx.lineTo(w / 2 - 6, bot);
+    ctx.lineTo(-w / 2 + 6, bot);
+    ctx.closePath();
+    paint(ctx, '#8a5a32', '#3a2010', 1.6);
+    // les planches
+    ctx.strokeStyle = 'rgba(40,20,8,0.45)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    for (const k of [0.33, 0.66]) {
+      const yy = top + (bot - top) * k;
+      ctx.moveTo(-w / 2 + 6 * k + 2, yy);
+      ctx.lineTo(w / 2 - 6 * k - 2, yy);
+    }
+    ctx.stroke();
+    // les cercles de fer, et le bord du haut
+    ctx.fillStyle = '#4a4650';
+    ctx.strokeStyle = '#1c1a22';
+    ctx.lineWidth = 1;
+    for (const xx of [-w / 2 + 9, w / 2 - 13]) {
+      ctx.beginPath();
+      ctx.rect(xx, top, 4, bot - top);
+      ctx.fill();
+      ctx.stroke();
+    }
+    roundRectPath(ctx, -w / 2 - 2, top - 3, w + 4, 6, 3);
+    // (sur les traverses jaunes, le bord du wagonnet clignote en jaune : c'est le moment de sauter !)
+    paint(ctx, o.zone && Math.sin((o.t || 0) * 30) > -0.3 ? '#ffd23a' : '#5c5866', '#1c1a22', 1.2);
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.fillRect(-w / 2 + 2, top - 2, w - 4, 1.5);
+    // les rivets
+    ctx.fillStyle = '#c8c0d0';
+    for (const xx of [-w / 2 + 11, w / 2 - 11]) {
+      for (const k of [0.2, 0.55, 0.85]) {
+        circlePath(ctx, xx, top + (bot - top) * k, 1.3);
+        ctx.fill();
+      }
+    }
+    // des pierres qui brillent (le wagonnet d'une taupe mineuse)
+    if (o.full) {
+      const cols = ['#c8b8ff', '#7ff0ff', '#ffd27a', '#ff9fd8'];
+      for (let i = 0; i < 4; i++) {
+        const xx = -w / 2 + 9 + i * ((w - 18) / 3);
+        const yy = top - 3 - (i % 2) * 4;
+        ctx.beginPath();
+        ctx.moveTo(xx - 6, top);
+        ctx.lineTo(xx - 3, yy - 4);
+        ctx.lineTo(xx + 4, yy - 2);
+        ctx.lineTo(xx + 6, top);
+        ctx.closePath();
+        paint(ctx, '#2a2234', '#120c18', 1);
+        ctx.fillStyle = cols[i % 4];
+        ctx.globalAlpha = 0.6 + 0.4 * Math.sin((o.t || 0) * 3 + i * 2);
+        ctx.beginPath();
+        ctx.moveTo(xx - 1, yy - 2);
+        ctx.lineTo(xx + 2, yy - 1);
+        ctx.lineTo(xx, yy + 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    }
+    // les roues
+    for (const xx of [-w / 2 + 13, w / 2 - 13]) {
+      circlePath(ctx, xx, rail - 7, 7.5);
+      paint(ctx, '#3a3640', '#121016', 1.4);
+      circlePath(ctx, xx, rail - 7, 2.4);
+      ctx.fillStyle = '#b8b0c0';
+      ctx.fill();
+      ctx.save();
+      ctx.translate(xx, rail - 7);
+      ctx.rotate(o.wheel || 0);
+      ctx.strokeStyle = '#8a8494';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      for (let i = 0; i < 3; i++) {
+        const a = (i * Math.PI) / 3;
+        ctx.moveTo(Math.cos(a) * 6, Math.sin(a) * 6);
+        ctx.lineTo(-Math.cos(a) * 6, -Math.sin(a) * 6);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // Un radeau de pierre sur la lave : une grosse dalle grise et rugueuse, (x, y) son coin en haut à gauche. warn (de 0 à
+  // 1) : il s'enfonce trop, ses bords rougissent.
+  function raft(ctx, x, y, w, h, o) {
+    o = o || {};
+    const warn = o.warn || 0;
+    ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x + 4, y + 2);
+    ctx.lineTo(x + w * 0.3, y);
+    ctx.lineTo(x + w * 0.7, y + 1);
+    ctx.lineTo(x + w - 3, y + 3);
+    ctx.lineTo(x + w, y + h * 0.55);
+    ctx.lineTo(x + w - 8, y + h);
+    ctx.lineTo(x + 8, y + h);
+    ctx.lineTo(x, y + h * 0.5);
+    ctx.closePath();
+    const g = ctx.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, '#8e848c');
+    g.addColorStop(0.35, '#625a64');
+    g.addColorStop(1, '#3a2a2c');
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.strokeStyle = '#2a2024';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    // le dessus, plus clair, avec des trous comme une pierre ponce
+    ctx.fillStyle = 'rgba(255,255,255,0.2)';
+    ctx.fillRect(x + 6, y + 2, w - 12, 3);
+    ctx.fillStyle = 'rgba(30,20,24,0.45)';
+    for (let i = 0; i < Math.floor(w / 14); i++) {
+      const hx = x + 8 + hash(i * 3.7 + w) * (w - 16);
+      const hy = y + 8 + hash(i * 5.1 + w) * (h - 14);
+      ellipsePath(ctx, hx, hy, 2 + hash(i) * 1.6, 1.4);
+      ctx.fill();
+    }
+    if (warn > 0) {
+      // trop enfoncé : les bords rougissent
+      const a = warn * (0.55 + 0.25 * Math.sin((o.t || 0) * 18));
+      ctx.strokeStyle = `rgba(255,120,30,${a})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x + 2, y + h * 0.5);
+      ctx.lineTo(x + 4, y + 2);
+      ctx.lineTo(x + w - 3, y + 3);
+      ctx.lineTo(x + w, y + h * 0.55);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Le poisson de lave, centré en (x, y), tourné de ang (0 : il regarde à droite). Orange et rouge, le ventre jaune qui
+  // brille, de grosses nageoires, et l'air fâché ; redevenu gentil (nice), il refroidit : tout rose, il sourit.
+  function lavaFish(ctx, x, y, o) {
+    o = o || {};
+    const t = o.t || 0;
+    const nice = !!o.nice;
+    const C = nice
+      ? { body: '#ff9cc8', dark: '#d0609e', belly: '#ffe0f0', line: '#8a2a5a', fin: '#ffb8dc' }
+      : { body: '#ff6a1a', dark: '#c02a08', belly: '#ffe24a', line: '#5a1004', fin: '#ff9a2a' };
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(o.ang || 0);
+    if (o.flip) ctx.scale(1, -1);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    // la lueur autour
+    if (!nice) {
+      const gl = ctx.createRadialGradient(0, 0, 4, 0, 0, 34);
+      gl.addColorStop(0, 'rgba(255,200,60,0.45)');
+      gl.addColorStop(1, 'rgba(255,120,20,0)');
+      ctx.fillStyle = gl;
+      circlePath(ctx, 0, 0, 34);
+      ctx.fill();
+    }
+    const wag = Math.sin(t * 22) * 0.35;
+    // la queue
+    ctx.save();
+    ctx.translate(-16, 0);
+    ctx.rotate(wag);
+    ctx.beginPath();
+    ctx.moveTo(2, 0);
+    ctx.lineTo(-12, -11);
+    ctx.quadraticCurveTo(-8, 0, -12, 11);
+    ctx.closePath();
+    paint(ctx, C.fin, C.line, 1.3);
+    ctx.restore();
+    // la nageoire du dos
+    ctx.beginPath();
+    ctx.moveTo(-8, -10);
+    ctx.quadraticCurveTo(-2, -22 + Math.sin(t * 15) * 2, 8, -11);
+    ctx.closePath();
+    paint(ctx, C.fin, C.line, 1.2);
+    // le corps
+    ellipsePath(ctx, 0, 0, 19, 12);
+    paint(ctx, C.body, C.line, 1.4);
+    ctx.save();
+    ellipsePath(ctx, 0, 0, 19, 12);
+    ctx.clip();
+    ellipsePath(ctx, 2, 7, 16, 7);
+    ctx.fillStyle = C.belly;
+    ctx.fill();
+    ctx.fillStyle = C.dark;
+    for (let i = 0; i < 3; i++) {
+      ellipsePath(ctx, -9 + i * 6, -6, 2.2, 3.2, 0.3);
+      ctx.fill();
+    }
+    ctx.restore();
+    // la petite nageoire du côté
+    ctx.beginPath();
+    ctx.ellipse(-1, 3, 6, 3, 0.6 + Math.sin(t * 18) * 0.3, 0, Math.PI * 2);
+    paint(ctx, C.fin, C.line, 1);
+    // l'œil, et le sourcil fâché (ou content)
+    circlePath(ctx, 9, -3, 4.2);
+    paint(ctx, '#ffffff', C.line, 1);
+    circlePath(ctx, 10, -2.6, 2.1);
+    ctx.fillStyle = '#1a0a08';
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    circlePath(ctx, 10.6, -3.6, 0.8);
+    ctx.fill();
+    ctx.strokeStyle = C.line;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    if (nice) {
+      ctx.arc(9, -7, 4, Math.PI * 1.15, Math.PI * 1.85);
+    } else {
+      ctx.moveTo(5, -9);
+      ctx.lineTo(13, -6);
+    }
+    ctx.stroke();
+    // la bouche
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    if (nice) ctx.arc(15, 2, 3, 0.2, Math.PI * 0.9);
+    else {
+      ctx.moveTo(19, 3);
+      ctx.lineTo(13, 4);
+    }
+    ctx.stroke();
+    if (nice) {
+      ctx.fillStyle = 'rgba(255,90,140,0.5)';
+      ellipsePath(ctx, 6, 4, 3, 1.8);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Le golem d'obsidienne, les pieds en (x, y) : un gros bonhomme de pierre noire toute brillante, avec des facettes
+  // violettes qui luisent. o : dir, t, phase (ses pas), state ('sleep' : assis, il ronfle ; 'wake' : il se lève, k de 0
+  // à 1 ; 'walk' ; 'mock' : il rit (son reflet tire la langue à Malice) ; 'nice' : redevenu gentil, assis, un cœur rose
+  // qui brille dans sa poitrine), k, reflect (de quoi dessiner le reflet de Malice dans son ventre : une fonction).
+  const OBS = { body: '#2e2546', dark: '#1a1428', line: '#06030a', facet: '#4c3e70', shine: '#b8a6ff' };
+  function golem(ctx, x, y, o) {
+    o = o || {};
+    const t = o.t || 0;
+    const st = o.state || 'sleep';
+    const C = OBS;
+    // assis (0) ou debout (1)
+    const up = st === 'sleep' || st === 'nice' ? 0 : st === 'wake' ? clamp(o.k || 0, 0, 1) : 1;
+    const ph = st === 'walk' ? o.phase || 0 : 0;
+    const breathe = st === 'sleep' ? Math.sin(t * 2.2) * 1.2 : 0;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(o.dir || 1, 1);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    const legH = 8 + up * 16;
+    const hipY = -legH;
+    // les jambes : deux gros blocs
+    for (const [lx, s] of [[-11, 0], [9, Math.PI]]) {
+      const lift = st === 'walk' ? Math.max(0, Math.sin(ph + s)) * 5 : 0;
+      ctx.beginPath();
+      ctx.moveTo(lx - 9, hipY);
+      ctx.lineTo(lx + 9, hipY);
+      ctx.lineTo(lx + 11, -lift);
+      ctx.lineTo(lx - 10, -lift);
+      ctx.closePath();
+      paint(ctx, C.body, C.line, 1.6);
+      ctx.fillStyle = C.facet;
+      ctx.fillRect(lx - 6, hipY + 3, 3, Math.max(0, legH - 6 - lift));
+    }
+    // le corps : un gros caillou à facettes
+    const by = hipY - 28 + breathe;
+    ctx.beginPath();
+    ctx.moveTo(-25, by + 26);
+    ctx.lineTo(-28, by - 4);
+    ctx.lineTo(-18, by - 26);
+    ctx.lineTo(6, by - 30);
+    ctx.lineTo(26, by - 16);
+    ctx.lineTo(27, by + 14);
+    ctx.lineTo(18, by + 28);
+    ctx.lineTo(-16, by + 30);
+    ctx.closePath();
+    paint(ctx, C.body, C.line, 1.8);
+    // les facettes qui brillent
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = C.facet;
+    ctx.beginPath();
+    ctx.moveTo(-18, by - 26);
+    ctx.lineTo(6, by - 30);
+    ctx.lineTo(-4, by - 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(26, by - 16);
+    ctx.lineTo(27, by + 14);
+    ctx.lineTo(12, by + 4);
+    ctx.closePath();
+    ctx.fill();
+    // le ventre, lisse comme un miroir
+    const bx = 2;
+    const byy = by + 6;
+    ellipsePath(ctx, bx, byy, 17, 19);
+    const mg = ctx.createLinearGradient(bx - 17, byy - 19, bx + 17, byy + 19);
+    mg.addColorStop(0, '#5a4c7a');
+    mg.addColorStop(0.5, '#1e1830');
+    mg.addColorStop(1, '#46386a');
+    ctx.fillStyle = mg;
+    ctx.fill();
+    if (o.reflect) {
+      ctx.save();
+      ellipsePath(ctx, bx, byy, 17, 19);
+      ctx.clip();
+      ctx.globalAlpha *= 0.95;
+      // (le reflet regarde vers Malice : il ne se retourne pas avec le golem ; on voit surtout sa tête et sa langue)
+      ctx.scale(o.dir || 1, 1);
+      o.reflect(ctx, bx * (o.dir || 1), byy + 26);
+      ctx.restore();
+    }
+    // les reflets
+    const sh = 0.5 + 0.5 * Math.sin(t * 1.3 + (o.seed || 0));
+    ctx.strokeStyle = `rgba(200,185,255,${0.35 + 0.4 * sh})`;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(bx, byy, 11, Math.PI * 1.1, Math.PI * 1.45);
+    ctx.stroke();
+    ctx.fillStyle = `rgba(255,255,255,${0.5 + 0.4 * sh})`;
+    ctx.beginPath();
+    ctx.moveTo(-20, by - 14);
+    ctx.lineTo(-16, by - 22);
+    ctx.lineTo(-14, by - 12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    // le cœur rose qui brille (redevenu gentil)
+    if (st === 'nice') {
+      const p = 1 + Math.sin(t * 5) * 0.08;
+      const gl = ctx.createRadialGradient(bx, byy - 2, 2, bx, byy - 2, 22);
+      gl.addColorStop(0, 'rgba(255,140,200,0.7)');
+      gl.addColorStop(1, 'rgba(255,140,200,0)');
+      ctx.fillStyle = gl;
+      circlePath(ctx, bx, byy - 2, 22);
+      ctx.fill();
+      heart(ctx, bx, byy - 2, 1.1 * p, '#ff7ab8', '#a0306a');
+    }
+    // les bras
+    const swing = st === 'walk' ? Math.sin(ph) * 0.5 : st === 'mock' ? Math.sin(t * 16) * 0.25 : 0;
+    const armA = st === 'sleep' || st === 'nice' ? 0.15 : st === 'wake' ? -2.6 * Math.sin((o.k || 0) * Math.PI) + 0.2 : 0.2;
+    for (const [ax, s, back] of [[-24, swing, true], [22, -swing, false]]) {
+      ctx.save();
+      ctx.translate(ax, by - 14);
+      ctx.rotate(armA + s);
+      ctx.beginPath();
+      ctx.moveTo(-6, 0);
+      ctx.lineTo(7, 0);
+      ctx.lineTo(9, 26);
+      ctx.lineTo(-8, 28);
+      ctx.closePath();
+      paint(ctx, back ? C.dark : C.body, C.line, 1.5);
+      ellipsePath(ctx, 0, 30, 9, 7);
+      paint(ctx, back ? C.dark : C.body, C.line, 1.5);
+      ctx.restore();
+    }
+    // la tête : un caillou plus petit, posé sur le corps
+    const hy = by - 38 + (st === 'sleep' ? 6 : 0);
+    const nod = st === 'sleep' ? 0.25 : st === 'mock' ? Math.sin(t * 16) * 0.12 : 0;
+    ctx.save();
+    ctx.translate(4, hy);
+    ctx.rotate(nod);
+    ctx.beginPath();
+    ctx.moveTo(-14, 8);
+    ctx.lineTo(-16, -6);
+    ctx.lineTo(-6, -15);
+    ctx.lineTo(10, -14);
+    ctx.lineTo(17, -2);
+    ctx.lineTo(14, 10);
+    ctx.closePath();
+    paint(ctx, C.body, C.line, 1.6);
+    ctx.fillStyle = C.facet;
+    ctx.beginPath();
+    ctx.moveTo(-6, -15);
+    ctx.lineTo(10, -14);
+    ctx.lineTo(2, -6);
+    ctx.closePath();
+    ctx.fill();
+    // les yeux
+    if (st === 'sleep' || (st === 'wake' && (o.k || 0) < 0.25)) {
+      ctx.strokeStyle = '#8a7aaa';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(1, 0);
+      ctx.quadraticCurveTo(5, 3, 9, 0);
+      ctx.stroke();
+    } else if (st === 'nice') {
+      ctx.strokeStyle = '#ffb0d8';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(5, 1, 3.5, Math.PI * 1.1, Math.PI * 1.9);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(6, 6, 4, 0.2, Math.PI - 0.2);
+      ctx.stroke();
+    } else {
+      const glow = ctx.createRadialGradient(6, -1, 1, 6, -1, 9);
+      glow.addColorStop(0, 'rgba(255,170,60,0.9)');
+      glow.addColorStop(1, 'rgba(255,120,30,0)');
+      ctx.fillStyle = glow;
+      circlePath(ctx, 6, -1, 9);
+      ctx.fill();
+      ctx.fillStyle = '#ffd27a';
+      ctx.beginPath();
+      ctx.moveTo(1, -3);
+      ctx.lineTo(11, -1);
+      ctx.lineTo(9, 2);
+      ctx.lineTo(2, 1);
+      ctx.closePath();
+      ctx.fill();
+      // il rit : la bouche grande ouverte
+      if (st === 'mock') {
+        ctx.fillStyle = '#ff8a3a';
+        ellipsePath(ctx, 8, 7, 4, 2.5 + Math.abs(Math.sin(t * 16)) * 1.5);
+        ctx.fill();
+      } else {
+        ctx.strokeStyle = '#ff8a3a';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(4, 7);
+        ctx.lineTo(12, 6);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+    ctx.restore();
+  }
+
+  // La taupe mineuse et son wagonnet, les pieds en (x, y) (le milieu des deux) : la taupe derrière (un casque jaune et
+  // sa lampe, un gros nez rose, de petites lunettes, les pattes sur le bord du wagonnet), le wagonnet devant, plein de
+  // pierres qui brillent. o : dir, t, phase (ses pas), state ('walk', 'warn' : sa lampe clignote, 'rush' : elle fonce,
+  // 'rest' : elle souffle, 'carry' : elle emmène Malice, 'nice' : redevenue gentille, elle fait coucou, la lampe
+  // éteinte, 'stuck'), wheel, front (seulement le devant du wagonnet, par-dessus Malice).
+  const MOLE_M = { fur: '#7a5a48', furDark: '#4e3628', line: '#2a1810', nose: '#ff9ab0', hat: '#ffcc2a', hatDark: '#c8920a', paw: '#ffc8a8' };
+  function moleMiner(ctx, x, y, o) {
+    o = o || {};
+    const t = o.t || 0;
+    const st = o.state || 'walk';
+    const C = MOLE_M;
+    const cartX = 18;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(o.dir || 1, 1);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    if (o.front) {
+      // seulement la caisse du wagonnet, par-dessus Malice (la tête la première dedans)
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(cartX - 30, -60, 60, 48);
+      ctx.clip();
+      mineCart(ctx, cartX, 0, { w: 48, h: 38, wheel: o.wheel, t });
+      ctx.restore();
+      ctx.restore();
+      return;
+    }
+    // la lumière de la lampe, devant
+    const hx = -15;
+    const hy = -45 + (st === 'rest' ? 3 : 0);
+    if (st !== 'nice' && st !== 'stuck') {
+      const flash = st === 'warn' ? (Math.floor(t * 12) % 2 ? 1 : 0.3) : 1;
+      const a = (st === 'rush' || st === 'warn' ? 0.26 : 0.17) * flash;
+      const g = ctx.createLinearGradient(hx, 0, hx + 250, 0);
+      g.addColorStop(0, `rgba(255,240,170,${a * 1.6})`);
+      g.addColorStop(1, 'rgba(255,240,170,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(hx + 4, hy - 4);
+      ctx.lineTo(hx + 250, hy - 34);
+      ctx.lineTo(hx + 250, hy + 60);
+      ctx.closePath();
+      ctx.fill();
+    }
+    const ph = st === 'walk' || st === 'rush' || st === 'carry' ? o.phase || 0 : 0;
+    const lean = st === 'rush' || st === 'carry' ? 0.22 : st === 'rest' ? -0.08 : 0.08;
+    // les pieds
+    for (const [fx, s] of [[-24, 0], [-14, Math.PI]]) {
+      const lift = Math.max(0, Math.sin(ph + s)) * 3;
+      ellipsePath(ctx, fx, -2 - lift, 5.5, 3);
+      paint(ctx, C.paw, C.line, 1);
+    }
+    ctx.save();
+    ctx.translate(-19, -6);
+    ctx.rotate(lean);
+    // le corps
+    ellipsePath(ctx, 0, -14, 13, 15);
+    paint(ctx, C.fur, C.line, 1.3);
+    ellipsePath(ctx, 4, -10, 7, 9);
+    ctx.fillStyle = '#9a7a64';
+    ctx.fill();
+    // la tête, le nez, l'œil
+    ctx.save();
+    ctx.translate(4, -30);
+    circlePath(ctx, 0, 0, 11);
+    paint(ctx, C.fur, C.line, 1.3);
+    ellipsePath(ctx, 11, 3, 5, 4);
+    paint(ctx, C.nose, '#a04060', 1);
+    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+    circlePath(ctx, 12, 1.6, 1.2);
+    ctx.fill();
+    if (st === 'nice') {
+      ctx.strokeStyle = C.line;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(4, 0, 2.6, Math.PI * 1.1, Math.PI * 1.9);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(7, 7, 3, 0.2, Math.PI - 0.4);
+      ctx.stroke();
+    } else if (st === 'rest') {
+      // essoufflée : les yeux plissés
+      ctx.strokeStyle = C.line;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(2, -2);
+      ctx.lineTo(6, 0);
+      ctx.lineTo(2, 2);
+      ctx.stroke();
+    } else {
+      // de toutes petites lunettes rondes (elle ne voit pas grand-chose)
+      circlePath(ctx, 5, -1, 3.4);
+      paint(ctx, 'rgba(200,230,255,0.6)', '#3a2a20', 1.2);
+      circlePath(ctx, 5.6, -0.6, 1.2);
+      ctx.fillStyle = '#1a0a08';
+      ctx.fill();
+      ctx.strokeStyle = C.line;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(6, 7);
+      ctx.lineTo(10, 6.5);
+      ctx.stroke();
+    }
+    // le casque et sa lampe
+    ctx.beginPath();
+    ctx.arc(0, -3, 12, Math.PI, 0);
+    ctx.closePath();
+    paint(ctx, C.hat, C.hatDark, 1.3);
+    roundRectPath(ctx, -14, -5, 28, 4, 2);
+    paint(ctx, C.hatDark, '#7a5a08', 1);
+    circlePath(ctx, 9, -9, 4);
+    const lampOn = st !== 'nice' && st !== 'stuck' && !(st === 'warn' && Math.floor(t * 12) % 2 === 0);
+    paint(ctx, lampOn ? '#fff8c0' : '#8a8470', '#6a5a20', 1.1);
+    if (lampOn) {
+      const gl = ctx.createRadialGradient(9, -9, 1, 9, -9, 12);
+      gl.addColorStop(0, 'rgba(255,250,200,0.9)');
+      gl.addColorStop(1, 'rgba(255,240,150,0)');
+      ctx.fillStyle = gl;
+      circlePath(ctx, 9, -9, 12);
+      ctx.fill();
+    }
+    ctx.restore();
+    // le bras : les pattes sur le bord du wagonnet (ou qui font coucou)
+    ctx.strokeStyle = C.furDark;
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(6, -20);
+    if (st === 'nice') ctx.lineTo(10 + Math.sin(t * 10) * 3, -42);
+    else ctx.lineTo(22, -28 + (st === 'rest' ? 4 : 0));
+    ctx.stroke();
+    ctx.restore();
+    if (st === 'rest') {
+      // elle souffle : de petites gouttes de sueur
+      ctx.fillStyle = '#9fdcff';
+      ellipsePath(ctx, -30, -50 + Math.sin(t * 6) * 2, 2, 3);
+      ctx.fill();
+    }
+    // le wagonnet, devant elle
+    mineCart(ctx, cartX, 0, { w: 48, h: 38, wheel: o.wheel, t, full: true });
+    ctx.restore();
+  }
+
+  // ---- Ce que les ennemis de la mine font à Malice ----
+  // Le poisson de lave (OUCH.feu) : elle refait deux petits bonds toute seule, aux moments hops (en retombant), hop :
+  // leur vitesse vers le haut.
+  const FEU = { hops: [0.45, 0.85], hop: 330 };
+  // Des flammes qui dansent (les cheveux, les fesses), le bas en (x, y), s : la taille, a : de 0 à 1.
+  function flames(ctx, x, y, s, t, a) {
+    if (a <= 0) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    ctx.globalAlpha *= a;
+    const cols = ['#ff5a1a', '#ffd23a'];
+    cols.forEach((col, j) => {
+      const k = 1 - j * 0.45;
+      for (let i = -1; i <= 1; i++) {
+        const h = (11 + (1 - Math.abs(i)) * 7 + Math.sin(t * 22 + i * 2.3 + j) * 3) * k;
+        const wv = Math.sin(t * 17 + i * 1.7) * 2;
+        ctx.beginPath();
+        ctx.moveTo(i * 5 * k - 4 * k, 0);
+        ctx.quadraticCurveTo(i * 6 * k - 4 * k, -h * 0.5, i * 6 * k + wv, -h);
+        ctx.quadraticCurveTo(i * 6 * k + 4 * k, -h * 0.5, i * 5 * k + 4 * k, 0);
+        ctx.closePath();
+        ctx.fillStyle = col;
+        ctx.fill();
+      }
+    });
+    ctx.restore();
+  }
+  // Comment les flammes brûlent : fort au début, puis elles s'éteignent (il ne reste que la fumée).
+  function feuFlame(k) {
+    return clamp(1 - (k.t - 0.9) / 0.5, 0, 1);
+  }
+  // Les fesses et les cheveux en feu, pour n'importe quel personnage : (bx, by) ses fesses, (hx, hy) le haut de sa tête.
+  function feuOverlay(ctx, k, t, bx, by, hx, hy) {
+    const a = feuFlame(k);
+    flames(ctx, bx, by + 4, 0.8, t, a);
+    flames(ctx, hx - 2, hy + 6, 1.05, t + 1.3, a);
+  }
+
+  // Le golem d'obsidienne (OUCH.reflet) : elle boude ; un petit nuage tout gribouillé au-dessus de sa tête (x, y), a : de
+  // 0 à 1.
+  function sulkCloud(ctx, x, y, t, a) {
+    if (a <= 0) return;
+    ctx.save();
+    ctx.translate(x, y + Math.sin(t * 3) * 1.5);
+    ctx.globalAlpha *= a;
+    ctx.fillStyle = '#6a6478';
+    for (const [dx, dy, r] of [[-8, 0, 6], [0, -3, 7.5], [8, 0, 6], [0, 3, 6]]) {
+      circlePath(ctx, dx, dy, r);
+      ctx.fill();
+    }
+    ctx.strokeStyle = '#2a2434';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    for (let i = 0; i < 14; i++) {
+      const ang = i * 1.9 + t * 6;
+      const r = 3 + (i % 3) * 1.6;
+      if (i === 0) ctx.moveTo(Math.cos(ang) * r, Math.sin(ang) * r * 0.6);
+      else ctx.lineTo(Math.cos(ang) * r, Math.sin(ang) * r * 0.6);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+  // Elle boude : de 0 à 1 (après le premier petit choc, jusqu'à ce qu'elle reparte).
+  function sulking(k) {
+    return clamp((k.t - 0.3) / 0.15, 0, 1) * clamp((1.45 - k.t) / 0.2, 0, 1);
+  }
+  // Son reflet qui lui tire la langue : une petite langue rose, sous le bout du nez (x, y), qui gigote.
+  function tongue(ctx, x, y, s, t) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    ctx.rotate(0.35 + Math.sin(t * 20) * 0.15);
+    roundRectPath(ctx, -1, -2.5, 9, 5, 2.5);
+    paint(ctx, '#ff6a8a', '#a0304a', 0.8);
+    ctx.restore();
+  }
+
+  // La taupe mineuse (OUCH.wagon) : les phases 'cart' (la tête la première dans le wagonnet, les jambes en l'air), 'fly'
+  // (éjectée, elle fait une cabriole), 'daze' (éblouie, elle marche en zigzag toute seule), 'stars' (elle a encore des
+  // étoiles dans les yeux). Dans la galerie (sans phase), selon le temps.
+  function wagonPhase(k) {
+    if (k.phase) return k.phase;
+    return k.t < 0.9 ? 'cart' : k.t < 1.2 ? 'fly' : k.t < 2.3 ? 'daze' : 'stars';
+  }
+  // Retournée de combien (autour du milieu de son corps) : la tête en bas dans le wagonnet, puis une cabriole.
+  function wagonTurn(k) {
+    const ph = wagonPhase(k);
+    if (ph === 'cart') return Math.PI;
+    if (ph === 'fly') return Math.PI + Math.PI * clamp((k.pt === undefined ? k.t - 0.9 : k.pt) / 0.32, 0, 1);
+    return 0;
+  }
+  // Éblouie : des étoiles dans les yeux (de 0 à 1).
+  function dazed(k) {
+    const ph = wagonPhase(k);
+    if (ph !== 'daze' && ph !== 'stars') return 0;
+    return clamp((k.dur - k.t) / 0.3, 0, 1);
+  }
+  // Une étoile qui scintille dans un œil, centrée en (x, y).
+  function eyeStar(ctx, x, y, r, t, a) {
+    if (a <= 0) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(t * 4);
+    ctx.globalAlpha *= a;
+    const p = 1 + Math.sin(t * 14) * 0.15;
+    starShape(ctx, r * p, 0.45);
+    paint(ctx, '#ffe24a', '#b07a10', 0.8);
+    ctx.restore();
+  }
+
+
+  // ---------------- Le Piano de Basalte ----------------
+  // Une touche de basalte : une grosse colonne de pierre noire à six côtés (on en voit trois faces : celle du milieu, plus
+  // claire, et les deux de côté), son dessus en haut (y), son corps jusqu'en bas (h). Des reflets de lave orange sur
+  // ses arêtes ; sur sa face, une bande de la couleur de sa note, et le nom de la note gravé (DO, RÉ…).
+  // o : note, glow (de 0 à 1 : elle vient de jouer sa note), t, monte (une touche qu'une note fait monter : une
+  // petite flèche gravée), up (de 0 à 1 : montée), base (le bas de son chemin : en dessous, elle rentre dans la roche).
+  function basaltKey(ctx, x, y, w, h, o) {
+    const n = o.note;
+    const a = x + 2;
+    const b = x + w - 2;
+    const ww = b - a;
+    const l = a + ww * 0.24;
+    const r = a + ww * 0.76;
+    const g = o.glow || 0;
+    ctx.save();
+    // la lueur de la note qu'elle vient de jouer, autour du dessus
+    if (g > 0) {
+      ctx.globalAlpha = g * 0.8;
+      const gl = ctx.createRadialGradient((a + b) / 2, y, 4, (a + b) / 2, y, ww * 0.9);
+      gl.addColorStop(0, n.color);
+      gl.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = gl;
+      ctx.fillRect(a - ww * 0.5, y - ww * 0.9, ww * 2, ww * 1.8);
+      ctx.globalAlpha = 1;
+    }
+    // les trois faces
+    const top = y + 4;
+    ctx.fillStyle = '#2c2a38';
+    ctx.fillRect(a, top, l - a, h);
+    ctx.fillStyle = '#403e52';
+    ctx.fillRect(l, top, r - l, h);
+    ctx.fillStyle = '#25232f';
+    ctx.fillRect(r, top, b - r, h);
+    // les joints de la colonne (elle est faite de gros blocs posés les uns sur les autres)
+    ctx.strokeStyle = 'rgba(10,8,16,0.55)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let jy = top + 44 + ((x * 0.37) % 20); jy < y + h - 4; jy += 52) {
+      ctx.moveTo(a, jy + 3);
+      ctx.lineTo(l, jy);
+      ctx.lineTo(r, jy);
+      ctx.lineTo(b, jy + 3);
+    }
+    ctx.stroke();
+    // les reflets de lave sur les arêtes
+    ctx.strokeStyle = 'rgba(255,120,40,0.55)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(l, top + 6);
+    ctx.lineTo(l, y + h);
+    ctx.moveTo(r, top + 6);
+    ctx.lineTo(r, y + h);
+    ctx.stroke();
+    // le dessus : un hexagone vu un peu d'en haut
+    ctx.beginPath();
+    ctx.moveTo(a, y + 4);
+    ctx.lineTo(l, y - 3);
+    ctx.lineTo(r, y - 3);
+    ctx.lineTo(b, y + 4);
+    ctx.lineTo(r, y + 9);
+    ctx.lineTo(l, y + 9);
+    ctx.closePath();
+    paint(ctx, g > 0 ? mixColor('#6a6884', n.color, g * 0.7) : '#5e5c74', '#15131c', 1.3);
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(a + 3, y + 3.5);
+    ctx.lineTo(l + 1, y - 1.5);
+    ctx.lineTo(r - 1, y - 1.5);
+    ctx.stroke();
+    // la bande de la couleur de la note, et son nom gravé
+    const lit = Math.max(g, o.monte ? 0.25 + 0.75 * (o.up || 0) : 0.55);
+    ctx.globalAlpha = 0.45 + 0.55 * lit;
+    ctx.fillStyle = n.color;
+    ctx.fillRect(l + 2, y + 15, r - l - 4, 5);
+    ctx.globalAlpha = 1;
+    ctx.font = `700 ${ww > 70 ? 15 : 12}px Fredoka, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(10,8,16,0.7)';
+    ctx.fillText(n.name, (l + r) / 2 + 1, y + 33);
+    ctx.fillStyle = g > 0.05 ? n.color : mixColor('#9a96b4', n.color, 0.35);
+    ctx.fillText(n.name, (l + r) / 2, y + 32);
+    if (o.monte) {
+      // une petite flèche gravée : une note la fait monter (l'ascenseur : deux flèches, il monte avec Malice)
+      ctx.fillStyle = mixColor('#7a7894', n.color, lit * 0.6);
+      ctx.beginPath();
+      const ax = (l + r) / 2;
+      for (const ay of o.lift ? [y + 50, y + 62] : [y + 50]) {
+        ctx.moveTo(ax - 7, ay + 4);
+        ctx.lineTo(ax, ay - 4);
+        ctx.lineTo(ax + 7, ay + 4);
+        ctx.closePath();
+      }
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Une porte de basalte (x, y, w, h), qui s'enfonce dans le sol (k : de 0, fermée, à 1, tout enfoncée) : une grosse
+  // dalle de pierre noire, avec des notes gravées qui brillent.
+  function basaltDoor(ctx, x, y, w, h, k, t) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x - 4, y - 8, w + 8, h + 8);
+    ctx.clip();
+    const dy = y + k * h;
+    ctx.translate(Math.sin(t * 60) * 1.2 * (k > 0 && k < 1 ? 1 : 0), 0);
+    roundRectPath(ctx, x + 2, dy, w - 4, h, 6);
+    paint(ctx, '#34313f', '#120f18', 2);
+    ctx.fillStyle = '#433f52';
+    ctx.fillRect(x + w * 0.3, dy + 4, w * 0.4, h - 8);
+    ctx.strokeStyle = 'rgba(10,8,16,0.6)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let jy = dy + 48; jy < dy + h - 4; jy += 48) {
+      ctx.moveTo(x + 4, jy);
+      ctx.lineTo(x + w - 4, jy);
+    }
+    ctx.stroke();
+    // les notes gravées, qui brillent doucement
+    const p = 0.55 + 0.25 * Math.sin(t * 2.5);
+    ctx.font = `700 ${Math.min(44, w * 0.8)}px serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = `rgba(255,210,120,${p})`;
+    ctx.fillText('♫', x + w / 2, dy + Math.min(h / 2, 60));
+    ctx.fillStyle = `rgba(255,140,60,${p * 0.8})`;
+    ctx.fillText('♪', x + w / 2, dy + Math.min(h / 2, 60) + 48);
+    ctx.restore();
+  }
+
+  // La partition gravée au-dessus d'un piano, centrée en (x, y) : les notes de l'air (de leur couleur, plus ou moins
+  // haut selon la note, avec leur nom dessous). Les done premières sont allumées ; o.flash : l'air entier vient d'être
+  // joué (tout brille) ; o.miss : une fausse note (la plaque rougit un peu).
+  function partition(ctx, x, y, notes, done, o) {
+    const n = notes.length;
+    const dx = 30;
+    const W = n * dx + 36;
+    const H = 86;
+    ctx.save();
+    roundRectPath(ctx, x - W / 2, y - H / 2, W, H, 10);
+    paint(ctx, o.miss > 0 ? mixColor('#2e2a38', '#7a2020', o.miss) : '#2e2a38', '#0e0c14', 2);
+    ctx.strokeStyle = 'rgba(255,150,70,0.35)';
+    ctx.lineWidth = 1;
+    roundRectPath(ctx, x - W / 2 + 4, y - H / 2 + 4, W - 8, H - 8, 7);
+    ctx.stroke();
+    // les lignes de la portée
+    ctx.strokeStyle = 'rgba(200,190,220,0.3)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 0; i < 5; i++) {
+      const ly = y - 24 + i * 9;
+      ctx.moveTo(x - W / 2 + 12, ly);
+      ctx.lineTo(x + W / 2 - 12, ly);
+    }
+    ctx.stroke();
+    ctx.font = '700 10px Fredoka, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    notes.forEach((nt, i) => {
+      const nx = x - ((n - 1) * dx) / 2 + i * dx;
+      // (do tout en bas, si tout en haut ; les MAJUSCULES une octave plus haut)
+      const step = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6][nt.pc] + (nt.up ? 7 : 0);
+      const ny = y + 14 - step * 4.5;
+      const on = i < done;
+      const fl = o.flash > 0 ? 0.5 + 0.5 * Math.sin(o.t * 12 + i) : 0;
+      if (on || fl) {
+        const gl = ctx.createRadialGradient(nx, ny, 2, nx, ny, 16);
+        gl.addColorStop(0, nt.color);
+        gl.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = gl;
+        ctx.globalAlpha = on ? 0.8 : fl;
+        circlePath(ctx, nx, ny, 16);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      circlePath(ctx, nx, ny, 7);
+      paint(ctx, on ? nt.color : mixColor('#3e3a4c', nt.color, 0.35), on ? '#ffffff' : '#15121c', on ? 1.6 : 1.2);
+      // la prochaine note à jouer : elle clignote un peu
+      if (i === done && o.flash <= 0) {
+        ctx.strokeStyle = `rgba(255,255,255,${0.4 + 0.4 * Math.sin(o.t * 6)})`;
+        ctx.lineWidth = 1.6;
+        circlePath(ctx, nx, ny, 10);
+        ctx.stroke();
+      }
+      ctx.fillStyle = on ? '#ffffff' : 'rgba(210,200,230,0.6)';
+      ctx.fillText(nt.name, nx, y + 33);
+    });
+    ctx.restore();
+  }
+
+  // Une braise qui sautille, posée en (x, y) (le bas de son corps). o : t, state ('hop', 'crouch', 'big', 'cool',
+  // 'heat', 'nice', 'fly'), heat (de 0, éteinte, à 1, toute chaude), sx/sy (écrasée), look (où est Malice, en x).
+  function ember(ctx, x, y, o) {
+    const t = o.t || 0;
+    const st = o.state;
+    const nice = st === 'nice';
+    const heat = nice ? 1 : o.heat === undefined ? 1 : o.heat;
+    const hot = (st === 'crouch' ? 1.3 : 1) * heat;
+    const R = 12;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(o.sx || 1, o.sy || 1);
+    // la lueur
+    if (hot > 0.15 && !nice) {
+      const gl = ctx.createRadialGradient(0, -R, 3, 0, -R, R * 3);
+      gl.addColorStop(0, `rgba(255,200,60,${0.4 * Math.min(1, hot)})`);
+      gl.addColorStop(1, 'rgba(255,120,20,0)');
+      ctx.fillStyle = gl;
+      circlePath(ctx, 0, -R, R * 3);
+      ctx.fill();
+    }
+    // les petites flammes sur la tête
+    if (hot > 0.2 || nice) {
+      const fl = nice ? ['#ffb0d8', '#ffe0f0'] : st === 'crouch' ? ['#fff2a0', '#ffffff'] : ['#ff8a1a', '#ffe24a'];
+      for (let i = -1; i <= 1; i++) {
+        const fh = (8 + 4 * Math.sin(t * 17 + i * 2)) * Math.min(1, hot) * (i ? 0.75 : 1);
+        ctx.beginPath();
+        ctx.moveTo(i * 6 - 4, -R * 1.7);
+        ctx.quadraticCurveTo(i * 6 - 2, -R * 1.9 - fh * 0.6, i * 6 + Math.sin(t * 11 + i) * 2, -R * 1.75 - fh);
+        ctx.quadraticCurveTo(i * 6 + 3, -R * 1.9 - fh * 0.4, i * 6 + 4, -R * 1.7);
+        ctx.closePath();
+        ctx.fillStyle = fl[0];
+        ctx.fill();
+      }
+    }
+    // le corps tout rond
+    const g = ctx.createRadialGradient(-3, -R - 4, 2, 0, -R, R + 2);
+    if (nice) {
+      g.addColorStop(0, '#fff0f6');
+      g.addColorStop(0.5, '#ffb0d0');
+      g.addColorStop(1, '#ff6aa8');
+    } else {
+      g.addColorStop(0, mixColor('#5a4a50', st === 'crouch' ? '#ffffff' : '#fff27a', heat));
+      g.addColorStop(0.5, mixColor('#4a3a40', '#ffa21a', heat));
+      g.addColorStop(1, mixColor('#2a2026', '#e2400a', heat));
+    }
+    ctx.fillStyle = g;
+    circlePath(ctx, 0, -R, R);
+    ctx.fill();
+    ctx.strokeStyle = nice ? '#b03a70' : mixColor('#141014', '#7a1a04', heat);
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    // refroidie : des fissures qui rougeoient encore un peu
+    if (heat < 0.7 && !nice) {
+      ctx.strokeStyle = `rgba(255,90,30,${0.35 + 0.25 * Math.sin(t * 5)})`;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-7, -R + 4);
+      ctx.lineTo(-2, -R + 1);
+      ctx.lineTo(1, -R + 6);
+      ctx.moveTo(4, -R - 6);
+      ctx.lineTo(8, -R - 2);
+      ctx.stroke();
+    }
+    // les yeux (qui regardent Malice) et la bouche
+    const lx = clamp((o.look || 0) / 200, -1, 1) * 1.5;
+    if (nice || st === 'fly') {
+      // tout content : les yeux fermés en arc, un grand sourire, les joues roses
+      ctx.strokeStyle = '#5a1030';
+      ctx.lineWidth = 1.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(-4, -R - 1, 2.4, Math.PI * 1.1, Math.PI * 1.9);
+      ctx.moveTo(6.4, -R - 1);
+      ctx.arc(4, -R - 1, 2.4, Math.PI * 1.1, Math.PI * 1.9);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, -R + 3, 3.6, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,90,150,0.6)';
+      circlePath(ctx, -7, -R + 3, 2.2);
+      ctx.fill();
+      circlePath(ctx, 7, -R + 3, 2.2);
+      ctx.fill();
+    } else if (heat < 0.5) {
+      // refroidie : les yeux mi-clos, toute fatiguée
+      ctx.strokeStyle = '#f0e0e0';
+      ctx.lineWidth = 1.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-6, -R - 1);
+      ctx.lineTo(-2, -R - 1);
+      ctx.moveTo(2, -R - 1);
+      ctx.lineTo(6, -R - 1);
+      ctx.moveTo(-2, -R + 5);
+      ctx.lineTo(2, -R + 5);
+      ctx.stroke();
+    } else {
+      for (const ex of [-4, 4]) {
+        ellipsePath(ctx, ex, -R - 2, 2.6, 3.4);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        circlePath(ctx, ex + lx, -R - 1.5, 1.5);
+        ctx.fillStyle = '#2a0a04';
+        ctx.fill();
+      }
+      // des sourcils malicieux, et une petite bouche (toute ronde quand elle se ramasse)
+      ctx.strokeStyle = '#5a1404';
+      ctx.lineWidth = 1.4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-7, -R - 7);
+      ctx.lineTo(-2, -R - 5.5);
+      ctx.moveTo(7, -R - 7);
+      ctx.lineTo(2, -R - 5.5);
+      ctx.stroke();
+      if (st === 'crouch') {
+        circlePath(ctx, 0, -R + 5, 2.2);
+        ctx.fillStyle = '#5a1404';
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.arc(0, -R + 3, 3, 0.2 * Math.PI, 0.8 * Math.PI);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  // La braise sur le nez (OUCH.nez) : elle saute sur le nez (land), Malice louche dessus, « Ah… ah… » (ah), puis
+  // « Atchoum ! » (sneeze) : la braise s'envole, et la tête part en avant d'un coup (jerk secondes).
+  const NEZ = { land: 0.15, ah: 0.95, sneeze: 1.3, jerk: 0.25 };
+  // Comment la dessiner : ember (la braise sur le nez, de 0 à 1), cross (elle louche), jerk (de combien elle se penche :
+  // en arrière pour « Ah… ah… », en avant pour « Atchoum ! »), nose (le bout du nez tout rouge, après).
+  function nezShape(k) {
+    const N = NEZ;
+    const t = k.t;
+    const ember = t < N.sneeze ? clamp(t / N.land, 0, 1) : 0;
+    const cross = t >= N.land && t < N.ah;
+    let jerk = 0;
+    if (t >= N.ah && t < N.sneeze) jerk = -0.1 * clamp((t - N.ah) / 0.2, 0, 1);
+    else if (t >= N.sneeze && t < N.sneeze + N.jerk) jerk = 0.22 * (1 - (t - N.sneeze) / N.jerk);
+    const nose = t >= N.land ? clamp((k.dur - t) / 0.4, 0, 1) * 0.8 : 0;
+    return { ember, cross, jerk, nose };
+  }
+
+  // ---------------- La Chambre du Magma ----------------
+  // Un manomètre (rond, cerclé de laiton) au centre (x, y), de rayon r : son aiguille va de k = 0 (en bas à gauche) à
+  // k = 1 (en haut à droite, dans le rouge) ; shake : elle tremble.
+  function gauge(ctx, x, y, r, k, shake) {
+    circlePath(ctx, x, y, r + 2.5);
+    paint(ctx, '#c9973a', '#5a3a12', 1.4);
+    circlePath(ctx, x, y, r);
+    ctx.fillStyle = '#fbf4e2';
+    ctx.fill();
+    const a0 = Math.PI * 0.75;
+    const sweep = Math.PI * 1.5;
+    ctx.strokeStyle = '#e8402a';
+    ctx.lineWidth = r * 0.28;
+    ctx.beginPath();
+    ctx.arc(x, y, r * 0.72, a0 + sweep * 0.72, a0 + sweep);
+    ctx.stroke();
+    ctx.strokeStyle = '#4a3a2a';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const a = a0 + (sweep * i) / 4;
+      ctx.beginPath();
+      ctx.moveTo(x + Math.cos(a) * r * 0.78, y + Math.sin(a) * r * 0.78);
+      ctx.lineTo(x + Math.cos(a) * r * 0.95, y + Math.sin(a) * r * 0.95);
+      ctx.stroke();
+    }
+    const a = a0 + sweep * clamp(k, 0, 1) + (shake || 0);
+    ctx.strokeStyle = '#1a1010';
+    ctx.lineWidth = 1.8;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + Math.cos(a) * r * 0.82, y + Math.sin(a) * r * 0.82);
+    ctx.stroke();
+    ctx.lineCap = 'butt';
+    circlePath(ctx, x, y, 2);
+    ctx.fillStyle = '#1a1010';
+    ctx.fill();
+  }
+
+  // Un gros nuage de vapeur tout rond, de large w, centré en x, son dessus en y (a : son opacité).
+  function steamCloud(ctx, x, y, w, t, a, seed) {
+    ctx.save();
+    ctx.globalAlpha = a;
+    const n = Math.max(3, Math.round(w / 22));
+    ctx.fillStyle = '#cfd6e6';
+    for (let i = 0; i < n; i++) {
+      const px = x - w / 2 + 10 + ((w - 20) * i) / (n - 1);
+      circlePath(ctx, px, y + 13 + Math.sin(t * 3 + i * 1.7 + seed) * 1.5, 12);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#ffffff';
+    for (let i = 0; i < n; i++) {
+      const px = x - w / 2 + 10 + ((w - 20) * i) / (n - 1);
+      circlePath(ctx, px, y + 7 + Math.sin(t * 4 + i * 2.3 + seed) * 2, 11 + (i % 2) * 3);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Un jet de vapeur du professeur (voir SteamJet) : le tuyau de laiton (planté dans le sol, ou accroché au plafond) et son
+  // manomètre, la vapeur, et en haut du jet qui monte, le nuage de vapeur où l'on tient debout. Quand il ne souffle pas,
+  // un nuage tout pâle, en pointillés, montre jusqu'où il porte (plus net pendant l'annonce).
+  function steamJet(ctx, j, t, camY, camX) {
+    const x = j.x;
+    const w = j.w;
+    const cx = x + w / 2;
+    const T = TILE;
+    const st = j.state;
+    const flick = st === 'sputter' ? 0.55 + 0.45 * Math.sin(t * 38) : 1;
+    ctx.save();
+    // --- la vapeur
+    if (j.reach > 0.01) {
+      ctx.globalAlpha = flick;
+      if (j.up) {
+        const top = j.pipeY - (j.pipeY - j.topY) * j.reach;
+        const g = ctx.createLinearGradient(0, top, 0, j.pipeY);
+        g.addColorStop(0, 'rgba(255,255,255,0.45)');
+        g.addColorStop(1, 'rgba(255,255,255,0.15)');
+        ctx.fillStyle = g;
+        ctx.fillRect(x + 10, top, w - 20, j.pipeY - top);
+        // (des bouffées qui montent le long du jet)
+        const len = j.pipeY - top;
+        for (let i = 0; i < 10; i++) {
+          const u = (t * 1.6 + i / 10 + j.i * 0.13) % 1;
+          const py = j.pipeY - u * len;
+          const px = cx + Math.sin(t * 2.5 + i * 2.1) * (w / 2 - 20) * 0.7;
+          ctx.globalAlpha = flick * 0.55 * (1 - u * 0.4);
+          ctx.fillStyle = '#ffffff';
+          circlePath(ctx, px, py, 8 + u * 8);
+          ctx.fill();
+        }
+        // (le nuage ondule un peu : seulement dans le dessin, Malice y reste bien à plat)
+        if (j.reach > 0.95) steamCloud(ctx, cx, j.y - 6 + Math.sin(t * 5 + j.i) * STEAM.bob, w + 6, t, 0.92 * flick, j.i);
+      } else {
+        const bot = j.pipeY + (j.botY - j.pipeY) * j.reach;
+        const g = ctx.createLinearGradient(0, j.pipeY, 0, bot);
+        g.addColorStop(0, 'rgba(255,255,255,0.5)');
+        g.addColorStop(1, 'rgba(255,255,255,0.2)');
+        ctx.fillStyle = g;
+        ctx.fillRect(x + 8, j.pipeY, w - 16, bot - j.pipeY);
+        const len = bot - j.pipeY;
+        for (let i = 0; i < 10; i++) {
+          const u = (t * 1.9 + i / 10 + j.i * 0.17) % 1;
+          const py = j.pipeY + u * len;
+          const px = cx + Math.sin(t * 2.2 + i * 1.9) * (w / 2 - 18) * 0.7;
+          ctx.globalAlpha = flick * 0.6 * (1 - u * 0.3);
+          ctx.fillStyle = '#ffffff';
+          circlePath(ctx, px, py, 7 + u * 9);
+          ctx.fill();
+        }
+        // (des flèches qui montrent qu'elle pousse vers le bas)
+        ctx.globalAlpha = flick * 0.5;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        for (let i = 0; i < 2; i++) {
+          const ay = j.pipeY + ((t * 160 + i * len * 0.5) % Math.max(1, len - 20)) + 10;
+          ctx.beginPath();
+          ctx.moveTo(cx - 9, ay - 6);
+          ctx.lineTo(cx, ay + 3);
+          ctx.lineTo(cx + 9, ay - 6);
+          ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+    // --- un tuyau du plafond qui va souffler : là où il va pousser, en pointillés jusqu'en bas (de plus en plus net
+    // pendant que l'aiguille monte), et la lave qui bouillonne et rougeoie juste en dessous
+    if (!j.up && st === 'warn') {
+      const k = j.needle;
+      ctx.save();
+      ctx.globalAlpha = 0.25 + 0.55 * k;
+      ctx.setLineDash([7, 7]);
+      ctx.lineDashOffset = -t * 40;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5;
+      roundRectPath(ctx, x + 6, j.pipeY + 2, w - 12, j.botY - j.pipeY - 4, 10);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // (des flèches pâles qui descendent)
+      ctx.globalAlpha = 0.2 + 0.5 * k;
+      ctx.lineWidth = 3;
+      for (let i = 0; i < 3; i++) {
+        const ay = j.pipeY + 24 + ((t * 90 + i * 60) % Math.max(1, j.botY - j.pipeY - 40));
+        ctx.beginPath();
+        ctx.moveTo(cx - 8, ay - 5);
+        ctx.lineTo(cx, ay + 3);
+        ctx.lineTo(cx + 8, ay - 5);
+        ctx.stroke();
+      }
+      if (j.lavaY !== null) {
+        const ly = j.lavaY + 10;
+        const g = ctx.createRadialGradient(cx, ly, 4, cx, ly, w * 0.7);
+        g.addColorStop(0, 'rgba(255,250,220,' + (0.35 + 0.5 * k).toFixed(3) + ')');
+        g.addColorStop(1, 'rgba(255,200,80,0)');
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = g;
+        ctx.fillRect(x - w * 0.2, ly - w * 0.5, w * 1.4, w * 0.7);
+        // (des bulles qui gonflent et éclatent)
+        for (let i = 0; i < 5; i++) {
+          const u = (t * (1.3 + 0.2 * i) + i * 0.37 + j.i * 0.21) % 1;
+          const bx = x + 10 + ((w - 20) * ((i * 0.618 + j.i * 0.3) % 1));
+          ctx.globalAlpha = (1 - u) * (0.5 + 0.5 * k);
+          ctx.fillStyle = i % 2 ? '#ffe9a0' : '#ffb347';
+          circlePath(ctx, bx, ly - 2 - u * 10, 3 + u * 6 * (0.5 + k));
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+    // --- jusqu'où il porte, quand il ne souffle pas (le jet qui monte) ; plus net pendant l'annonce
+    if (j.up && j.reach < 0.95 && st !== 'off') {
+      const a = st === 'warn' ? 0.25 + 0.35 * j.needle : 0.16;
+      ctx.save();
+      ctx.globalAlpha = a * (1 - j.reach);
+      ctx.setLineDash([5, 6]);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      roundRectPath(ctx, x + 4, j.topY - 2, w - 8, 16, 8);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+    // --- le tuyau de laiton
+    const pw = Math.min(w - 8, Math.max(34, w - 14));
+    const px = cx - pw / 2;
+    const body = (y0, y1) => {
+      const g = ctx.createLinearGradient(px, 0, px + pw, 0);
+      g.addColorStop(0, '#7a4e1c');
+      g.addColorStop(0.3, '#e8b45a');
+      g.addColorStop(0.55, '#c98e36');
+      g.addColorStop(1, '#5e3a12');
+      ctx.fillStyle = g;
+      ctx.fillRect(px, y0, pw, y1 - y0);
+      ctx.strokeStyle = '#3e2608';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(px, y0, pw, y1 - y0);
+      // (des bagues et des rivets)
+      ctx.fillStyle = 'rgba(60,36,8,0.55)';
+      ctx.fillRect(px, (y0 + y1) / 2 - 2, pw, 4);
+      ctx.fillStyle = '#ffe6a8';
+      for (const rx of [px + 5, px + pw - 5]) {
+        circlePath(ctx, rx, (y0 + y1) / 2, 1.6);
+        ctx.fill();
+      }
+    };
+    const rim = (ry, down) => {
+      roundRectPath(ctx, px - 5, ry - 5, pw + 10, 10, 4);
+      paint(ctx, '#d9a447', '#3e2608', 1.5);
+      ctx.fillStyle = '#2a1806';
+      ellipsePath(ctx, cx, ry + (down ? 2 : -1), pw / 2 - 3, 3);
+      ctx.fill();
+    };
+    if (j.up) {
+      body(j.pipeY + 4, j.pipeY + T);
+      rim(j.pipeY + 4, false);
+      // le manomètre, sur le côté du tuyau
+      const sh = st === 'warn' ? Math.sin(t * 50) * 0.08 * j.needle : 0;
+      ctx.strokeStyle = '#3e2608';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(px + pw - 2, j.pipeY + 30);
+      ctx.lineTo(px + pw + 6, j.pipeY + 30);
+      ctx.stroke();
+      gauge(ctx, px + pw + 12, j.pipeY + 28, 9, j.needle, sh);
+    } else {
+      body(j.pipeY - T, j.pipeY - 4);
+      rim(j.pipeY - 4, true);
+      // le manomètre, au bout d'une tige qui pend du tuyau : toujours dans l'écran (même quand le tuyau est au-dessus,
+      // ou tout au bord), sous les cœurs et les boutons du haut, et au-dessus de ceux du bas ; plus gros que celui des
+      // tuyaux du sol
+      const sh = st === 'warn' ? Math.sin(t * 50) * 0.08 * j.needle : 0;
+      const gx = clamp(px + pw + 16, camX + 30, camX + VIEW_W - 30);
+      const gy = clamp(j.pipeY + 22, camY + 160, Math.max(camY + 160, Math.min(j.botY - 20, camY + VIEW_H - 150)));
+      ctx.strokeStyle = '#3e2608';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(px + pw - 2, j.pipeY - 14);
+      ctx.lineTo(gx, j.pipeY - 14);
+      ctx.lineTo(gx, gy - 14);
+      ctx.stroke();
+      if (st === 'warn') {
+        ctx.save();
+        ctx.globalAlpha = 0.35 + 0.4 * Math.abs(Math.sin(t * 9));
+        circlePath(ctx, gx, gy, 20);
+        ctx.fillStyle = '#ffe28a';
+        ctx.fill();
+        ctx.restore();
+      }
+      gauge(ctx, gx, gy, 12, j.needle, sh);
+    }
+    ctx.restore();
+  }
+
+  // Une vanne (voir Valve) : un bout de gros tuyau de fonte, et sa roue rouge couchée dessus (ang : elle tourne) ; tant
+  // qu'on ne l'a pas tournée, une flèche qui sautille invite à sauter dessus ; ensuite, une petite lumière verte.
+  // num : { n, next } pour une vanne qui vide un bassin (voir Drain) : son numéro, peint sur une plaque, et la flèche
+  // seulement si c'est elle qu'il faut tourner maintenant.
+  function valve(ctx, x, y, ang, turned, kind, t, num) {
+    const T = TILE;
+    ctx.save();
+    roundRectPath(ctx, x + 6, y + 8, T - 12, T - 8, 4);
+    paint(ctx, '#5a5866', '#1c1a24', 1.6);
+    ctx.fillStyle = '#7a7888';
+    ctx.fillRect(x + 12, y + 10, 6, T - 12);
+    roundRectPath(ctx, x + 2, y + 4, T - 4, 9, 3);
+    paint(ctx, '#6c6a7a', '#1c1a24', 1.4);
+    // la roue rouge, couchée, vue un peu d'en haut
+    const cx = x + T / 2;
+    const cy = y + 2;
+    ctx.strokeStyle = '#7a0e0e';
+    ctx.lineWidth = 2.5;
+    for (let i = 0; i < 3; i++) {
+      const a = ang + (i * Math.PI) / 3;
+      ctx.beginPath();
+      ctx.moveTo(cx - Math.cos(a) * 19, cy - Math.sin(a) * 5);
+      ctx.lineTo(cx + Math.cos(a) * 19, cy + Math.sin(a) * 5);
+      ctx.stroke();
+    }
+    ellipsePath(ctx, cx, cy, 20, 6);
+    ctx.strokeStyle = '#4a0606';
+    ctx.lineWidth = 6;
+    ctx.stroke();
+    ctx.strokeStyle = '#e8302a';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    circlePath(ctx, cx, cy, 3.5);
+    ctx.fillStyle = '#ffd27a';
+    ctx.fill();
+    // la petite lampe : rouge, puis verte
+    circlePath(ctx, x + T - 13, y + 26, 4);
+    ctx.fillStyle = turned ? '#5aff7a' : '#ff5a4a';
+    ctx.fill();
+    // (son numéro, sur une plaque émaillée)
+    if (num) {
+      roundRectPath(ctx, x + 9, y + 16, 20, 22, 4);
+      paint(ctx, '#fff8e8', '#3a2a1a', 1.6);
+      ctx.fillStyle = '#c0281e';
+      ctx.font = 'bold 18px Fredoka, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(num.n), x + 19, y + 28);
+    }
+    if (!turned && (!num || num.next)) {
+      const b = Math.abs(Math.sin(t * 4)) * 8;
+      ctx.fillStyle = 'rgba(255,230,120,0.95)';
+      ctx.strokeStyle = '#6a3a00';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - 9, y - 40 - b);
+      ctx.lineTo(cx + 9, y - 40 - b);
+      ctx.lineTo(cx + 9, y - 30 - b);
+      ctx.lineTo(cx + 15, y - 30 - b);
+      ctx.lineTo(cx, y - 16 - b);
+      ctx.lineTo(cx - 15, y - 30 - b);
+      ctx.lineTo(cx - 9, y - 30 - b);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Les machines du professeur, dans le décor (posées sur le sol en y, centrées en x ; v : un nombre au hasard, de 0 à 1) :
+  // 'robot' (un petit robot à pistons, éteint, assis dans son coin), 'chaudiere' (une grosse chaudière qui ronronne),
+  // 'tuyaux' (des tuyaux qui montent le long de la roche), 'manometre' (un grand manomètre sur son pied), 'tableau' (le
+  // tableau noir du professeur : des ailes dessinées à la craie, et des flèches).
+  function machine(ctx, x, y, kind, t, v) {
+    ctx.save();
+    ctx.translate(x, y);
+    if (kind === 'robot') {
+      // (un peu penché, la tête basse : il dort)
+      ctx.rotate(-0.06 + v * 0.12);
+      ctx.strokeStyle = '#3a3440';
+      ctx.lineWidth = 5;
+      for (const s of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(s * 9, -16);
+        ctx.lineTo(s * 12, -2);
+        ctx.stroke();
+        roundRectPath(ctx, s * 12 - 7, -5, 14, 6, 2);
+        paint(ctx, '#56505e', '#1e1a24', 1);
+      }
+      roundRectPath(ctx, -17, -46, 34, 32, 6);
+      paint(ctx, '#8a7a6a', '#2e241c', 1.6);
+      ctx.fillStyle = '#6a5a4a';
+      ctx.fillRect(-13, -38, 26, 4);
+      for (const rx of [-12, 12]) {
+        circlePath(ctx, rx, -42, 1.6);
+        ctx.fillStyle = '#d8c8a8';
+        ctx.fill();
+      }
+      // ses bras à pistons, pendants
+      for (const s of [-1, 1]) {
+        ctx.fillStyle = '#b8b0c0';
+        ctx.fillRect(s * 17 - (s > 0 ? 0 : 5), -42, 5, 14);
+        ctx.fillStyle = '#56505e';
+        ctx.fillRect(s * 19 - 4, -30, 8, 14);
+        circlePath(ctx, s * 20, -14, 4.5);
+        paint(ctx, '#8a7a6a', '#2e241c', 1);
+      }
+      // la tête, et son gros œil éteint
+      roundRectPath(ctx, -12, -66, 24, 20, 5);
+      paint(ctx, '#9a8a78', '#2e241c', 1.6);
+      circlePath(ctx, 0, -56, 6);
+      paint(ctx, '#3a3a44', '#1a1820', 1.2);
+      ctx.fillStyle = 'rgba(255,255,255,0.25)';
+      circlePath(ctx, -2, -58, 2);
+      ctx.fill();
+      ctx.strokeStyle = '#2e241c';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, -66);
+      ctx.lineTo(3, -76);
+      ctx.stroke();
+      circlePath(ctx, 3, -78, 3);
+      paint(ctx, '#5a5050', '#2e241c', 1);
+      // (une toile d'araignée, parfois)
+      if (v > 0.5) {
+        ctx.strokeStyle = 'rgba(230,230,240,0.35)';
+        ctx.lineWidth = 0.8;
+        for (let i = 0; i < 4; i++) {
+          ctx.beginPath();
+          ctx.moveTo(12, -66);
+          ctx.lineTo(12 + Math.cos(-0.2 + i * 0.5) * 16, -66 + Math.sin(-0.2 + i * 0.5) * 16);
+          ctx.stroke();
+        }
+      }
+    } else if (kind === 'chaudiere') {
+      roundRectPath(ctx, -38, -96, 76, 96, 14);
+      const g = ctx.createLinearGradient(-38, 0, 38, 0);
+      g.addColorStop(0, '#4a2a1a');
+      g.addColorStop(0.35, '#a8643a');
+      g.addColorStop(1, '#3a1e10');
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.strokeStyle = '#1e0e06';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#ffd8a0';
+      for (let i = 0; i < 4; i++) {
+        for (const sx of [-30, 30]) {
+          circlePath(ctx, sx, -84 + i * 22, 1.8);
+          ctx.fill();
+        }
+      }
+      // la porte du foyer, et le feu qui ronronne
+      const fl = 0.6 + 0.4 * Math.sin(t * 7 + v * 9);
+      roundRectPath(ctx, -16, -36, 32, 24, 4);
+      paint(ctx, '#2a1408', '#120804', 1.5);
+      ctx.fillStyle = `rgba(255,${120 + Math.floor(fl * 80)},40,${0.6 + 0.3 * fl})`;
+      for (let i = 0; i < 4; i++) ctx.fillRect(-12 + i * 7, -32, 4, 16);
+      gauge(ctx, 0, -66, 12, 0.4 + 0.2 * Math.sin(t * 0.7 + v * 5), 0);
+      // la cheminée
+      ctx.fillStyle = '#3a2418';
+      ctx.fillRect(18, -140, 12, 46);
+      if (((t * 0.4 + v) % 1) < 0.5) {
+        const u = ((t * 0.8 + v) % 1);
+        ctx.globalAlpha = 0.4 * (1 - u);
+        ctx.fillStyle = '#ffffff';
+        circlePath(ctx, 24 + u * 10, -146 - u * 40, 8 + u * 10);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    } else if (kind === 'tuyaux') {
+      // trois tuyaux de laiton qui montent le long de la roche, et se coudent tout en haut pour y entrer
+      for (let i = 0; i < 3; i++) {
+        const px = -30 + i * 22;
+        const top = -220 + i * 30 - v * 30;
+        const g = ctx.createLinearGradient(px, 0, px + 14, 0);
+        g.addColorStop(0, '#6a4416');
+        g.addColorStop(0.35, '#f0c070');
+        g.addColorStop(0.6, '#c8903e');
+        g.addColorStop(1, '#4a2e0c');
+        ctx.fillStyle = g;
+        ctx.fillRect(px, top, 14, -top);
+        // le coude, en haut
+        ctx.strokeStyle = '#b07a30';
+        ctx.lineWidth = 14;
+        ctx.beginPath();
+        ctx.arc(px - 12, top, 19, 0, -Math.PI / 2, true);
+        ctx.stroke();
+        // une bride boulonnée, à mi-hauteur
+        const by = top * 0.45;
+        roundRectPath(ctx, px - 3, by - 4, 20, 8, 2);
+        paint(ctx, '#8a5a1c', '#3e2608', 1);
+        ctx.fillStyle = '#ffe6a8';
+        circlePath(ctx, px + 1, by, 1.3);
+        ctx.fill();
+        circlePath(ctx, px + 13, by, 1.3);
+        ctx.fill();
+      }
+      gauge(ctx, 22, -100, 10, 0.3 + 0.1 * Math.sin(t + v * 6), 0);
+    } else if (kind === 'manometre') {
+      ctx.fillStyle = '#3e2608';
+      ctx.fillRect(-3, -60, 6, 60);
+      gauge(ctx, 0, -76, 18, 0.5 + 0.35 * Math.sin(t * 1.3 + v * 7), Math.sin(t * 23) * 0.02);
+    } else if (kind === 'tableau') {
+      // le tableau noir sur son chevalet
+      ctx.strokeStyle = '#6a4a2a';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-30, 0);
+      ctx.lineTo(-22, -92);
+      ctx.moveTo(30, 0);
+      ctx.lineTo(22, -92);
+      ctx.stroke();
+      roundRectPath(ctx, -44, -96, 88, 60, 4);
+      paint(ctx, '#2a3a32', '#6a4a2a', 4);
+      ctx.strokeStyle = 'rgba(240,240,230,0.85)';
+      ctx.lineWidth = 1.6;
+      // deux ailes à la craie, une flèche, et un gros « ? »
+      ctx.beginPath();
+      ctx.moveTo(-30, -62);
+      ctx.quadraticCurveTo(-24, -84, -6, -72);
+      ctx.moveTo(-30, -62);
+      ctx.quadraticCurveTo(-20, -70, -6, -66);
+      ctx.moveTo(-28, -58);
+      ctx.quadraticCurveTo(-18, -62, -8, -60);
+      ctx.moveTo(30, -62);
+      ctx.quadraticCurveTo(24, -84, 6, -72);
+      ctx.moveTo(30, -62);
+      ctx.quadraticCurveTo(20, -70, 6, -66);
+      ctx.moveTo(-14, -46);
+      ctx.lineTo(12, -46);
+      ctx.lineTo(7, -50);
+      ctx.moveTo(12, -46);
+      ctx.lineTo(7, -42);
+      ctx.stroke();
+      ctx.font = '700 14px Fredoka, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(240,240,230,0.85)';
+      ctx.fillText('?', 24, -40);
+    }
+    ctx.restore();
+  }
+
+  // La cage du bébé oiseau, suspendue par une chaîne qui monte jusqu'en haut de l'écran (camY) : son fond en (x, y). Elle
+  // se balance tout doucement, et le bébé oiseau y chante (des notes s'envolent).
+  function birdCage(ctx, x, y, t, camY) {
+    ctx.save();
+    const top = Math.min(y - 90, camY - 20);
+    ctx.translate(x, top);
+    ctx.rotate(Math.sin(t * 0.9) * 0.025);
+    const h = y - top;
+    // la chaîne
+    ctx.strokeStyle = '#8a8070';
+    ctx.lineWidth = 2.5;
+    for (let cy = 0; cy < h - 84; cy += 10) {
+      ellipsePath(ctx, (cy / 10) % 2 ? 0 : 0.5, cy + 5, (cy / 10) % 2 ? 2 : 4, 5);
+      ctx.stroke();
+    }
+    ctx.translate(0, h);
+    // l'anneau, le dôme et les barreaux dorés
+    ctx.strokeStyle = '#c9973a';
+    ctx.lineWidth = 3;
+    circlePath(ctx, 0, -86, 6);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(40,20,10,0.25)';
+    ctx.beginPath();
+    ctx.moveTo(-30, 0);
+    ctx.lineTo(-30, -48);
+    ctx.quadraticCurveTo(-30, -80, 0, -80);
+    ctx.quadraticCurveTo(30, -80, 30, -48);
+    ctx.lineTo(30, 0);
+    ctx.closePath();
+    ctx.fill();
+    // le bébé oiseau, sur son perchoir
+    ctx.strokeStyle = '#7a4a22';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-22, -20);
+    ctx.lineTo(22, -20);
+    ctx.stroke();
+    const sing = (t % 2.4) < 1.2;
+    babyBird(ctx, 0, -20, t, { noNest: true, chirp: sing && Math.floor(t * 6) % 2 === 0 });
+    if (sing) {
+      const u = (t % 1.2) / 1.2;
+      ctx.globalAlpha = 1 - u;
+      ctx.font = '700 16px Fredoka, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ffe9a0';
+      ctx.fillText(Math.floor(t / 2.4) % 2 ? '♫' : '♪', 14 + u * 18, -50 - u * 40);
+      ctx.globalAlpha = 1;
+    }
+    ctx.strokeStyle = '#e0b04a';
+    ctx.lineWidth = 2.5;
+    for (let i = 0; i <= 6; i++) {
+      const bx = -30 + i * 10;
+      const k = 1 - Math.pow(Math.abs(bx) / 30, 2);
+      ctx.beginPath();
+      ctx.moveTo(bx, 0);
+      ctx.lineTo(bx, -48 - 28 * Math.sqrt(Math.max(0, k)));
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.moveTo(-30, -48);
+    ctx.quadraticCurveTo(-30, -80, 0, -80);
+    ctx.quadraticCurveTo(30, -80, 30, -48);
+    ctx.stroke();
+    roundRectPath(ctx, -34, -4, 68, 8, 3);
+    paint(ctx, '#c9973a', '#5a3a12', 1.5);
+    ctx.restore();
+  }
+
   return {
+    steamJet, valve, machine, birdCage, gauge,
+    basaltKey, basaltDoor, partition, ember, NEZ, nezShape,
     grumpyCloud, cloudRain, SHAKE, shaking, shakeTilt, rockHog, pebbleBall, CREPE, crepeShape,
     icicle, steamPuffs, LUGE, lugeShape, redNose, grumpyPenguin, lavaRock,
+    mineCart, raft, lavaFish, golem, moleMiner, FEU, flames, feuFlame, feuOverlay, sulkCloud, sulking, tongue, wagonPhase, wagonTurn,
+    dazed, eyeStar,
     MALICE, MIMIC_DUR, CUBE_COLORS, COUGHS, SCRAMBLE_BACK, MALICE_SPOTS, spotPop, maliceRainbow, malice, maliceHead, heldBird,
     eyeMonster, rubik, ladybug, tiredFace, sweat, caramelGoo,
     passionFruit, caramel, caramelBlob, chip, chipsBag, star, starShape, candy, lollipop, ball, heart,
-    eclair, sparks, bocal, babyBird, lutinFace, flag, butterfly, mustacheRope, anchorRing, badge,
+    eclair, sparks, bocal, soapBubble, babyBird, lutinFace, flag, butterfly, mustacheRope, anchorRing, badge,
     bat, grumpyBird, gummyBear, candyEye, gem, GEMS, bigBird, birdNest,
     dandelion, dandelionStem, dandelionLeaves, dandelionFlower, dandelionSeed,
     snail, lilyPad, bunny, fish, slimeDrop, mole, moleHill, moleHole, firefly, glow, hedgehog, boar, squirrel, nest,

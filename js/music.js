@@ -738,6 +738,36 @@ const Music = (() => {
     return S.out({ drumV: 0.8 });
   }
 
+  // Stage de la Bulle de Savon : une barcarolle (la chanson des bateliers, qui berce comme une barque sur l'eau), lente et
+  // en rythme ternaire : on flotte comme une bulle. La mélodie à la boîte à musique (le célesta), la harpe qui monte et
+  // redescend en arpèges comme une vague, la contrebasse en pizzicati, et des accords tout doux (septièmes et neuvièmes,
+  // comme les reflets de toutes les couleurs sur une bulle). Le shaker murmure, et le wood-block fait « plop » de temps en
+  // temps, comme une bulle qui éclate. À la reprise, la flûte chante, avec le vibraphone en écho ; au refrain, le
+  // vibraphone prend la mélodie, et le glockenspiel scintille une octave plus haut.
+  function barcarolle() {
+    const S = new Song({
+      bpm: 92,
+      warp: swing(2 / 3),
+      chordMap: { C: 'Cmaj9', F: 'Fmaj7', G: 'G6', G7: 'G9', Ab: 'Abmaj7', Bb: 'Bb6', Db: 'Dbmaj7' },
+    });
+    const ROCK = [[[0, 0.45, 'a0'], [0.5, 0.45, 'a1'], [1, 0.45, 'a2'], [1.5, 0.45, 'a3'], [2, 0.45, 'a4'], [2.5, 0.45, 'a3'], [3, 0.45, 'a2'], [3.5, 0.45, 'a1']]];
+    const BASS = [[[0, 0.9, 'R'], [2, 0.9, 'F', 0.8]]];
+    const PAD = [[[0, 3.9, 'G']]];
+    const D = [[...rep(8, (i) => [i * 0.5, 'x', i % 2 ? 0.25 : 0.45]), [0, 'k', 0.3], [2, 'k', 0.2]], [...rep(8, (i) => [i * 0.5, 'x', i % 2 ? 0.25 : 0.45]), [0, 'k', 0.3], [3.5, 'w', 0.35]]];
+    const base = (p) => {
+      p.pattern('harp', 'harp', 0.07, ROCK, { low: 52 });
+      p.pattern('bass', 'pizz', 0.17, BASS);
+      p.pattern('pad', 'strings', 0.028, PAD, { low: 57 });
+      p.drums(D);
+    };
+    S.part(SECT.I, (p) => { p.melody('lead', 'celesta', 0.2); p.pattern('harp', 'harp', 0.07, ROCK, { low: 52 }); });
+    S.part(SECT.A, (p) => { p.melody('lead', 'celesta', 0.2); base(p); });
+    S.part(SECT.A, (p) => { p.melody('lead', 'flute', 0.12); p.melody('echo', 'vibes', 0.05, { delay: 0.5, top: true }); base(p); });
+    S.part(SECT.C2, (p) => { p.melody('lead', 'vibes', 0.13, { top: true }); p.melody('high', 'glock', 0.035, { oct: 1, top: true }); base(p); });
+    S.part(SECT.D, (p) => { p.melody('lead', 'celesta', 0.2); p.melody('low', 'flute', 0.06, { oct: -1, top: true }); base(p); });
+    return S.out({ drumV: 0.6 });
+  }
+
   // 5. Le Cœur du Volcan : marche épique en mineur, pédale d'orgue, timbales, cuivres et cordes.
   function volcano() {
     const S = new Song({ bpm: 128, mode: MINOR });
@@ -761,6 +791,130 @@ const Music = (() => {
     S.part(SECT.B, (p) => { p.melody('lead', 'brass', 0.24); base(p, ROOTS); p.drums(MARCH, { crash: true, fill: ROLL }); });
     S.part(SECT.C2, (p) => { p.melody('lead', 'brass', 0.24); p.melody('low', 'organ', 0.06, { oct: -1, top: true }); base(p, ROOTS); p.drums(MARCH, { crash: true, fill: ROLL }); });
     return S.out({ drumV: 0.5 });
+  }
+
+  // 5-2. La Mine d'Obsidienne : la marche du Cœur du Volcan devient une chanson de mineurs, plus lente : la mélodie au
+  // marimba (comme des pioches sur la pierre), le tuba une octave plus bas, la contrebasse en pizzicati sur les temps,
+  // des coups d'enclume (le bloc) sur 2 et 4, et l'orgue tout doucement en pédale. Au refrain, les cuivres reprennent la
+  // mélodie, avec le glockenspiel en écho (les éclats d'obsidienne qui brillent).
+  function volcanoMine() {
+    const S = new Song({ bpm: 112, mode: MINOR });
+    const PEDAL = [[[0, 3.95, 'P']]];
+    const STEPS = [[[0, 0.45, 'R'], [1, 0.45, '5L'], [2, 0.45, 'R'], [3, 0.45, '5L']]];
+    const D = [[[0, 'k', 0.6], [2, 'k', 0.45], [1, 'b', 0.75], [3, 'b', 0.75], [1.5, 'h', 0.25], [3.5, 'h', 0.25]]];
+    const FILL = [[0, 'k'], [1, 'b', 0.7], [1.5, 'b', 0.6], [2, 't', 0.8], [2.5, 't', 0.9], [3, 'b', 0.8], [3.5, 'b']];
+    const base = (p) => {
+      p.pattern('bass', 'pizz', 0.2, STEPS);
+      p.pattern('pedal', 'organ', 0.04, PEDAL, { bassOct: 2 });
+      p.drums(D, { fill: FILL });
+    };
+    const echo = (p) => p.melody('echo', 'glock', 0.04, { delay: 0.5, oct: 1, top: true });
+    S.part(SECT.I, (p) => { p.melody('lead', 'marimba', 0.22); base(p); });
+    S.part(SECT.A, (p) => { p.melody('lead', 'marimba', 0.22); p.melody('low', 'tuba', 0.12, { oct: -1, top: true }); base(p); });
+    S.part(SECT.A, (p) => { p.melody('lead', 'marimba', 0.22); p.melody('low', 'tuba', 0.12, { oct: -1, top: true }); echo(p); base(p); });
+    S.part(SECT.B, (p) => { p.melody('lead', 'brass', 0.17); echo(p); base(p); });
+    S.part(SECT.C2, (p) => { p.melody('lead', 'marimba', 0.22); p.melody('oct', 'brass', 0.1, { oct: -1, top: true }); base(p); });
+    return S.out({ drumV: 0.6 });
+  }
+
+  // 5-3. Le Piano de Basalte : la marche du Cœur du Volcan passe en majeur et devient un morceau de piano. Tout y est
+  // en do majeur, comme les notes des touches de basalte (quand Malice saute dessus, elles chantent toujours juste
+  // par-dessus) : les accords de la♭ et de si♭ du thème deviennent fa et sol, et les notes de la mélodie qui n'étaient
+  // pas en do majeur (mi♭, la♭, si♭, ré♭, fa♯) remontent d'un demi-ton. La mélodie au piano, la main gauche qui monte et
+  // redescend en arpèges (comme les touches qui font la vague), le célesta en écho ; au refrain, le glockenspiel monte
+  // en arpège à chaque mesure, et les timbales grondent tout doucement.
+  function volcanoPiano() {
+    const S = new Song({ bpm: 116, chordMap: { Ab: 'F', Bb: 'G' }, mode: { 1: 2, 3: 4, 6: 7, 8: 9, 10: 11 } });
+    const WAVE = [[[0, 0.45, 'a0'], [0.5, 0.45, 'a1'], [1, 0.45, 'a2'], [1.5, 0.45, 'a3'], [2, 0.45, 'a4'], [2.5, 0.45, 'a3'], [3, 0.45, 'a2'], [3.5, 0.45, 'a1']]];
+    const BASS = [[[0, 1.9, 'R'], [2, 1.9, '5L']]];
+    const SCALE = [rep(8, (i) => [i * 0.5, 0.4, 'a' + i, 0.6 + i * 0.05])];
+    const D = [[[0, 'k', 0.45], [2, 'k', 0.35], [1, 'h', 0.2], [3, 'h', 0.25], [3.5, 'h', 0.15]]];
+    const ROLL = rep(8, (i) => [i * 0.5, 'm', 0.3 + i * 0.06]);
+    const base = (p) => {
+      p.pattern('lh', 'piano', 0.07, WAVE, { low: 48 });
+      p.pattern('bass', 'upright', 0.1, BASS);
+      p.drums(D, { fill: ROLL });
+    };
+    S.part(SECT.I, (p) => { p.melody('lead', 'piano', 0.2); p.pattern('lh', 'piano', 0.07, WAVE, { low: 48 }); });
+    S.part(SECT.A, (p) => { p.melody('lead', 'piano', 0.2); base(p); });
+    S.part(SECT.A, (p) => { p.melody('lead', 'piano', 0.2); p.melody('echo', 'celesta', 0.05, { delay: 0.5, oct: 1, top: true }); base(p); });
+    S.part(SECT.B, (p) => { p.melody('lead', 'piano', 0.2); p.pattern('scale', 'glock', 0.035, SCALE, { low: 72 }); base(p); });
+    S.part(SECT.C2, (p) => { p.melody('lead', 'piano', 0.2, { top: true }); p.melody('low', 'celesta', 0.05, { oct: -1, top: true }); base(p); });
+    return S.out({ drumV: 0.5 });
+  }
+
+  // 5-4. La Chambre du Magma : la marche du Cœur du Volcan, tout au fond, au rythme des machines à vapeur du professeur.
+  // Un peu plus lente et plus lourde : le tuba et la contrebasse font « tchou-tchou » en croches (les pistons), le
+  // charleston siffle et souffle comme la vapeur (et la cymbale qui s'ouvre, pschhh, à chaque fin de mesure), l'orgue
+  // tient la pédale de la grande chambre. La mélodie aux cuivres, l'accordéon (un harmonium un peu poussif, comme une
+  // vieille machine) une octave plus bas ; au refrain, le glockenspiel tinte en écho comme les manomètres, et les
+  // timbales grondent à chaque reprise.
+  function volcanoMagma() {
+    const S = new Song({ bpm: 118, mode: MINOR });
+    const PEDAL = [[[0, 3.95, 'P']]];
+    const PISTON = [rep(8, (i) => [i * 0.5, 0.3, i % 2 ? '5L' : 'R', i % 2 ? 0.7 : 1])];
+    const D = [[[0, 'k', 0.6], [2, 'k', 0.5], [1, 's', 0.5], [3, 's', 0.55], ...rep(8, (i) => [i * 0.5 + 0.25, 'h', 0.22 + (i % 2) * 0.08]), [3.5, 'o', 0.35]]];
+    const ROLL = [...rep(8, (i) => [i * 0.5, 'm', 0.3 + i * 0.06]), [3.5, 'o', 0.5]];
+    const base = (p) => {
+      p.pattern('piston', 'tuba', 0.13, PISTON);
+      p.pattern('pedal', 'organ', 0.05, PEDAL, { bassOct: 2 });
+      p.drums(D, { fill: ROLL });
+    };
+    S.part(SECT.I, (p) => { p.melody('lead', 'brass', 0.2); p.pattern('pedal', 'organ', 0.06, PEDAL, { bassOct: 2 }); p.drums([ROLL], { crash: 0.6 }); });
+    S.part(SECT.A, (p) => { p.melody('lead', 'brass', 0.2); base(p); });
+    S.part(SECT.A, (p) => { p.melody('lead', 'brass', 0.2); p.melody('low', 'accordion', 0.06, { oct: -1, top: true }); base(p); });
+    S.part(SECT.B, (p) => { p.melody('lead', 'brass', 0.2); p.melody('echo', 'glock', 0.04, { delay: 0.5, oct: 1, top: true }); base(p); });
+    S.part(SECT.C2, (p) => { p.melody('lead', 'brass', 0.2, { top: true }); p.melody('low', 'accordion', 0.06, { oct: -1, top: true }); base(p); p.drums([[[0, 'm', 0.5]]], { crash: 0.5 }); });
+    return S.out({ drumV: 0.55 });
+  }
+
+  // 5-4. Le combat contre le Professeur Fumerolle : la marche du Cœur du Volcan devient une machine à vapeur qui
+  // s'emballe. Plus rapide, en ré mineur, en rythme « tchouf-tchouf » de locomotive (les croches pointées) : la mélodie au
+  // calliope (l'orgue à vapeur des fêtes foraines, son instrument !), le tuba qui fait les pistons sur chaque temps, le
+  // wood-block qui fait tic-tac comme ses engrenages, le charleston qui souffle comme la vapeur et la cymbale ouverte
+  // (pschhh) à la fin de chaque mesure. Au refrain, les cuivres reprennent la mélodie avec le calliope une octave plus
+  // haut ; à la fin, le glockenspiel joue en écho, comme les manomètres qui tintent.
+  function bossFumerolle() {
+    const S = new Song({ bpm: 152, warp: swing(0.75), mode: MINOR, key: 2 });
+    const PISTON = [rep(4, (b) => [[b, 0.3, 'R'], [b + 0.5, 0.2, '5L', 0.7]]).flat()];
+    const CHUG = [rep(4, (b) => [[b + 0.5, 0.22, 'C', 0.8]]).flat()];
+    const D = [[[0, 'k', 0.7], [2, 'k', 0.6], [1, 's', 0.5], [3, 's', 0.55], ...rep(8, (i) => [i * 0.5 + 0.25, 'h', 0.2 + (i % 2) * 0.1]), ...rep(4, (i) => [i, 'w', 0.5]), [3.5, 'o', 0.4]]];
+    const FILL = [[0, 'k'], [1, 'w'], [1.5, 'w'], [2, 'm', 0.6], [2.5, 'm', 0.7], [3, 'm', 0.8], [3.5, 'o', 0.6]];
+    const base = (p) => {
+      p.pattern('piston', 'tuba', 0.17, PISTON);
+      p.pattern('chug', 'accordion', 0.035, CHUG, { low: 57 });
+    };
+    S.part(SECT.I, (p) => { p.melody('lead', 'calliope', 0.09, { gate: 0.75 }); p.pattern('piston', 'tuba', 0.17, PISTON); p.drums(D, { crash: 0.5 }); });
+    S.part(SECT.A, (p) => { p.melody('lead', 'calliope', 0.09, { gate: 0.75 }); base(p); p.drums(D); });
+    S.part(SECT.A, (p) => { p.melody('lead', 'calliope', 0.09, { gate: 0.75 }); p.melody('low', 'tuba', 0.08, { oct: -1, top: true }); base(p); p.drums(D, { fill: FILL }); });
+    S.part(SECT.B, (p) => { p.melody('lead', 'brass', 0.17); p.melody('high', 'calliope', 0.05, { oct: 1, top: true, gate: 0.7 }); base(p); p.drums(D, { crash: 0.5 }); });
+    S.part(SECT.D, (p) => { p.melody('lead', 'calliope', 0.09, { gate: 0.75 }); p.melody('echo', 'glock', 0.045, { delay: 0.5, oct: 1, top: true }); base(p); p.drums(D, { fill: FILL }); });
+    return S.out({ drumV: 0.6 });
+  }
+
+  // La grande fête, au bout du 5-4 (le bébé oiseau est sauvé !) : tous les amis de Malice sont là, et chacun a amené
+  // son instrument. Une samba joyeuse en fa majeur, avec les claquements de mains, le shaker et le wood-block : la
+  // fanfare de cuivres pour commencer, puis le steel drum de la Prairie (l'Épouvantail), l'accordéon de la Forêt (Pépé
+  // Chêne), la flûte du vent (Bourrasque), les oiseaux qui sifflent (Maman Aigle et les aiglons) et le calliope du
+  // professeur, avec le glockenspiel qui scintille comme les confettis.
+  function fete() {
+    const S = new Song({ bpm: 156, key: 5 });
+    const BASS = [[[0, 0.7, 'R'], [1.5, 0.4, 'F', 0.8], [2, 0.7, 'O'], [3.5, 0.4, 'F', 0.8]]];
+    const STRUM = [[[0.5, 0.25, 'C', 0.8], [1, 0.25, 'C', 0.6], [1.5, 0.25, 'C'], [2.5, 0.25, 'C', 0.8], [3, 0.25, 'C', 0.6], [3.5, 0.25, 'C']]];
+    const D = [[[0, 'k', 0.7], [2, 'k', 0.6], [1, 'p', 0.6], [3, 'p', 0.6], ...rep(8, (i) => [i * 0.5, 'x', i % 2 ? 0.35 : 0.6]), [0.75, 'w', 0.5], [2.25, 'w', 0.5], [3.5, 'w', 0.6]]];
+    const FILL = [[0, 'k'], [1, 'p'], [1.5, 'p', 0.8], [2, 's', 0.6], [2.5, 's', 0.7], [3, 's', 0.8], [3.5, 's']];
+    const base = (p) => {
+      p.pattern('bass', 'pizz', 0.2, BASS);
+      p.pattern('strum', 'guitar', 0.04, STRUM, { low: 57 });
+    };
+    const birds = (p) => p.melody('birds', 'whistle', 0.04, { oct: 1, top: true, delay: 1, gate: 0.6 });
+    S.part(SECT.I, (p) => { p.melody('lead', 'brass', 0.2); base(p); p.drums(D, { crash: true }); });
+    S.part(SECT.A, (p) => { p.melody('lead', 'steel', 0.12); base(p); p.drums(D); });
+    S.part(SECT.A, (p) => { p.melody('lead', 'accordion', 0.12); p.melody('glock', 'glock', 0.045, { oct: 1, top: true }); base(p); p.drums(D, { fill: FILL }); });
+    S.part(SECT.C, (p) => { p.melody('lead', 'flute', 0.13); birds(p); base(p); p.drums(D, { crash: 0.6 }); });
+    S.part(SECT.D, (p) => { p.melody('lead', 'calliope', 0.08, { gate: 0.75 }); p.melody('glock', 'glock', 0.045, { oct: 1, top: true }); birds(p); base(p); p.drums(D, { fill: FILL }); });
+    S.part(SECT.D, (p) => { p.melody('lead', 'brass', 0.2); p.melody('high', 'steel', 0.06, { oct: 1, top: true }); birds(p); base(p); p.drums(D, { crash: true, fill: FILL }); });
+    return S.out({ drumV: 0.75 });
   }
 
   // Victoire : grande marche triomphale, un ton plus haut (ré majeur), avec la vraie fin du morceau.
@@ -941,6 +1095,12 @@ const Music = (() => {
     'boss-aigle': bossEagle(),
     'badge-grappin': swingJazz(),
     volcano: volcano(),
+    'volcano-mine': volcanoMine(),
+    'volcano-piano': volcanoPiano(),
+    'volcano-magma': volcanoMagma(),
+    'boss-fumerolle': bossFumerolle(),
+    'badge-bulle': barcarolle(),
+    fete: fete(),
     victory: victory(),
     cave: cave(),
     sky: sky(),

@@ -33,6 +33,9 @@
 // s'annonce avant qu'il grésille (le petit nuage, les étincelles, le bourdonnement : on a le temps d'en descendre) ;
 // rodZap : combien de temps il grésille (secondes). Toujours au même rythme : on peut le guetter.
 // vineReach : à combien de pixels du milieu de Malice on attrape une liane (le Vieux Chêne).
+// bulleTime : combien de temps dure la Bulle de Savon (secondes) ; bulleWarn : combien de temps elle tremble avant
+// d'éclater ; bulleLava : pendant combien de temps, après une bulle éclatée, la lave fait rebondir Malice (et ce rebond
+// retrempe son bâton à bulles : elle peut en refaire une tout de suite) ; 0 : jamais.
 // bossK : la vitesse des boss (et de leurs attaques) ; plus petit, ils sont plus lents et attendent plus longtemps.
 // acornHits : combien de gros glands il faut renvoyer sur le nez de Pépé Chêne pour le battre (la dernière manche).
 // Bourrasque (le boss de la Vallée des Orages) : gustHops : combien de fois il faut lui sauter sur la tête (la première
@@ -52,6 +55,37 @@
 // plus] (secondes, voir World.updateVolcano) ; lavaStones : combien de pierres à chaque fois ; lavaWarn : combien de
 // temps l'ombre d'une pierre grandit par terre avant qu'elle y tombe (c'est l'annonce : plus longue, on a plus de temps
 // pour s'écarter ; les pierres visent toujours autour de l'endroit où est Malice quand le volcan gronde).
+// La Mine d'Obsidienne : fishRest : combien de temps un poisson de lave reste sous la lave entre deux sauts [au moins, au
+// plus] ; fishWarn : combien de temps ses bulles montent avant qu'il saute (c'est l'annonce). Toujours au même rythme,
+// quoi que fasse Malice : plus long en Bébé, on a seulement plus de temps pour passer. golemHear : à combien de cases un
+// golem d'obsidienne entend Malice qui court (plus près en Bébé) ; golemLoud : à partir de quelle vitesse il l'entend
+// (en Bébé, il a le sommeil lourd : la course ne le réveille pas, seulement une roulade, un wagonnet, un grand saut) ; golemWarn : le temps qu'il met à se lever (il ne fait
+// pas encore mal : on a le temps de s'éloigner) ; golemSpeed : sa vitesse ; golemNap : au bout de combien de temps il se
+// rendort. minerSee, minerWarn, minerRush : à combien de cases une taupe mineuse voit Malice devant elle, combien de
+// temps sa lampe clignote avant qu'elle fonce, et sa vitesse : comme le pingouin grincheux, en Bébé elle voit Malice de
+// plus loin et ne clignote pas beaucoup plus longtemps (quand Malice marche vers elle, elle fonce alors qu'elle est
+// encore loin), et elle fonce moins vite. raftSink : la vitesse où un radeau de pierre s'enfonce dans la lave, quand
+// Malice est dessus (pixels par seconde : en Bébé, elle peut y rester 4 secondes ; en Difficile, 2). cartToss : au bout
+// des rails qui donnent sur le vide, le butoir lance Malice par-dessus, comme si elle avait sauté (seulement en Bébé ;
+// ailleurs, il faut sauter soi-même, sur les traverses jaunes ; sinon, le wagonnet s'arrête et revient à sa gare).
+// cartEarly : un saut appuyé jusqu'à cartEarly secondes avant les traverses jaunes est gardé pour elles (plus tôt, elle
+// se tient : « Pas encore ! » ; en Bébé, toujours gardé) ; cartLate : juste après le butoir, un saut part encore avec
+// l'élan du wagonnet (voir CART).
+// Le Piano de Basalte : emberSee : à combien de cases une braise qui sautille voit Malice devant elle, sur son sol (elle
+// fait alors son grand saut sur elle) ; emberWarn : combien de temps elle se ramasse en grésillant avant (c'est
+// l'annonce) ; emberCool : combien de temps elle reste refroidie (toute grise : elle ne brûle pas, et on lui saute
+// dessus) après son grand saut (un peu moins après ses petits bonds) ; emberHops : combien de petits bonds elle fait
+// avant de souffler (refroidie) ; emberStomp : on peut lui sauter dessus même toute chaude (sauf pendant son grand
+// saut : en Bébé). keyUp : combien de temps une touche de basalte qu'une note a fait monter (« monte »,
+// « écho ») attend tout en haut, après que Malice en est descendue, avant de redescendre ; keyWait : le « Ding ! »
+// avant qu'elle monte (on a le temps de sauter dessus) ; keyTempo : les touches qui font la vague vont plus ou moins
+// lentement (le même chemin, mais un aller-retour dure keyTempo fois plus longtemps : plus lent, on a plus de temps pour
+// sauter) ; chordT : combien de temps une touche d'un accord reste allumée après qu'on l'a jouée (les trois allumées
+// ensemble : l'accord sonne).
+// La Chambre du Magma : steamTempo : les tuyaux de vapeur du professeur vont plus ou moins lentement (tout leur rythme
+// dure steamTempo fois plus longtemps : ils soufflent plus longtemps, s'arrêtent plus longtemps, et l'annonce dure plus
+// longtemps : plus lent, c'est toujours plus facile) ; steamSafe : la lave sous un tuyau du plafond ne brûle pas, Malice
+// rebondit dessus (comme avec l'étoile) : une enfant qui saute pendant qu'il souffle n'y laisse pas une vie.
 // Maman Aigle (le boss des Pentes du Volcan, voir js/boss/aigle.js) : aigleEggs : combien d'œufs roulent hors du nid
 // (la première manche ; au plus 3, le nid n'en a que trois) ; aigleHops : combien de fois il faut lui sauter sur le dos
 // (la deuxième) ; aigleTwigs : combien de brindilles le vent emporte du nid (la troisième) ; aigleBits : en combien de
@@ -64,6 +98,23 @@
 // essoufflée par terre (la deuxième manche ; divisé par bossK) ; aigleLand : à combien de cases de Malice elle se pose,
 // au moins ; aigleRest : sa seule attaque entre deux pauses ('dive' : un piqué ; 'swoop' : un rase-mottes) ; aigleGap :
 // le temps entre deux attaques (divisé par bossK). Avec aigleReturn, la 3e manche a aussi un piqué après le rase-mottes.
+// Le Professeur Fumerolle (le boss du Cœur du Volcan, voir js/boss/fumerolle.js) : fumeCaramel : combien de caramels il
+// faut lui lancer dans le tuyau (la première manche) ; fumeAir : l'air à jouer sur les touches de l'île (la deuxième :
+// « Au clair de la lune », plus ou moins long) ; fumeRobots : combien de robots à pistons ; fumeRobotSpeed : leur vitesse
+// (pixels par seconde) ; fumeDance : combien de temps ils dansent à chaque note juste (ils ne font pas mal en dansant) ;
+// fumeDanceAll : toutes les notes les font danser, même fausses ou rejouées sur place (une aide ; mais un robot qui vient
+// de danser pour une note qui n'est pas la bonne ne redanse pour une autre qu'après fumeDanceCool secondes de marche :
+// sauter sur place ne protège pas de tout) ; sans, seules les notes justes de l'air les font danser ;
+// fumeCrans : combien de fois il faut tirer la poignée de la cage pour qu'elle se pose sur l'île (la dernière) ;
+// fumeRelache : après chaque cran (sauf le dernier), il tire sa chaîne : la poignée remonte hors d'atteinte pendant
+// fumeRelache secondes, et sa chaudière crache aussitôt une volée de suie (0 : jamais) ;
+// fumeLook : combien de temps il reste en bas à regarder Malice (en Bébé, jusqu'à ce qu'il ait du caramel dans le
+// tuyau) ; fumeGap : le temps entre deux attaques (divisé par bossK) ; fumeLavaSafe : pendant le combat, la lave de
+// l'arène fait rebondir Malice (comme avec l'étoile). Bébé en a toujours le moins, et le plus de temps.
+// Ses renforts, tous annoncés : fumeAlarm : il souffle sa douche dès qu'on ramasse son caramel ; fumeDouble : sa douche
+// recommence aussitôt, là où est Malice ; fumeSuie2 : sa chaudière crache deux boules de suie à la fois (la dernière
+// manche) ; fumeDrop : un coup fait s'envoler les dernières notes jouées (la deuxième) ou remonter la cage d'un cran (la
+// dernière).
 const DIFFS = {
   bebe: {
     name: 'Bébé', lives: Infinity, eyeChase: 90, cubeFuse: 2.5, shootMin: 3.6, shootMax: 5,
@@ -79,10 +130,15 @@ const DIFFS = {
     rockSee: 10, rockWarn: 0.55, rockSpeed: 140, rockDizzy: 4,
     penSee: 10.5, penWarn: 0.7, penSpeed: 260, penRest: 2.6, icicleWarn: 0.65,
     lavaEvery: [7.5, 9.5], lavaStones: 1, lavaWarn: 1.7,
-    vineReach: 46,
+    fishRest: [3.4, 4.4], fishWarn: 1.3, golemHear: 2.5, golemLoud: 490, golemWarn: 1.3, golemSpeed: 55, golemNap: 2.5,
+    minerSee: 9, minerWarn: 0.7, minerRush: 170, raftSink: 4, cartToss: true, cartEarly: Infinity, cartLate: 0.3,
+    emberSee: 3, emberWarn: 1.2, emberCool: 2.8, emberHops: 2, emberStomp: true, keyUp: 9, keyWait: 1, keyTempo: 1.35, steamTempo: 1.3, steamSafe: true, chordT: 6,
+    vineReach: 46, bulleTime: 6.5, bulleWarn: 1.8, bulleLava: 1.5,
     gustHops: 2, gustTickles: 2, gustBells: Infinity,
     aigleEggs: 2, aigleHops: 1, aigleTwigs: 3, aigleBits: 2,
     aigleEggDive: false, aigleDouble: false, aigleReturn: false, aigleDrop: false, aigleTire: 4.5, aigleLand: 3.6, aigleRest: 'dive', aigleGap: 1.5,
+    fumeCaramel: 1, fumeAir: 'do ré mi', fumeRobots: 1, fumeRobotSpeed: 55, fumeDance: 2.4, fumeDanceAll: true, fumeDanceCool: 1.1, fumeCrans: 1, fumeRelache: 0, fumeLook: 6, fumeGap: 1.6, fumeLavaSafe: true,
+    fumeAlarm: false, fumeDouble: false, fumeSuie2: false, fumeDrop: false,
   },
   gentil: {
     name: 'Gentil', lives: Infinity, eyeChase: 135, cubeFuse: 1.55, shootMin: 2.2, shootMax: 3.2,
@@ -98,10 +154,15 @@ const DIFFS = {
     rockSee: 8.5, rockWarn: 0.55, rockSpeed: 165, rockDizzy: 3.2,
     penSee: 9.5, penWarn: 0.65, penSpeed: 350, penRest: 2, icicleWarn: 0.55,
     lavaEvery: [5.5, 7], lavaStones: 2, lavaWarn: 1.4,
-    vineReach: 40,
+    fishRest: [2.6, 3.4], fishWarn: 1.0, golemHear: 3.5, golemLoud: 330, golemWarn: 1.0, golemSpeed: 75, golemNap: 3.5,
+    minerSee: 8, minerWarn: 0.6, minerRush: 230, raftSink: 5.5, cartToss: false, cartEarly: 0.45, cartLate: 0.3,
+    emberSee: 4, emberWarn: 0.9, emberCool: 2, emberHops: 3, keyUp: 7, keyWait: 0.8, keyTempo: 1.15, steamTempo: 1.15, steamSafe: false, chordT: 4.5,
+    vineReach: 40, bulleTime: 4.2, bulleWarn: 1.3, bulleLava: 0,
     gustHops: 3, gustTickles: 4, gustBells: 11,
     aigleEggs: 2, aigleHops: 2, aigleTwigs: 4, aigleBits: 3,
     aigleEggDive: true, aigleDouble: false, aigleReturn: false, aigleDrop: false, aigleTire: 4.5, aigleLand: 3.6, aigleRest: 'dive', aigleGap: 1.5,
+    fumeCaramel: 2, fumeAir: 'do do do ré mi ré', fumeRobots: 2, fumeRobotSpeed: 72, fumeDance: 1.6, fumeDanceAll: true, fumeDanceCool: 1.6, fumeCrans: 2, fumeRelache: 1.6, fumeLook: 4.5, fumeGap: 1.5, fumeLavaSafe: false,
+    fumeAlarm: true, fumeDouble: false, fumeSuie2: false, fumeDrop: false,
   },
   classique: {
     name: 'Classique', lives: 3, eyeChase: 155, cubeFuse: 1.3, shootMin: 1.7, shootMax: 2.6,
@@ -117,10 +178,15 @@ const DIFFS = {
     rockSee: 7.5, rockWarn: 0.55, rockSpeed: 185, rockDizzy: 2.6,
     penSee: 8.5, penWarn: 0.6, penSpeed: 400, penRest: 1.6, icicleWarn: 0.5,
     lavaEvery: [4.2, 5.5], lavaStones: 2, lavaWarn: 1.2,
-    vineReach: 36,
+    fishRest: [1.6, 2.2], fishWarn: 0.85, golemHear: 4, golemLoud: 330, golemWarn: 0.8, golemSpeed: 90, golemNap: 4.5,
+    minerSee: 7.5, minerWarn: 0.55, minerRush: 270, raftSink: 7.5, cartToss: false, cartEarly: 0.3, cartLate: 0.15,
+    emberSee: 4.5, emberWarn: 0.7, emberCool: 1.4, emberHops: 5, keyUp: 5.5, keyWait: 0.6, keyTempo: 1, steamTempo: 1, steamSafe: false, chordT: 3.2,
+    vineReach: 36, bulleTime: 3.6, bulleWarn: 1.1, bulleLava: 0,
     gustHops: 4, gustTickles: 5, gustBells: 8,
     aigleEggs: 3, aigleHops: 2, aigleTwigs: 5, aigleBits: 4,
     aigleEggDive: true, aigleDouble: true, aigleReturn: true, aigleDrop: true, aigleTire: 3.4, aigleLand: 3.6, aigleRest: 'dive', aigleGap: 1,
+    fumeCaramel: 3, fumeAir: 'do do do ré mi ré do mi ré ré do', fumeRobots: 2, fumeRobotSpeed: 88, fumeDance: 1.3, fumeDanceAll: false, fumeDanceCool: 0, fumeCrans: 3, fumeRelache: 2.5, fumeLook: 3.6, fumeGap: 1.1, fumeLavaSafe: false,
+    fumeAlarm: true, fumeDouble: true, fumeSuie2: true, fumeDrop: true,
   },
   difficile: {
     name: 'Difficile', lives: 3, eyeChase: 175, cubeFuse: 1.1, shootMin: 1.4, shootMax: 2.1,
@@ -136,10 +202,15 @@ const DIFFS = {
     rockSee: 6.5, rockWarn: 0.45, rockSpeed: 200, rockDizzy: 2.2,
     penSee: 8, penWarn: 0.55, penSpeed: 440, penRest: 1.3, icicleWarn: 0.45,
     lavaEvery: [3.4, 4.4], lavaStones: 3, lavaWarn: 1.05,
-    vineReach: 34,
+    fishRest: [1.3, 1.8], fishWarn: 0.7, golemHear: 4.5, golemLoud: 330, golemWarn: 0.65, golemSpeed: 105, golemNap: 5.5,
+    minerSee: 7, minerWarn: 0.5, minerRush: 300, raftSink: 8, cartToss: false, cartEarly: 0.2, cartLate: 0.1,
+    emberSee: 5, emberWarn: 0.55, emberCool: 1.1, emberHops: 6, keyUp: 4.5, keyWait: 0.5, keyTempo: 0.85, steamTempo: 0.85, steamSafe: false, chordT: 2.6,
+    vineReach: 34, bulleTime: 3.2, bulleWarn: 1.0, bulleLava: 0,
     gustHops: 5, gustTickles: 6, gustBells: 6,
     aigleEggs: 3, aigleHops: 3, aigleTwigs: 6, aigleBits: 6,
     aigleEggDive: true, aigleDouble: true, aigleReturn: true, aigleDrop: true, aigleTire: 3.4, aigleLand: 5, aigleRest: 'swoop', aigleGap: 0.9,
+    fumeCaramel: 4, fumeAir: 'do do do ré mi ré do mi ré ré do', fumeRobots: 3, fumeRobotSpeed: 100, fumeDance: 1.1, fumeDanceAll: false, fumeDanceCool: 0, fumeCrans: 4, fumeRelache: 3, fumeLook: 3, fumeGap: 0.95, fumeLavaSafe: false,
+    fumeAlarm: true, fumeDouble: true, fumeSuie2: true, fumeDrop: true,
   },
 };
 
@@ -206,6 +277,9 @@ const BADGE_INFO = {
   // partout : une fois gagné, le badge sert aussi dans les niveaux d'avant son stage (voir hasBadge) : le bocal
   // attrape les éclairs de tous les orages, ceux de la Vallée compris, quand on y rejoue
   bocal: { name: 'Bocal à éclairs', desc: 'Attrape les éclairs au chocolat, et relance-les avec {BOCAL} !', partout: true },
+  // (la bulle de savon, elle, ne sert qu'après son stage, comme le Super Saut et la Moustache-Grappin : dans les niveaux
+  // d'avant, elle ferait passer par-dessus les wagonnets, les radeaux et la lave du Cœur du Volcan, et les combats)
+  bulle: { name: 'Bulle de Savon', desc: 'Avec {BULLE}, enferme-toi dans une bulle et flotte, même au-dessus de la lave !' },
 };
 // Le plus d'éclairs au chocolat que tient le bocal (badge Bocal à éclairs).
 const BOCAL_MAX = 3;
@@ -239,6 +313,9 @@ const Game = {
   caughtEyes: new Set(),
   // les boss qu'on a déjà réveillés dans ce niveau (on revient après avoir perdu une vie : son réveil est plus court)
   bossSeen: new Set(),
+  // les vannes de la Chambre du Magma déjà tournées dans cette partie du niveau (« colonne,rangée ») : elles le restent
+  // quand Malice repart d'un drapeau (on oublie tout en recommençant le niveau)
+  turnedValves: new Set(),
   isTouch: false,
   diffKey: 'gentil',
   diff: DIFFS.gentil,
@@ -337,9 +414,9 @@ const Game = {
 
     // Raccourcis pour tester : ?niveau=1-2 lance le niveau 2 du monde 1, ?niveau=3 le 1er niveau
     // du monde 3 (c'est aussi l'ancien niveau 3), ?stage=N le N-ième stage d'entraînement sur le chemin
-    // (1 la Roulade, 2 le Super Saut, 3 le Bocal à éclairs, 4 la Moustache-Grappin : un stage ajouté plus tôt
-    // sur le chemin décale les numéros ; par son nom, ça ne change jamais : ?stage=roulade, ?stage=saut,
-    // ?stage=bocal, ?stage=grappin), ?perso=licorne joue avec la licorne.
+    // (1 la Roulade, 2 le Super Saut, 3 le Bocal à éclairs, 4 la Moustache-Grappin, 5 la Bulle de Savon : un stage
+    // ajouté plus tôt sur le chemin décale les numéros ; par son nom, ça ne change jamais : ?stage=roulade, ?stage=saut,
+    // ?stage=bocal, ?stage=grappin, ?stage=bulle), ?perso=licorne joue avec la licorne.
     const params = new URLSearchParams(location.search);
     if (params.get('personnages') === 'tous') this.roster = HEROES.map((h) => h.id);
     const perso = params.get('perso');
@@ -497,7 +574,7 @@ const Game = {
       case 'back': this.toTitle(); break;
       case 'diff': this.pickDifficulty(data.diff); break;
       case 'resume': this.resume(); break;
-      case 'restart': this.checkpoint = -1; this.lives = Math.max(this.lives, 1); this.bossSeen.clear(); this.enterIntro(); break;
+      case 'restart': this.checkpoint = -1; this.lives = Math.max(this.lives, 1); this.bossSeen.clear(); this.turnedValves.clear(); this.enterIntro(); break;
       case 'map': this.showMap({ at: this.levelIndex }); break;
       case 'menu': this.toTitle(); break;
       case 'retry': this.retry(); break;
@@ -759,6 +836,7 @@ const Game = {
     this.checkpoint = -1;
     this.caughtEyes.clear();
     this.bossSeen.clear();
+    this.turnedValves.clear();
     this.enterIntro();
   },
 
@@ -908,9 +986,10 @@ const Game = {
     if (this.victoryKind === 'family') {
       Sound.playMusic('family');
     } else {
-      p.holding = (ctx) => Art.heldBird(ctx, w.t);
+      // (au bout du 5-4, il est déjà sur sa casquette, et c'est la musique de la fête : voir le Professeur Fumerolle)
+      if (!p.hatBird) p.holding = (ctx) => Art.heldBird(ctx, w.t);
       Sound.sfx.chirp();
-      Sound.playMusic('victory');
+      Sound.playMusic((w.boss && w.boss.outroSong) || 'victory');
       // maintenant, il faut le ramener chez lui : le retour à la maison s'ouvre
       // (si ce n'était pas le dernier niveau du monde, c'est d'abord le niveau d'après)
       const clouds = !this.save.rescued;
@@ -955,6 +1034,8 @@ const Game = {
   levelMusic() {
     const w = this.world;
     if (w && w.boss && w.boss.fighting) return w.boss.song;
+    // (pendant sa fin, un boss peut avoir sa propre musique : outroSong, comme la fête du Professeur Fumerolle)
+    if (w && w.boss && w.boss.outroSong) return w.boss.outroSong;
     // (au début de sa fin, un boss peut vouloir le silence : quiet, comme Maman Aigle avant que ses œufs éclosent)
     if (w && w.boss && w.boss.quiet) return null;
     return levelSong(LEVELS[this.levelIndex]);
@@ -1226,9 +1307,18 @@ const Game = {
     ctx.fillStyle = 'rgba(0,0,0,0.25)';
     ellipsePath(ctx, 165, 478, 50 - hop, 10);
     ctx.fill();
+    // (sauvé au bout du 5-4, le bébé oiseau est sur sa casquette ; sinon, dans ses bras)
+    const cap = this.world && this.world.player.hatBird;
     Heroes.draw(ctx, this.hero, 165, 476 - hop, {
-      pose: 'hold', t, facing: 1, scale: 2.7, view: '3q',
-      holding: (c) => Art.heldBird(c, t, { chirp: Math.floor(t * 3) % 2 === 0 }),
+      pose: cap ? 'win' : 'hold', t, facing: 1, scale: 2.7, view: '3q',
+      holding: cap ? null : (c) => Art.heldBird(c, t, { chirp: Math.floor(t * 3) % 2 === 0 }),
+      onHead: cap ? (c) => {
+        c.save();
+        c.translate(-2, -61);
+        c.scale(0.5, 0.5);
+        Art.babyBird(c, 0, 0, t, { noNest: true, happy: true, chirp: Math.floor(t * 3) % 2 === 0 });
+        c.restore();
+      } : null,
     });
     for (let i = 0; i < 6; i++) {
       const a = t * 1.5 + (i * Math.PI) / 3;
@@ -1384,8 +1474,18 @@ const Game = {
       drawOutlinedText(ctx, power, bx + 8, 113, 15, '#ffe680', 'left');
       bx += 30 + ctx.measureText(power).width;
     }
-    for (const b of ['roulade', 'saut', 'bocal', 'grappin']) {
+    for (const b of ['roulade', 'saut', 'bocal', 'grappin', 'bulle']) {
       if (!this.hasBadge(b)) continue;
+      if (b === 'bulle') {
+        // la bulle de savon : la médaille est toute pâle tant qu'elle n'a pas reposé les pieds par terre (pas de savon)
+        ctx.save();
+        if (!this.bulleReady(p)) ctx.globalAlpha = 0.35;
+        Art.badge(ctx, bx, 114, 14, b, t);
+        ctx.restore();
+        if (!this.isTouch) this.keyCap(ctx, bx + 26, 112, 'B');
+        bx += this.isTouch ? 38 : 64;
+        continue;
+      }
       Art.badge(ctx, bx, 114, 14, b, t);
       if (b === 'bocal') {
         // le bocal et ses éclairs (il tremble un peu quand on vient d'en attraper un, voir bocalPop)
@@ -1455,7 +1555,7 @@ const Game = {
     ctx.fillText(label, x, y + 1);
   },
 
-  // Seule Super Malice gagne les badges (roulade, super saut, bocal à éclairs, moustache-grappin) :
+  // Seule Super Malice gagne les badges (roulade, super saut, bocal à éclairs, moustache-grappin, bulle de savon) :
   // les autres personnages ont leur pouvoir, et ils passent les stages d'entraînement.
   withBadges() {
     return this.hero === 'malice';
@@ -1512,6 +1612,7 @@ const Game = {
       .replace(/\{CARAMEL\}/g, touch ? 'le bouton caramel' : 'la touche X')
       .replace(/\{CHIPS\}/g, touch ? 'le bouton chips' : 'la touche C')
       .replace(/\{BOCAL\}/g, touch ? 'le bouton bocal' : 'la touche E')
+      .replace(/\{BULLE\}/g, touch ? 'le bouton bulle' : 'la touche B')
       .replace(/\{FLECHES\}/g, touch ? '◀ ▶' : '← →')
       .replace(/\{AVANCER\}/g, touch ? 'le bouton ▶' : 'la flèche →')
       .replace(/\{GAUCHE\}/g, touch ? 'le bouton ◀' : 'la flèche ←');
@@ -1521,6 +1622,7 @@ const Game = {
   updateTouchUI() {
     $('#t-grapple').classList.toggle('hidden', !this.hasBadge('grappin'));
     $('#t-bocal').classList.toggle('hidden', !this.bocalButton());
+    $('#t-bulle').classList.toggle('hidden', !this.hasBadge('bulle'));
     $('#t-power').classList.toggle('hidden', this.hero === 'malice');
     if (this.powerIcon !== this.hero) {
       this.powerIcon = this.hero;
@@ -1532,6 +1634,12 @@ const Game = {
     const map = this.state === 'map' || this.state === 'mapask';
     $('#hudbtns').classList.toggle('show', playing || this.state === 'pause' || map);
     $('#btn-pause').classList.toggle('hidden', map);
+  },
+
+  // Malice peut-elle faire une bulle de savon (badge) ? Dans sa bulle, oui ; sinon, il faut qu'elle ait reposé les pieds
+  // par terre depuis la dernière (voir Player.bulleReady) : la médaille du HUD et le bouton bulle sont pâles en attendant.
+  bulleReady(p) {
+    return !p || !!p.bulle || (p.bulleReady && p.bulleWait <= 0);
   },
 
   // Le bouton bocal (tablette) n'est là que quand il sert : dans un niveau où il y a des orages, ou quand le bocal
@@ -1556,6 +1664,12 @@ const Game = {
       this.lastH = h;
       $('#t-chips').classList.toggle('empty', h <= 0);
       $('#t-chips .count').textContent = h;
+    }
+    // le bouton bulle : tout pâle tant que Malice n'a pas reposé les pieds par terre
+    const ready = this.bulleReady(this.world && this.world.player);
+    if (ready !== this.lastBulle) {
+      this.lastBulle = ready;
+      $('#t-bulle').classList.toggle('empty', !ready);
     }
     // le bouton bocal : son dessin montre les éclairs qu'il y a dedans
     const b = this.bocal;
@@ -1610,6 +1724,20 @@ const Game = {
         case 'badge-grappin': Art.badge(g, c, c - 4, 17, 'grappin', 0); break;
         case 'badge-roulade': Art.badge(g, c, c - 4, 17, 'roulade', 0); break;
         case 'badge-bocal': Art.badge(g, c, c - 4, 17, 'bocal', 0); break;
+        case 'badge-bulle': Art.badge(g, c, c - 4, 17, 'bulle', 0); break;
+        case 'bulle':
+          // le bouton bulle : un bâton à bulles, et sa grosse bulle
+          g.strokeStyle = '#ffe66a';
+          g.lineWidth = 4;
+          g.lineCap = 'round';
+          g.beginPath();
+          g.moveTo(8, 44);
+          g.lineTo(17, 31);
+          g.stroke();
+          circlePath(g, 20, 26, 6);
+          g.stroke();
+          Art.soapBubble(g, 30, 17, 14, 0.6, 0);
+          break;
         case 'bocal': Art.bocal(g, c, c + 2, 0.62, cv.dataset.n === undefined ? BOCAL_MAX : parseInt(cv.dataset.n, 10), 0); break;
         case 'mustache':
           Art.anchorRing(g, c, 16, 0, {});

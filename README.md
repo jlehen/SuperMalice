@@ -3,15 +3,15 @@
 Un jeu de plateforme imaginé par Alice.
 
 **Malice** (casquette rose, salopette rose, t-shirt blanc, cheveux blonds et grosse moustache noire)
-doit traverser 5 mondes pour sauver le **bébé oiseau** coincé sur un rocher au cœur du volcan…
-puis le ramener chez sa famille, au pays des bonbons !
+doit traverser 5 mondes pour sauver le **bébé oiseau**, enfermé dans une cage tout au fond du volcan par le
+Professeur Fumerolle… puis le ramener chez sa famille, au pays des bonbons !
 
 👉 **Jouer : https://jlehen.github.io/SuperMalice/**
 
 ## Les 8 mondes, la grande carte et les stages d'entraînement
 
 Le jeu est fait de **8 mondes**. Chaque monde aura bientôt 4 niveaux (1-1, 1-2, 1-3, 1-4), un boss au bout
-du dernier niveau, et un stage d'entraînement. Pour l'instant, la Prairie a ses quatre niveaux, son boss (l'Épouvantail) et son stage d'entraînement, la Forêt ses quatre niveaux, son boss (Pépé Chêne et Ronchon) et son stage d'entraînement (le Super Saut, refait dans le sous-bois), la Vallée des Orages ses quatre niveaux, son boss (Bourrasque, le nuage enrhumé) et son stage d'entraînement (le Bocal à éclairs), les Pentes du Volcan leurs quatre niveaux, leur boss (Maman Aigle) et leur stage d'entraînement (la Moustache-Grappin, refait dans les fumerolles du volcan), et chaque autre monde son premier niveau :
+du dernier niveau, et un stage d'entraînement. Pour l'instant, la Prairie a ses quatre niveaux, son boss (l'Épouvantail) et son stage d'entraînement, la Forêt ses quatre niveaux, son boss (Pépé Chêne et Ronchon) et son stage d'entraînement (le Super Saut, refait dans le sous-bois), la Vallée des Orages ses quatre niveaux, son boss (Bourrasque, le nuage enrhumé) et son stage d'entraînement (le Bocal à éclairs), les Pentes du Volcan leurs quatre niveaux, leur boss (Maman Aigle) et leur stage d'entraînement (la Moustache-Grappin, refait dans les fumerolles du volcan), le Cœur du Volcan ses quatre niveaux, son boss (le Professeur Fumerolle) et son stage d'entraînement (la Bulle de Savon), et chaque autre monde son premier niveau :
 
 **Des niveaux trois fois plus longs.** Alice trouvait les niveaux trop courts : depuis novembre 2026, les douze
 niveaux des mondes 1 à 3 (et le 4-1) sont **trois fois plus longs** (environ 575 à 700 colonnes au lieu de 200 à
@@ -639,9 +639,321 @@ Les gros yeux, comme les grenouilles et les petits nuages, restent sur place pen
      trois cases de profondeur, et dans la lave, on repart du drapeau. Les autres personnages n'ont pas de moustache
      : le stage n'est pas sur leur chemin, mais pour l'essai (`?stage=grappin&perso=licorne`), les anneaux
      disparaissent et des plateformes apparaissent (`sansBadges`), avec d'autres phrases pour les fleurs.
-5. **Le Cœur du Volcan** — 5-1 **Le Cœur du Volcan** : la lave partout… et le bébé oiseau à sauver ! (avec Malice, il faut utiliser les deux badges)
+5. **Le Cœur du Volcan** — 5-1 **Le Cœur du Volcan** : la lave partout, et tout au bout, le bébé oiseau qui appelle à
+   l'aide sur son rocher (avec Malice, il faut utiliser les deux badges, et la roulade). 742 colonnes en quatorze
+   tableaux, douze drapeaux : le début d'origine (le premier lac de lave, le grand mur du super saut, les trois anneaux,
+   la dernière lave du début), puis la forge des Lutins (on entre par la porte, on cogne les blocs qui flottent, et l'on
+   ressort par la cheminée, d'un super saut), les champignons qui ont chaud (on rebondit de l'un à l'autre au-dessus de
+   la lave), les battements du cœur (trois bosses de roche à passer d'un super saut, et des pierres de lave entre
+   elles), le toboggan de cendres (on accroche l'anneau en glissant), le pont de glace (en arc, cassé en cinq morceaux),
+   les fissures (un rocher fendu où l'on passe d'une roulade), la source d'eau chaude (ici, on ne tombe que dans l'eau :
+   on ose les grands sauts), les deux falaises (un super saut, puis on se balance à l'anneau) et le grand plongeon (du
+   haut d'un rocher, on accroche l'anneau en tombant), et la fin d'origine. Les autres personnages ont des plateformes
+   en plus (`sansBadges`). Quand Malice arrive sur le rocher du bébé oiseau, une **pince à vapeur** descend du haut de
+   l'écran, l'attrape (« Piou ! Au secours, Malice ! ») et l'emporte : « Une pince à vapeur ! Elle l'emmène tout au fond
+   du volcan ! ». Pendant ce temps, Malice ne bouge plus : elle regarde (et derrière le rocher, il n'y a plus de lave).
+   Son nid reste là, et l'arrivée apparaît sur le rocher : il faut le suivre jusqu'au 5-4. (Quand on revient d'un
+   drapeau, il n'est déjà plus là.) Sur la carte, avant la fin du 5-1, le bébé oiseau attend encore, libre, sur son
+   rocher ; ensuite, c'est la cage du professeur.
+   - 5-2 **La Mine d'Obsidienne** (le mélange voulu par Alice) : une vieille mine dans le volcan (`theme: "mine"` : la
+     roche sombre du Cœur du Volcan, et au fond les étais de bois des mineurs, leurs lanternes qui se balancent, de
+     grands éclats d'obsidienne qui brillent). Trois idées s'y mêlent. Les **wagonnets sur rails** (`5` sur les rails
+     `:`) : on saute dedans, il démarre tout seul (« Clac ! ») et file jusqu'au bout de ses rails, bien plus vite qu'une
+     course ; on n'en sort qu'en sautant, et alors il nous **lance** très haut et très loin, avec toute sa vitesse
+     (un saut toujours entier, même en lâchant le bouton tout de suite). Au bout des rails, les trous sont **trop larges
+     pour la marche ou la course** : il faut le wagonnet. Juste avant un bout qui donne sur le vide, les **traverses
+     sont jaunes et noires**, avec une large bande jaune sous les rails et un panneau « HOP ! », et le bord du wagonnet
+     clignote en jaune : c'est là qu'il faut sauter. Un saut **un peu trop tôt** ne fait jamais tomber : il est gardé
+     pour les traverses jaunes (jusqu'à 0,45 s avant en Gentil, 0,3 s en Classique, 0,2 s en Difficile ; plus tôt
+     encore, Malice se tient au bord : « Pas encore ! ») ; un peu trop tard, juste après le butoir, ça marche encore
+     (0,3 s en Gentil, 0,15 s en Classique, 0,1 s en Difficile). Sinon, le wagonnet tape le butoir (« Bonk ! »),
+     s'arrête, et revient tout doucement à sa gare (la première fois, une bulle dit « Saute sur les traverses
+     jaunes ! », et la fleur du premier wagonnet explique le butoir). En Bébé, tous les sauts trop tôt sont gardés pour
+     les traverses jaunes, et le butoir lance Malice par-dessus le trou. Les mêmes wagonnets partout, à la même vitesse ;
+     dedans, on se tient au bord à deux mains (pas de pouvoir). Les **rivières de lave et leurs radeaux de pierre**
+     (`6`) : dès qu'on est dessus, un radeau s'enfonce doucement ; quand son bord rougit et qu'il fume, vite, au suivant
+     (il remonte quand on en descend ; en Bébé, on peut y rester 4 secondes, en Classique un peu plus de 2). Le
+     **labyrinthe de pierre noire toute brillante** (`8`), avec ses **passages secrets** (`7`) : des faux murs (et un
+     faux plancher) exactement pareils, avec une toute petite fissure, et de temps en temps une étoile qui scintille
+     dessus ; on passe à travers, et ils s'effacent (« Un passage secret ! »).
+     Trois nouveaux ennemis. Les **poissons de lave** (`2`), orange et rouges, l'air fâché : des bulles montent et
+     font « blop » là où ils vont jaillir, puis ils bondissent **en arc** hors de la lave, à peu près à la hauteur d'un
+     saut de Malice, d'un bord à l'autre de leur trou de lave (2 ou 3 cases plus loin), ou par-dessus un radeau ou un
+     pilier tout fin (3 ou 4 cases plus loin), et reviennent au saut suivant. Toujours au même rythme, quoi que fasse
+     Malice : **pour les éviter**, on attend qu'ils replongent, puis on passe (sur un radeau, on attend au milieu : le
+     poisson passe au-dessus de la tête) ; **pour s'en débarrasser**, on leur saute sur la tête quand ils retombent (ou
+     on leur lance le caramel, les chips, un pouvoir qui renverse) : ils refroidissent, tout roses, et replongent en
+     faisant des petits cœurs. Touchée en plein saut au-dessus de la lave, Malice repart en arc vers le dernier endroit
+     sûr (ou la terre ferme, le radeau le plus proche) : un poisson ne la jette jamais dans la lave. Les **golems
+     d'obsidienne** (`3`), de gros bonshommes de pierre noire toute brillante, qui font la sieste assis (des « z »
+     s'envolent) : **pour les éviter**, on passe devant eux (et à travers eux, tout tassés) en marchant ; si on court
+     tout près (ou qu'on roule, qu'on écrase le sol, qu'on passe en wagonnet, qu'on **retombe de plus de deux
+     rangées** : boum !), « ! », ils se lèvent en s'étirant : debout, ils **barrent le chemin** (ils ne font pas encore
+     mal), puis marchent vers Malice, lourdement, sans jamais tomber d'un bord, et finissent par se rendormir ; après
+     avoir fait mal, ils rient et se rassoient. **Pour s'en débarrasser**, on leur saute sur la tête quand ils sont
+     debout : ils se rassoient en souriant, un cœur rose qui brille dans la poitrine, et restent là, gentils ; sauter sur
+     la tête d'un golem qui dort… le réveille (« Hein ?! »). Les **taupes mineuses** (`4`), avec leur casque jaune, leur
+     lampe et de toutes petites lunettes, qui poussent leur wagonnet plein de pierres brillantes d'un bout à l'autre de
+     leur sol : quand leur lampe éclaire Malice devant elles, « ! », la lampe clignote, puis elles foncent jusqu'au bout
+     de leur sol, soufflent (« Ouf ! ») et repartent dans l'autre sens. **Pour les éviter**, on saute par-dessus ;
+     **pour s'en débarrasser**, on leur saute sur le casque (ou dans le wagonnet) : elles éteignent leur lampe,
+     s'assoient dans leur wagonnet et font coucou (le caramel les colle, les chips les rendent trop grosses pour courir).
+     Les trois restent sur place pendant qu'on lit une fleur. En Bébé, les poissons attendent plus longtemps sous la
+     lave et leurs bulles montent plus longtemps ; les golems ont le sommeil lourd (la course ne les réveille pas, seuls
+     les grands bruits), entendent moins loin, se lèvent plus lentement et marchent moins vite ; les taupes voient
+     Malice de plus loin (quand elle marche vers elles, elles foncent alors qu'elle est encore loin) et foncent moins
+     vite : ce n'est jamais plus dur. Treize tableaux, chacun avec son idée, de plus en plus durs, et dans la seconde
+     moitié les dangers s'enchaînent (le robot met un peu moins de 3 minutes) : l'entrée de la mine (des caisses, un
+     petit trou de lave), le premier wagonnet (au bout des rails, 12 cases de lave ; des bonbons dessinent le saut), les
+     poissons de lave (une rivière et ses piliers : dans chaque trou, un poisson bondit d'un bord à l'autre), la rivière
+     aux radeaux, le grand escalier des golems (des marches d'obsidienne et une pile de caisses, des golems au pied des
+     marches : on descend marche par marche, par les planches, sans boum), les taupes sur les paliers (trois paliers de
+     roche, une taupe sur chacun), d'un wagonnet à l'autre (le wagonnet du bas va droit dans un mur : on saute sur la
+     voie du haut et dans son wagonnet ; au bout, un grand trou, et un golem qui dort là où l'on retombe : il faut
+     freiner tout de suite), les rapides de lave (des radeaux tout petits, des poissons qui sautent par-dessus, et des
+     îlots de roche où souffler), le labyrinthe d'obsidienne (deux étages et des choix : en bas, tout droit, un couloir
+     bas et son golem finit contre un mur… qui est un passage secret ; on peut aussi monter à l'étage par un trou du
+     plancher, où un mur qui scintille cache **la cachette**, avec ses bonbons et un gros œil bonbon, puis redescendre
+     par une planche, ou continuer jusqu'au bout et tomber à travers un faux plancher, après le dernier golem), le pont
+     des taupes (des petits morceaux de rails au-dessus de la lave, une taupe sur chacun : on saute au suivant pendant
+     qu'elle souffle), le wagonnet au-dessus du lac (des poissons sautent à travers les rails : on attend à la gare
+     qu'ils replongent, ou on saute par-dessus en roulant ; et un golem dort près de la gare), la grande descente en
+     wagonnet (trois wagonnets à la suite, chacun deux rangées plus bas, par-dessus des trous de 12 cases, et un îlot
+     avec un drapeau au milieu) et la sortie. Quatorze drapeaux. Les fleurs suivent les rails de la pince à vapeur, qui a
+     emporté le bébé oiseau, et la dernière entend déjà chanter les colonnes du Piano de Basalte.
+   - 5-3 **Le Piano de Basalte** : une salle du volcan aux grandes colonnes de basalte, à six côtés, toutes sombres,
+     avec des reflets de lave (`theme: "basalte"` : le sol est une chaussée de géants, des colonnes plus ou moins hautes ;
+     au fond, de grands orgues de basalte, où une note s'allume de temps en temps). Les **touches de basalte** (`9`) :
+     de grosses colonnes qui **montent et descendent**, comme les touches d'un piano, au-dessus de la lave ; chacune a
+     sa note (son nom gravé, DO, RÉ, MI…, et sa couleur, comme les tubes de musique de l'école : do rouge, ré orange,
+     mi jaune, fa vert, sol bleu ciel, la violet, si rose) et **la joue quand on se pose dessus** (« ♪ », et la touche
+     s'allume). Une touche qui monte sous les pieds de Malice la soulève, et ses côtés sont des murs. Toutes les
+     touches d'un tableau forment un piano (`piano`), et chaque piano joue à sa façon, une idée par tableau :
+     **trois vagues**, chacune la sienne (les touches montent et descendent les unes après les autres : la première
+     touche, toute douce ; **la gamme qui monte**, huit touches de plus en plus hautes jusqu'en haut d'une falaise, et
+     la gamme jouée en entier, dans l'ordre, allume la partition gravée au-dessus et fait apparaître une sucette ;
+     **la vague géante**, deux fois plus haute, où la touche suivante est parfois bien trop haute : on attend qu'elle
+     redescende vers soi, au bord, sans fente de lave avant la première touche ; une île avec une braise au milieu (on
+     arrive sur son sol : on l'attend tout au bord), une autre braise sur un petit pilier, et trois poissons de lave
+     cachés dans la vague ; en Bébé, les vagues vont plus lentement, et plus vite en Difficile) ;
+     **l'escalier qui se joue** (`monte` : les touches dorment
+     en bas, et la note de chacune fait monter la suivante, « Ding ! » ; tout en haut, une touche attend que Malice en
+     descende, puis encore quelques secondes, et redescend tout doucement ; montée sans personne, elle redescend vite,
+     et la fleur dit de rejouer la touche d'avant) ; **la porte qui chante** (trois touches do, sol, la qui ne bougent
+     pas, et une porte de basalte `/` : quand on joue **« Ah ! vous dirai-je, maman »**, do do sol sol la la sol,
+     elle s'enfonce dans le sol en grondant et ouvre **la cachette**, avec ses bonbons et un gros œil bonbon ; une
+     fausse note éteint la partition, « plonk », et on recommence ; resauter sur la même note ne compte pas, sauf si
+     l'air la demande : on apprend à jouer un air, avant le Professeur Fumerolle) ; **la touche-ascenseur**
+     (`ascenseur` : elle monte tant que Malice est dessus, en chantant la gamme, une note de plus à chaque case, et
+     redescend quand elle en est partie : en haut d'une grande falaise, une niche à bonbons en chemin, puis une seconde,
+     qui sort d'un trou de lave près d'un poisson) ; **l'écho de la rivière** (`echo` : la note d'une des trois touches
+     de la rive fait monter au loin, dans la rivière, les touches de la même couleur, un peu après et tout doucement,
+     comme un écho : on joue les trois, puis on traverse sur les échos avant qu'ils ne replongent) ; **l'accord qui
+     ouvre le pont** (`accord` : trois touches do, mi, sol, qui restent allumées un moment quand on les joue ; les trois
+     allumées ensemble, l'accord sonne, « Un accord ! », et un pont de quatre grandes touches sort du lac de lave, pour
+     toujours ; deux poissons sautent entre ses touches, et une braise attend au pied de la rive d'en face) ; **la
+     grande pédale** (la note de sol fait monter une grande colonne jusqu'à un pont de basalte :
+     **le raccourci**, plein de bonbons, au-dessus du chemin des braises) ; **en duo avec les braises** (`fixe` : trois
+     claviers posés dans le sol ; sur chacun, une braise sautille et fait chanter les touches, elle aussi ; on l'attend
+     au bord de son clavier, et deux poissons de lave sautent entre eux) ; et **le
+     grand final, la chanson dessinée** : les touches dessinent « Frère Jacques », chacune aussi haute que sa note (do
+     tout en bas, la tout en haut) ; on la joue en la traversant (en entier, dans l'ordre : « Bravo ! » et une sucette),
+     avec quatre poissons de lave entre les couplets. Dans l'écho de la rivière aussi, deux poissons sautent entre les
+     échos (et la rive d'en face est un escalier, pour en remonter quand les échos ont replongé), et un second poisson
+     garde le chemin des braises de la grande pédale. C'est la seconde moitié qui enchaîne les dangers. En Bébé, il n'y
+     a pas ces poissons de la seconde moitié, ni ces braises en plus, et l'on retrouve une marche pour attendre chaque
+     braise, sur l'île et devant chaque clavier du duo (`bebe` : des cases qui changent en Bébé) : une enfant y meurt
+     bien moins souvent qu'en Classique.
+     Les fleurs parlent du bébé oiseau, qu'on entend piailler tout au fond, et la dernière annonce la Chambre du Magma.
+     Le nouvel ennemi : les **braises qui sautillent** (`;`), de petites boules de feu toutes rondes, avec deux yeux
+     malicieux et des petites flammes sur la tête, qui font de petits bonds sur leur bout de sol (jamais plus loin).
+     Après quelques bonds, elles soufflent : toutes grises, elles refroidissent (« pfff », de la fumée), puis se
+     rallument (« Fwoush ! »). Quand Malice arrive devant elles, sur leur sol, elles se ramassent en grésillant, toutes
+     jaunes (c'est l'annonce), puis font un grand saut là où elle était, et retombent toutes grises. **Pour les éviter**,
+     on saute par-dessus leurs petits bonds (ils sont tout bas), ou on s'écarte quand elles grésillent (une marche juste
+     avant leur sol permet de les attendre). **Pour s'en débarrasser**, on leur saute dessus quand elles sont **toutes
+     grises** (ou on leur lance le caramel, les chips, un pouvoir qui renverse) : « Pschitt ! », elles deviennent toutes
+     roses et souriantes, et s'envolent tout doucement comme de petites lanternes ; toutes chaudes, leur sauter dessus
+     brûle le nez ! Elles restent tranquilles pendant qu'on lit une fleur. En Bébé, elles voient Malice de moins loin,
+     grésillent plus longtemps avant de sauter, soufflent plus souvent (tous les deux bonds ; en Difficile, tous les six)
+     et restent grises plus longtemps, et on peut même leur sauter dessus toutes chaudes (sauf pendant leur grand
+     saut) ; les touches qui montent attendent plus longtemps en haut, leur « Ding ! » dure
+     plus longtemps, et les touches d'un accord brillent plus longtemps. Le niveau reprend aussi les **poissons de lave**
+     de la Mine. Treize tableaux, chacun avec son idée, de plus en plus durs, et dans la seconde moitié les dangers
+     s'enchaînent (le robot met environ 3 minutes) : l'entrée de la salle aux colonnes, la première touche, la gamme qui
+     monte, les braises qui sautillent, l'escalier qui se joue, la porte qui chante, la touche-ascenseur, l'écho de la
+     rivière, l'accord qui ouvre le pont, la grande pédale (deux chemins), la vague géante et l'île, en duo avec les
+     braises, et le grand final. Douze drapeaux.
+   - 5-4 **La Chambre du Magma** : on descend tout au fond du volcan, jusqu'à la grande chambre de magma (`theme:
+     "magma"` : la roche presque noire et rouge sombre, fendillée de lave ; au loin, en bas, la mer de magma qui brille
+     de plus en plus, de grandes arches de roche, et de plus en plus de gros tuyaux de laiton avec leurs manomètres).
+     Chaque tableau est un peu plus bas que le précédent. Partout, les **machines à vapeur** de quelqu'un qu'on ne
+     voit pas encore apparaissent peu à peu : des tuyaux, des manomètres, de petits robots à pistons éteints, assis
+     dans un coin, une chaudière qui ronronne, et un tableau noir où l'on a dessiné des ailes à la craie (`machines`).
+     La surprise : les **tuyaux de vapeur** (`$`), avec leur manomètre. Quand l'aiguille monte et que le tuyau
+     siffle, il va souffler (un nuage pâle, en pointillés, montre jusqu'où) ; sa vapeur **porte Malice tout en haut**,
+     où elle tient debout sur un nuage de vapeur, comme sur une planche (on en saute, ou on en descend par le côté) ;
+     quand la vapeur crachote et que l'aiguille redescend, il va s'arrêter, et on retombe sur le tuyau. Le nuage
+     ondule un peu, mais seulement dans le dessin : pour Malice, il reste bien à plat. Accrochés au plafond, d'autres
+     soufflent **vers le bas** et plaquent Malice au sol (ou dans la lave) : on attend qu'ils se taisent. Pendant
+     l'annonce, on voit en pointillés jusqu'où ils vont pousser, la lave bouillonne juste en dessous, et leur
+     manomètre, au bout d'une tige, reste toujours dans l'écran (sous les boutons du haut) ; leur vapeur ne pousse que
+     jusqu'où elle est descendue, et elle éteint les braises (« Pschitt ! »). Certains tuyaux soufflent sans jamais
+     s'arrêter (`toujours`). Les **vannes** (`?`), de grosses roues rouges avec une flèche qui sautille : on saute
+     dessus, elles tournent (« Ouvert ! », « Fermé ! »), et ouvrent ou ferment pour toujours les tuyaux du tableau
+     (même quand on repart d'un drapeau : `turnedValves`, oublié en recommençant le niveau). D'autres vannes, numérotées,
+     **vident un bassin de lave** (`vidange`) : il faut les tourner dans l'ordre (une flèche sautille au-dessus de la
+     prochaine) ; chacune fait descendre la lave d'un cran, glouglou, et une vanne tournée trop tôt ne bouge pas
+     (« D'abord la vanne 1 ! »). Et deux **roues à aubes** : de grandes roues de fer que la vapeur d'un tuyau fait
+     tourner
+     (des moulins `x`, dessinés en fer dans la Chambre du Magma), avec leurs aubes, où l'on monte comme sur les planches
+     d'un moulin. En
+     Bébé, les tuyaux vont plus lentement (ils soufflent plus longtemps, se taisent plus longtemps, et l'annonce dure
+     plus longtemps), et plus vite en Difficile (`steamTempo`) ; en Bébé aussi, la lave sous un tuyau du plafond ne
+     brûle pas : Malice rebondit dessus, comme avec l'étoile (`steamSafe`). Treize tableaux de plus en plus durs, chacun avec son
+     idée (le robot met un peu plus de 3 minutes) : la descente vers la chambre, le premier tuyau (au pied d'une
+     falaise bien trop haute), les cheminées du lac (deux tuyaux sur des piliers, chaque nuage à la hauteur du pilier
+     suivant, en canon), le puits et sa vanne (au fond, le tuyau est éteint : la vanne le fait souffler pour toujours,
+     et une taupe mineuse garde le puits), l'atelier (deux golems font la sieste entre les caisses ; la vieille
+     chaudière souffle à travers le toit, et sur le toit, **la cachette**, avec un gros œil bonbon), les jets qui
+     écrasent (des îlots dans la lave sous un plafond de tuyaux qui soufflent vers le bas : les trois premiers l'un
+     après l'autre, les trois derniers, au-dessus de trous plus larges et entre des îlots plus petits, s'arrêtent dans
+     l'autre sens), la cheminée en zigzag (à droite, à gauche, à droite : des tuyaux qui soufflent chacun leur tour, de
+     bas en haut, et une braise sur la corniche du milieu), la roue à aubes (deux roues de fer au-dessus de deux lacs de
+     lave : on saute sur une aube près du bord, elle nous emporte tout en haut, et l'on saute au bon moment sur le
+     rocher d'en face ; un poisson de lave sous chaque saut), la douche des braises (les
+     tuyaux du plafond éteignent les braises : on passe sous la vapeur pendant qu'elles sont grises), la salle des
+     chaudières (trois piles de caisses dans la lave, sous des tuyaux du plafond qui ne s'arrêtent jamais : la vanne
+     qui les éteint est loin derrière, au bout de la mezzanine, où un golem fait la sieste), les trois vannes (un tunnel
+     plein de lave sous un grand mur : la vanne 1 en haut d'une échelle de planches, la 2 au bout d'une mezzanine,
+     la 3 en bas, qu'on croise en premier, après une braise ; tournées dans l'ordre, elles vident le tunnel), et le
+     couloir des robots (radeaux, touches de basalte,
+     poissons, taupe et braise une dernière fois ; une fleur entend le bébé oiseau chanter tout près). Au bout, **la
+     Chambre du Magma**, l'arène du Professeur Fumerolle, juste après un drapeau : un lac de lave, une île au milieu, et
+     le bébé
+     oiseau dans une cage suspendue au-dessus (`cage`), qui chante, et le professeur qui l'étudie. Douze drapeaux.
+     `?niveau=5-4` lance le niveau (le professeur est tout au bout).
+   - 🔧 **Le boss du Cœur du Volcan : le Professeur Fumerolle** (tout au fond, dans la Chambre du Magma, au bout du
+     5-4). Un petit savant tout couvert de suie, avec de grosses lunettes de laiton, une blouse grise de suie, des
+     cheveux blancs en pétard et une moustache, et ses machines à vapeur partout. L'idée d'Alice : il veut **apprendre
+     à voler** en étudiant le bébé oiseau. Il n'est pas méchant, il a juste tort : il ne touche jamais Malice lui-même,
+     ce sont ses machines. Quand Malice arrive, il est sur l'île, le nez en l'air, à noter dans son carnet (« Hmm…
+     trois battements d'ailes… ») ; il la découvre (« Oh ! Une visiteuse ! Bonjour, je suis le Professeur
+     Fumerolle ! »), et déplie ses ailes à vapeur : « Regarde mes ailes à vapeur ! ». Un rideau de vapeur monte
+     derrière Malice : on ne peut plus repartir. Il a **trois vies** (en haut de l'écran, une icône par manche : la
+     cage, un robot et une aile à vapeur ; c'est l'icône de la manche gagnée qui s'envole), dans cet ordre :
+     1. **Les ailes à vapeur** : il vole au-dessus du lac, une petite chaudière sur le dos, dont le tuyau fume. De temps
+        en temps, il descend **regarder Malice** de tout près (« Fascinant ! Comment fais-tu pour sauter si haut ? ») :
+        elle saute et lui lance du **caramel** (son pot de caramel est au bout de l'île, et il repousse) **dans le
+        tuyau** : « Kof ! Kof ! Du caramel dans mon tuyau ! ». Il en faut 1 en Bébé, 2 en Gentil, 3 en Classique, 4 en
+        Difficile (« Encore 1 ! ») ; à chaque fois, il vole un peu plus bas. Au dernier, ses ailes s'arrêtent, et il
+        **redescend en planant tout doucement** jusqu'au bout de l'île : « Oh ! Je… je plane ! Comme une feuille ! »,
+        puis « Pouf ! Mon derrière… ». Tous les personnages lancent le caramel ; les tirs des pouvoirs (bulles de feu,
+        Kaméhaméha…), la charge de la Licorne et l'étoile bouchent aussi le tuyau. Les chips, non : « Ça ne colle pas,
+        ça ! Il faut du caramel ! ». En Bébé, il descend juste au-dessus de la tête de Malice (on l'atteint sans
+        sauter), et il reste en bas jusqu'à ce qu'il ait du caramel dans le tuyau.
+        Son attaque, **la douche de vapeur** : son manomètre monte et siffle, des pointillés et un « ! » montrent où,
+        puis il souffle une colonne de vapeur pleine de suie jusqu'au sol (« Kof kof ! », toute noire de suie). Sauf en
+        Bébé, dès qu'on ramasse son caramel, il le voit : « Du caramel ? Pas dans mon tuyau ! », et il souffle aussitôt
+        (annoncé comme d'habitude) ; en Classique et en Difficile, une seconde douche suit tout de suite, là où est
+        Malice (« Et encore une ! »).
+     2. **Les robots à pistons** : « À moi, mes robots à pistons ! » : des petits robots de cuivre, avec un gros œil
+        qui s'allume, arrivent de la droite en marchant au pas et sautent sur l'île (1 en Bébé, 2 en Gentil et en
+        Classique, 3 en Difficile, un peu plus vite à chaque fois). Sur l'île, trois **touches de basalte** posées
+        dans le sol (do, ré, mi), et une partition gravée s'affiche au-dessus : Malice y joue **« Au clair de la
+        lune »**, la berceuse qu'elle a chantée à Maman Aigle (do, ré, mi en Bébé ; do do do ré mi ré en Gentil ;
+        l'air entier, do do do ré mi ré, do mi ré ré do, en Classique et en Difficile). À chaque **note juste**, les
+        robots font un **pas de danse** (« Tchic ! ») et ne font pas mal en dansant ; l'air en entier, « Bravo ! » :
+        ils dansent, dansent… jusqu'à **s'emmêler** en une grosse boule de robots, qui roule au bout de l'île (« Tout
+        emmêlés ! »). En Classique et en Difficile, une fausse note (ou une note rejouée sur place) ne les arrête pas :
+        « Bip ? Ce n'est pas l'air ! » ; en Bébé et en Gentil, toutes les notes les font danser, mais un robot qui
+        vient de danser pour une note qui n'était pas la bonne remarche un moment avant de redanser pour une autre
+        (sauter sur place ne protège pas de tout). Un robot qui marche fait « Bong ! » (K.O.) ; on lui saute dessus
+        (boing, tout écrasé un moment), le caramel le colle, les pouvoirs qui renversent le font tomber à la renverse.
+        Une fausse note éteint la partition (on reprend l'air au début, comme au 5-3) ; et en Classique et en
+        Difficile, un coup fait s'envoler les trois dernières notes jouées (le conseil de la manche le dit).
+        Attention, marcher sur une touche la fait chanter : pour aller de do à mi, on saute par-dessus ré.
+     3. **La cage** : « Il me reste ma grande chaudière ! Personne ne touche à ma cage ! » : sa grande chaudière, sur
+        la rive, crache des **boules de suie** (de petites boules noires toutes duveteuses, avec deux yeux ronds) :
+        elle tremble et siffle, une ombre et un « ! » montrent où, et la boule monte tout en haut, s'arrête au-dessus
+        du « ! » et tombe tout droit dessus (« Pouf ! », toute noire de suie). Sous la cage pend une **poignée** rouge
+        et blanche : Malice **saute pour la tirer**, et la chaîne descend d'un cran (« Clac ! Encore 1 ! » ; 1 fois en
+        Bébé… 4 en Difficile ; plus bas en Bébé, on l'attrape d'un petit saut). À chaque cran, le bébé oiseau chante
+        un bout de sa **chanson triste**, de plus en plus fort (des notes bleues s'envolent de la cage). Sauf en Bébé,
+        le professeur tire aussitôt sa chaîne : « Hop ! Hors de portée ! », la cage remonte tout en haut, la poignée
+        enroulée dessous, et sa chaudière crache une volée (1,6 s en Gentil, 2,5 s en Classique, 3 s en Difficile) ;
+        puis la chanson le fait hésiter (« Snif… Cette petite chanson… »), et la cage redescend, un cran plus bas
+        qu'avant : il faut donc s'écarter de la suie à chaque cran. En Classique et en Difficile, la chaudière crache
+        deux boules à la fois, et un coup lui fait remonter sa cage d'un cran (« Hop ! Je remonte ma cage d'un
+        cran ! »). Au dernier cran, la cage se pose sur l'île, « Ding ! », et tout s'arrête…
+     - Un coup ne jette jamais Malice dans la lave (elle retombe sur place, ou vers la terre ferme), et les pouvoirs
+       qui foncent (la charge de la Licorne, la glissade du Pingouin, la petite voiture de Gizmo) freinent au bord de
+       la lave quand on est par terre ; et en Bébé, pendant le combat, la lave de l'arène la fait rebondir, comme avec
+       l'étoile. Les petits conseils disent quoi
+       faire (le pot de caramel, lui lancer du caramel quand il descend, jouer l'air, la poignée) ; quand il n'a rien
+       d'autre à dire, il parle tout seul (« Un, deux, je bats des ailes… comme un oiseau ! »). Un conseil ne cache
+       jamais un « ! », la poignée, ni la bulle du professeur : il se met au-dessus. Sur un petit téléphone, le
+       professeur et ses robots restent avant le bout de l'île (qui est sous les boutons).
+     - **La fin** : dans le silence, le bébé oiseau chante une **chanson triste** (sifflée, en la mineur, avec la
+       harpe ; des notes bleues s'envolent de la cage). Le professeur s'approche, relève ses lunettes, écoute :
+       « Cette chanson… elle est si triste… », « Il chante qu'il veut rentrer chez lui… retrouver sa maman ! », une
+       larme, « Et moi qui voulais juste apprendre à voler… Pardon, petit oiseau ! ». Il **ouvre la cage** : le bébé
+       oiseau sort (« Piou ! Piou ! »). Et c'est **la grande fête** : la musique de la fête, des confettis, ses robots
+       se démêlent et dansent sur l'île, et tous les méchants devenus gentils arrivent pour dire bravo, chacun dessiné
+       en petit avec les dessins de son combat : **Bourrasque** sur son nuage, avec **l'Épouvantail** et **Ronchon**
+       sur le dos, **Pépé Chêne** debout sur la **toupie**, **Maman Aigle** et ses **trois aiglons**, et sur la plaque
+       de basalte au-dessus de l'île (avec une guirlande de fanions), une ribambelle de **petits anciens méchants**
+       qui sautillent : un escargot, une taupe, un hérisson, un golem d'obsidienne, un sanglier, une grenouille et un
+       pingouin grincheux (« Bravo ! », « Bravo, petite ! Rrr… », « Grmbl… bravo. », « Bra… bra… BRAVO ! », « Bravo,
+       Malice ! », « Piou ! Piou ! », « Hourra ! », écrits en gros avec un contour, pour qu'on les lise sur un
+       téléphone), et le professeur : « Bravo, Malice ! Et merci ! ». Le bébé oiseau s'envole et se pose **sur la
+       casquette de Malice** (« Le bébé oiseau est sauvé ! », plein de confettis et de cœurs) ; « Ramène-le vite chez
+       lui, Malice ! Bon voyage ! ». Puis **le départ** : « Monte sur mon dos, Malice ! » : Maman Aigle descend (elle
+       grandit en venant tout devant), Malice saute sur son dos, et elles s'envolent en haut à droite (« Wouhouuu ! »,
+       « Au revoir ! », « Bon voyage ! ») : c'est le **retour à la maison** : l'écran « Bravo ! » (Malice, le bébé
+       oiseau sur sa casquette), puis « Ramener le bébé oiseau chez lui ▶ » : sur la carte, les nuages s'envolent, la
+       cage ouverte reste au bout du monde 5 (le cadeau `cage`), et Malice marche jusqu'au stage de la Bulle de Savon
+       (avec les autres personnages, jusqu'à la Grotte). Pendant toute la
+       fin, on ne dirige plus Malice ; tout reste au milieu de l'écran, sous ce qui est écrit en haut et loin des
+       boutons d'une tablette, même sur un petit téléphone.
+     - Si on perd une vie pendant le combat, on repart du drapeau juste avant l'arène, et tout recommence (la cage
+       remonte, ses robots s'en vont ; il se réveille bien plus vite : « Encore toi ? Regarde-moi voler ! »).
+       En Bébé, tout est plus lent et plus doux : moins de caramel, un air de trois notes, un seul robot tout lent, un
+       seul cran (la cage ne remonte jamais), et les attaques s'annoncent plus longtemps ; en Difficile, tout va plus
+       vite.
+       (Réglages : `fume…` dans `DIFFS`, voir `js/game.js`.)
 
-**Le retour à la maison** (débloqué quand on a sauvé le bébé oiseau) : le bébé oiseau voyage sur la casquette
+   - ⭐ **Stage d'entraînement : le Défi de la Bulle de Savon** → on gagne le badge *Bulle de Savon* (l'idée d'Alice :
+     Malice s'enferme dans une bulle et flotte un moment, même au-dessus de la lave, puis la bulle éclate). Sur la
+     carte, juste après le château du 5-4, avant le retour à la maison. Dans les **sources savonneuses**, tout au fond du
+     volcan (`theme: "savon"`) : une roche douce, mauve et rose, couverte de mousse blanche, des terrasses de calcaire
+     avec leurs petites mares turquoise qui fument, de grosses bulles de savon qui s'envolent au fond, des tas de
+     mousse, des petits canards en plastique et des bâtons à bulles plantés dans la mousse, et la lave qui rougeoie.
+     200 colonnes en neuf tableaux, cinq drapeaux, et une idée par tableau ; les fleurs expliquent pas à pas :
+     **faire une bulle** (B : elle monte toute seule, et on la pousse par-dessus un bassin de mousse jusqu'au grand
+     rocher, en attrapant des bonbons en diagonale) ; **l'étagère de mousse** (une étagère toute seule au milieu d'un
+     bassin : on la survole, et B encore : Plop, on retombe dessus) ; **le trou dans la falaise** (on dirige la bulle
+     avec ← → jusque dans un tunnel percé dans la falaise d'en face) ; **voir qu'elle va éclater** (deux bassins avec un
+     pilier au milieu : trop loin pour une seule bulle, sauf en Bébé ; quand elle tremble, on se pose sur le pilier, et
+     on en refait une, parce que les pieds ont touché le sol). Dans ces quatre leçons, avant toute lave, la bulle est
+     obligatoire : chaque bassin est trop large pour un saut, même en courant, son autre bord est 4 cases plus haut (la
+     bulle monte de 5), il est trop profond pour en ressortir d'un super saut, et sa petite marche ramène au départ ;
+     **passer au-dessus de la lave** (sous le plafond bas d'un tunnel, on ne
+     saute pas loin : la bulle traverse la mare de lave tout doucement) ; **enchaîner bulle et saut** (une falaise de
+     sept cases : la bulle monte de cinq, et tout en haut, un saut depuis la bulle fait le reste) ; **la cachette en
+     hauteur** (au bord de la falaise, une fleur dit qu'on entend piailler : tout là-haut, un gros nuage de mousse
+     (`cachette`) cache une petite île, avec des bonbons, deux sucettes et un nid, une vie, une seule fois) ; et le
+     **petit final** (la lave, puis le grand rocher du trophée : la bulle, et un saut tout au bout ; le drapeau est au
+     bord de la lave). Pas d'ennemi, et on ne reste jamais coincée : dans la lave, on repart du drapeau ; dans les
+     bassins de mousse, une petite marche ramène au départ. Le saut qui sort de la bulle ne monte jamais plus haut que
+     le haut du niveau (Malice reste dans l'écran) ; B et ↓ ne font rien pendant les 0,4 premières secondes de la bulle
+     (un double appui ne la fait pas éclater) ; et en Bébé, juste après une bulle éclatée, la lave fait rebondir
+     pendant 1,5 s, et ce rebond retrempe le bâton à bulles (`bulleLava`). Les autres personnages n'ont pas de bulle :
+     le stage n'est pas sur leur chemin, mais pour l'essai
+     (`?stage=bulle&perso=licorne`), des plateformes apparaissent (les `sansBadges` des tableaux), le plafond du
+     tunnel disparaît, et les fleurs disent autre chose.
+
+**Le retour à la maison** (débloqué quand on a sauvé le bébé oiseau, au bout du 5-4) : le bébé oiseau voyage sur la casquette
 de Malice, pépie de temps en temps, et c'est lui qui donne les conseils.
 
 6. **La Grotte** — 6-1 **La Grotte aux Cristaux** : il fait noir ! Les minerais (or, rubis, émeraude, topaze, diamant) éclairent
@@ -661,8 +973,11 @@ monde le château du boss (une place vide tant que le monde n'a pas de boss) : c
 (ou la manette), et le saut ou Entrée lance le niveau. Sur tablette : toucher à gauche ou à droite pour marcher
 (on continue tant que le doigt reste posé), toucher une case pour y aller, et la toucher encore (ou « ▶ Jouer ») pour la lancer.
 Les cases pas encore débloquées sont grises, avec un cadenas : on ne peut pas aller plus loin. Tant que le bébé oiseau
-n'est pas sauvé, le retour à la maison est caché sous les nuages et reste fermé (même si on a fini tous les niveaux
-du volcan) ; le sauver ouvre la case d'après. Start sur la manette (ou Échap) revient à l'écran titre.
+n'est pas sauvé, le retour à la maison est caché sous les nuages et reste fermé, et au bout du monde 5, sa cage est
+posée sur un rocher, le bébé oiseau dedans ; battre le Professeur Fumerolle le sauve : les nuages s'envolent, la cage
+reste ouverte et vide (le cadeau `cage`, gardé dans la sauvegarde), et le chemin s'ouvre vers la Grotte. Une ancienne
+sauvegarde où le bébé oiseau a été sauvé au bout du 5-1, avant le professeur, garde le nid vide d'avant sur son grand
+rocher, jusqu'à ce qu'elle batte le professeur. Start sur la manette (ou Échap) revient à l'écran titre.
 
 On arrive sur la carte après « Jouer » (personnage, difficulté) dès qu'on a débloqué plus que le premier niveau,
 et après chaque niveau réussi : la case suivante s'ouvre (le chemin se dessine jusqu'à elle) et Malice y va.
@@ -760,17 +1075,34 @@ La page [`outils/galerie.html`](outils/galerie.html) montre tous les personnages
   attraper devant). Un saut un peu trop tôt, quand elle repart vers l'avant mais est encore derrière l'anneau, est
   gardé en mémoire : elle lâche dès qu'elle passe devant (comme aux lianes). En l'air, un V appuyé un peu trop tôt
   (aucun anneau visé) est gardé en mémoire 0,4 s : la moustache part dès qu'un anneau est visé.
+- **Bulle de Savon** : **B** (le bouton du pouvoir, que Malice n'a pas ; ou le bouton bulle sur tablette, en haut à
+  gauche des boutons de droite ; Y à la manette) : Malice s'enferme dans une bulle de savon toute irisée, et s'y
+  assoit en tailleur. La bulle monte doucement, jusqu'à **5 cases** au-dessus du sol d'où elle est partie (plus haut,
+  et sous un plafond, elle flotte sur place ; jamais au-dessus du haut de l'écran), et **← →** la poussent un peu
+  (moitié moins vite qu'en marchant). Faite en tombant, elle la rattrape. Elle dure **6,5 s en Bébé, 4,2 en Gentil,
+  3,6 en Classique, 3,2 en Difficile** (`bulleTime` dans `DIFFS`) ; à la fin (`bulleWarn` : 1,8 s en Bébé, 1 en
+  Difficile), elle **tremble** et fait « bloup », puis **« Plop ! »** : elle éclate, et Malice tombe. Dedans, la
+  **lave** (et le chocolat) ne brûle pas : la bulle rebondit dessus. Un **coup** (un ennemi, des ronces…) fait éclater
+  la bulle à la place de faire mal : Malice clignote un moment, sans perdre de cœur. Pour en sortir avant : **saut**
+  (Plop, et un saut ordinaire, qui la fait monter encore plus haut), **↓** (Plop, et elle écrase), ou **B** (Plop,
+  elle tombe) ; V, s'il y a un anneau à attraper ; la vapeur chaude d'un tuyau la fait éclater aussi. On peut lancer
+  du caramel ou des chips depuis la bulle. **Pour en refaire une, il faut d'abord poser les pieds par terre** (« le
+  bâton à bulles se retrempe dans le savon ») : c'est plus clair qu'une attente pour une enfant, et on ne vole pas
+  sans fin. En attendant, la médaille du HUD (avec sa touche B) et le bouton bulle sont tout pâles, et B en l'air dit
+  « Pose les pieds ! ». Comme le Super Saut et la Moustache-Grappin, elle ne sert qu'après son stage (le retour à la
+  maison) : dans les niveaux d'avant, elle ferait passer par-dessus les wagonnets, les radeaux, la lave et les
+  combats du Cœur du Volcan.
 
 Un badge se gagne en finissant son stage avec **Super Malice**, et il est gardé dans la sauvegarde (`badges`, et
 aussi à part, pour qu'un vieil onglet d'une ancienne version du jeu ne le fasse pas perdre). Il sert dans son stage,
-puis, une fois gagné, dans tous les niveaux d'après sur la carte (le Bocal à éclairs, lui, partout : `partout` dans
+puis, une fois gagné, dans tous les niveaux d'après sur la carte (la Bulle de Savon aussi ; le Bocal à éclairs, lui, partout : `partout` dans
 `BADGE_INFO`, en haut de `js/game.js`). Avec Malice, la carte s'arrête au premier stage dont
 elle n'a pas le badge : il faut le faire pour aller plus loin (même si un autre personnage est déjà passé). Sur la
 carte, l'étoile d'un stage dont Malice n'a pas encore le badge scintille.
 Les badges ne sont que pour **Super Malice** : les autres personnages ont déjà leur pouvoir (et pas de moustache !).
 Avec eux, on passe directement par-dessus les stages d'entraînement (la carte ne les montre pas), les anneaux dorés disparaissent, et le Cœur du
 Volcan a quelques plateformes en plus pour franchir le grand mur et la grande lave (voir `sansBadges` dans `js/levels.js` ; le Défi
-de la Moustache-Grappin aussi, quand on l'essaie avec un autre personnage).
+de la Moustache-Grappin et celui de la Bulle de Savon aussi, quand on les essaie avec un autre personnage).
 
 ## Quand Malice a mal
 
@@ -798,8 +1130,14 @@ Chaque danger lui fait quelque chose de différent quand elle perd de l'énergie
 | Hérisson de roche qui roule | « Badaboum ! » roulée dans une **boule de cailloux** (on la voit toute petite qui tourne dedans), elle en ressort **aplatie comme une crêpe**, les bras et les jambes écartés comme une étoile de mer, toute grise de poussière ; puis elle se regonfle d'un coup : « **Pop !** » (elle peut rebouger dès qu'elle est sortie de la boule, toute plate) |
 | Pingouin grincheux qui glisse | « Wiiii ! » elle part en **toboggan sur le ventre**, les bras tendus devant elle, toute blanche de neige, jusqu'à s'arrêter (sur la glace, elle va bien plus loin ; au bord d'un trou, elle s'arrête toujours) ; elle se relève, et son **nez devient tout rouge**, qui brille un peu… « Ah… ah… **Atchoum !** » : elle **éternue des flocons de neige**, deux fois (elle peut rebouger dès qu'elle est relevée) |
 | Stalactite de glace | une grosse bosse soulève sa casquette, comme les ronces qui pendent |
-| Pierre de lave (le Bord du Cratère) | toute noire de suie, cheveux en pétard, elle tousse des petits nuages : « Kof kof ! » (comme les morceaux du cube) |
+| Poisson de lave | « Ouille, ça brûle ! » **les fesses et les cheveux en feu** : des flammes sur les fesses et sur la tête, les cheveux dressés, elle saute partout en se tenant les fesses à deux mains, toute rouge, et ça fume des deux côtés (deux petits bonds sur place, tout seuls : « Aïe ! », « Ouille ! ») ; puis les flammes s'éteignent. Touchée en plein saut au-dessus de la lave, elle repart d'abord en arc vers un endroit sûr |
+| Golem d'obsidienne | « Hé ! » dans son ventre tout lisse et brillant, **son reflet lui tire la langue** (et le golem rit : « Ho ho ho ! ») ; Malice **boude** : tournée de l'autre côté, les bras croisés, le nez en l'air et les yeux fermés, un petit nuage tout gribouillé au-dessus de la tête, « Hmpf ! », puis elle repart |
+| Braise qui sautille | « Aïe, mon nez ! » la braise saute **sur son nez** ! Malice **louche dessus**, toute étonnée (« … »), pendant qu'elle fume un peu ; « Ah… ah… » (la tête en arrière, les yeux qui se ferment) ; « **Atchoum !** » : elle éternue si fort que **la braise s'envole** en tournoyant, toute contente, et disparaît en petites étincelles ; le bout du nez reste un peu rouge |
+| Taupe mineuse | « Oups ! » elle tombe **la tête la première dans le wagonnet**, les jambes en l'air qui gigotent, et la taupe l'emmène un peu plus loin (« Hop, dans le wagonnet ! », jamais jusqu'au bord d'un trou) ; elle en sort d'une cabriole, **éblouie par la lampe** : des étoiles dans les yeux, elle **marche en zigzag, les bras tendus** (« Que de lumière ! »), puis on peut de nouveau la diriger |
+| Pierre de lave (le Bord du Cratère, et les battements du cœur au 5-1) | toute noire de suie, cheveux en pétard, elle tousse des petits nuages : « Kof kof ! » (comme les morceaux du cube) |
 | Maman Aigle qui pique (ou qui passe en rase-mottes) | comme le sanglier : « Wouaaah ! », projetée en l'air, elle tourne comme une toupie et retombe la tête en bas ; si elle portait un œuf, elle le lâche (il ne se casse jamais) ; en Classique et en Difficile, ses brindilles s'éparpillent, ou le dernier morceau du dessin s'envole |
+| La douche de vapeur et les boules de suie du Professeur Fumerolle | toute noire de suie, cheveux en pétard, elle tousse des petits nuages : « Kof kof ! » (comme les morceaux du cube) |
+| Ses robots à pistons | « Bong ! » K.O. une demi-seconde, comme les boulets des coccinelles |
 
 ## Commandes
 
@@ -814,14 +1152,14 @@ Chaque danger lui fait quelque chose de différent quand elle perd de l'énergie
 | C | Lancer des chips |
 | V | Moustache-grappin (avec le badge) |
 | E (ou U) | Lancer un éclair au chocolat du bocal (avec le badge Bocal à éclairs) |
-| B | Pouvoir du personnage |
+| B | Pouvoir du personnage (Super Malice : la bulle de savon, avec son badge) |
 | Échap ou P | Pause |
 | M | Couper le son |
 
 Sur tablette ou téléphone (à tenir à l'horizontale), des gros boutons apparaissent sur l'écran.
 Pas besoin de viser sans regarder : n'importe où sur la moitié droite de l'écran, on saute ; n'importe où
 sur la moitié gauche, on marche (◀ ou ▶ selon le côté où se pose le pouce). Les petits boutons
-(▼, caramel, chips, moustache, bocal) ne marchent que si on pose le doigt dessus, et un doigt garde son bouton
+(▼, caramel, chips, moustache, bocal, bulle) ne marchent que si on pose le doigt dessus, et un doigt garde son bouton
 jusqu'à ce qu'on le lève : on ne lance plus des chips en voulant sauter. Sur Android, le téléphone vibre
 un tout petit peu à chaque appui.
 Pour courir, c'est pareil avec le bouton ◀ ou ▶ (ou la manette) : un appui rapide, puis on rappuie
@@ -836,7 +1174,7 @@ Quand Malice touche un drapeau, il se transforme en papillon : si elle perd une 
 
 Astuce : si on ne touche à rien pendant quelques secondes, Malice se tourne vers toi et fait une grimace.
 Une manette de jeu fonctionne aussi : A (ou la croix vers le haut) pour sauter, X le caramel, B les chips, Y le
-pouvoir, L1 ou R1 la moustache-grappin, L2 ou R2 le bocal à éclairs, Start la pause.
+pouvoir (Super Malice : la bulle de savon), L1 ou R1 la moustache-grappin, L2 ou R2 le bocal à éclairs, Start la pause.
 
 ## Difficulté (choisie au début)
 
@@ -860,13 +1198,20 @@ sauvegardes (d'avant les mondes) sont reprises telles quelles (et le jeu écrit 
 Une sauvegarde d'avant les badges gardés reçoit, une seule fois, les badges de tous les stages d'avant sa case la
 plus loin (la Roulade comprise, pour quelqu'un qui était déjà dans le monde 2) : elle n'est jamais bloquée.
 La sauvegarde retient aussi les stages qu'elle connaît (`stages`, les noms de leurs badges ; sans ce champ, ceux
-d'avant le Bocal à éclairs). Quand un stage est ajouté sur le chemin (comme le Bocal à éclairs, après le monde 3), une
+d'avant le Bocal à éclairs). Quand un stage est ajouté sur le chemin (comme le Bocal à éclairs, après le monde 3, ou
+la Bulle de Savon, après le monde 5), une
 Super Malice qui l'avait déjà dépassé (sa case la plus loin est après lui, et elle n'était pas arrêtée avant par un
 stage dont elle n'avait pas le badge) reçoit son badge, une seule fois : elle n'est ni bloquée ni renvoyée en arrière,
 et le stage reste ouvert sur la carte pour le jouer quand on veut. Une sauvegarde qui n'est pas encore arrivée au
-nouveau stage le fera, comme tout le monde. Les **cadeaux des boss** (la plume dorée de Maman Aigle) sont gardés
-eux aussi (`cadeaux`, et à part, comme les badges) : n'importe quel personnage peut les recevoir. Une sauvegarde qui
-avait déjà dépassé le 4-4 avant l'arrivée de Maman Aigle n'a pas la plume : il faut rejouer le combat. Pour tout
+nouveau stage le fera, comme tout le monde. Les **cadeaux des boss** (la plume dorée de Maman Aigle, la cage ouverte du
+Professeur Fumerolle) sont gardés eux aussi (`cadeaux`, et à part, comme les badges) : n'importe quel personnage peut les recevoir. Une sauvegarde qui
+avait déjà dépassé le 4-4 avant l'arrivée de Maman Aigle n'a pas la plume : il faut rejouer le combat.
+Le bébé oiseau sauvé (`rescued`) : avant le Professeur Fumerolle, il l'était au bout du 5-1. Une sauvegarde où il est
+déjà sauvé le reste (le retour à la maison reste ouvert) ; une sauvegarde arrivée au 5-1, mais pas plus loin, n'est ni
+bloquée ni renvoyée en arrière : le 5-1 se finit maintenant par une arrivée ordinaire, qui ouvre le 5-2, et c'est le
+combat du 5-4 qui le sauve (une sauvegarde déjà au retour à la maison l'a toujours sauvé). Sur la carte, la cage
+ouverte ne se voit qu'avec le cadeau `cage`, gagné en battant le professeur ; une sauvegarde sauvée avant lui garde
+le nid vide d'avant (rejouer le 5-4 lui donne la cage, sans les nuages : le retour est déjà ouvert). Pour tout
 effacer (badges compris) :
 sur la carte, **Recommencer depuis le début** (une confirmation est demandée).
 
@@ -879,8 +1224,14 @@ La légende est en haut du fichier (`#` = sol, `~` = lave, `w` = flaque d'eau, `
 `x` = l'axe des ailes d'un moulin à vent (tout autour, rien de solide), `a` = petit nuage grognon,
 `z` = paratonnerre (une plaque de métal qu'on traverse par dessous, et qui grésille de temps en temps), `%` = bouchon en
 chocolat (seul un éclair lancé avec le bocal le fait fondre), `>` = éboulis (la pente de cailloux où l'on glisse),
-`0` = hérisson de roche, `+` = plaque de glace (on y glisse), `1` = pingouin grincheux, `i` = lucioles, `j` = fleur-lanterne,
-`J` = liane, `q` = écureuil, `k` = nid, `p` = le nid secret de l'oisillon qui donne une vie…). Un niveau peut avoir un terrier
+`0` = hérisson de roche, `+` = plaque de glace (on y glisse), `1` = pingouin grincheux, `:` = rails, `5` = wagonnet (sur
+les rails du dessous), `6` = radeau de pierre (à la surface de la lave), `8` = obsidienne (le mur du labyrinthe), `7` = faux
+mur (un passage secret), `2` = poisson de lave, `3` = golem d'obsidienne, `4` = taupe mineuse, `9` = touche de basalte
+(les `9` les uns sous les autres : le chemin de son dessus), `/` = porte de basalte, `;` = braise qui sautille, `$` = tuyau
+de vapeur (les `$` les uns sous les autres : le tuyau, posé sur la roche ou accroché au plafond, et le chemin de sa
+vapeur), `?` = vanne, `i` = lucioles, `j` = fleur-lanterne,
+`J` = liane, `q` = écureuil, `k` = nid, `p` = le nid secret de l'oisillon qui donne une vie, `N` = le bébé oiseau
+sur son rocher, au bout du 5-1 (la pince à vapeur l'emporte, puis c'est l'arrivée)…). Un niveau peut avoir un terrier
 secret sous terre (`terrier` : voir la légende), se passer la nuit (`dark: "nuit"`, avec un grand champ éclairé
 par la lune : `clairDeLune`), monter tout en haut d'un arbre creux (`grimpe`, `tronc`, `couronne` : voir le Vieux Chêne),
 se passer sous la pluie (`pluie`, comme le Moulin à Vent), avoir une rivière qui déborde et dont l'eau monte pendant
@@ -893,20 +1244,38 @@ est une ligne droite, `[première colonne, rangée du haut, dernière colonne, r
 là où elle passe, de la terre `#` dessous ; voir la Grande Glissade), ou être tout en glace (`theme: "glacier"` : de la
 roche de volcan sous la neige, des plaques de glace `+`, et les stalactites `A` sont en glace ; voir le Glacier Fumant),
 ou se passer dans les fumerolles du volcan (`theme: "fumerolles"` : la même roche sous la neige, des braises qui sautent
-de la lave, et la `cachette` est un gros nuage de vapeur ; voir le Défi de la Moustache-Grappin),
+de la lave, et la `cachette` est un gros nuage de vapeur ; voir le Défi de la Moustache-Grappin), ou dans les sources
+savonneuses (`theme: "savon"` : de la roche mauve sous la mousse, des braises qui sautent de la lave, et la `cachette`
+est un gros nuage de mousse ; voir le Défi de la Bulle de Savon),
 ou monter au bord d'un cratère qui gronde (`theme: "cratere"`, et `volcan` : les colonnes `[début, fin]` où il crache
 des pierres de lave, `[début, fin, n]` pour en cracher `n` de plus, `[début, fin, n, k]` pour gronder plus souvent
 (`k` fois l'écart habituel) ; `glacons` : les stalactites en glace ; `nid` : le grand nid de Maman Aigle dans le décor ;
-voir le Bord du Cratère).
+voir le Bord du Cratère), ou dans une mine (`theme: "mine"` : des rails `:` et leurs wagonnets `5`, des rivières de lave
+avec leurs radeaux `6`, des murs d'obsidienne `8` et des faux murs `7` ; voir la Mine d'Obsidienne), ou dans la salle
+aux colonnes de basalte (`theme: "basalte"` : des touches `9` et des portes `/` ; chaque tableau qui a des touches
+peut avoir son `piano` : `notes` (« do ré mi fa sol la si », en MAJUSCULES une octave plus haut), `periode` et
+`decalage` (la vague), ou bien, à la place de la vague, `monte` (la note de chaque touche fait monter la suivante),
+`echo` (les premières touches, les voix, font monter au loin celles de leur note), `accord` (les trois premières jouées
+ensemble font monter les autres, le pont, pour toujours), `ascenseur` (la touche monte avec Malice dessus) ou `fixe`
+(elles ne bougent pas) ; `air` (un petit air à jouer pour ouvrir les portes du tableau), `partition` et `recompense`
+(là où l'air est gravé, et où apparaît la sucette) ; voir le Piano de Basalte), ou tout au fond du volcan, chez les
+machines à vapeur (`theme: "magma"` : des tuyaux `$` et des vannes `?` ; chaque tableau qui a des tuyaux peut avoir sa
+`vapeur` : `periode`, `souffle` et `decalage` (leur rythme, en canon ; `ordre: "bas"` : de bas en haut ; un
+`decalage` négatif : de droite à gauche ; une liste de groupes, chacun avec ses colonnes `c0`, `c1`), ou `toujours`,
+ou une `vanne` qui les « ouvre » ou les « ferme » pour toujours, et `notes` (chaque tuyau siffle sa note : un orgue à
+vapeur) ; `vidange` : un bassin de lave et ses vannes, à tourner dans l'ordre ; `machines` :
+les machines du professeur dans le décor ; `cage` : la cage suspendue du bébé oiseau ; voir la Chambre du Magma).
 Il suffit de modifier les lettres et de recharger la page.
 
 **Les tableaux.** Un long niveau peut s'écrire en petits morceaux, les `tableaux`, posés bout à bout de gauche à
 droite (à la place de `map`) : chaque tableau a un nom, une idée, et sa petite carte. C'est comme ça que sont écrits
-les niveaux des mondes 1 à 4 (sauf les stages, et ceux où l'on grimpe, écrits en étages) : pour inventer un
+les niveaux des mondes 1 à 5 (sauf certains stages, et ceux où l'on grimpe, écrits en étages) : pour inventer un
 passage, on glisse un tableau de plus entre deux autres. Les colonnes écrites dans un tableau (`updrafts`, `storms`,
-`winds`, `galeries`, `clairDeLune`, `arene`, et au Volcan `glissades`, `volcan`, `nid`) se comptent depuis son bord
-gauche. D'habitude, tous les tableaux d'un niveau ont le même nombre de lignes ; dans un niveau qui descend ou qui
-monte (la Grande Glissade, le Bord du Cratère), ils n'ont pas tous la même hauteur : `entree` et `sortie` donnent la rangée du sol par où l'on y entre, à gauche, et
+`winds`, `galeries`, `clairDeLune`, `arene`, au Volcan `glissades`, `volcan`, `nid`, la `partition` et la
+`recompense` d'un `piano`, les `machines`, la `vidange` et la `cage`, la `cachette`, et les cases en plus de ses
+`sansBadges` et de son `bebe`) se
+comptent depuis son bord gauche. D'habitude, tous les tableaux d'un niveau ont le même nombre de lignes ; dans un niveau qui descend ou qui
+monte (la Grande Glissade, le Bord du Cratère, la Chambre du Magma), ils n'ont pas tous la même hauteur : `entree` et `sortie` donnent la rangée du sol par où l'on y entre, à gauche, et
 par où l'on en sort, à droite (comptée depuis la première ligne du tableau), et chaque tableau est posé à sa hauteur,
 son entrée au niveau de la sortie du tableau d'avant ; ses rangées (`glissades`, `updrafts`, `storms`, `nid`) se
 comptent alors aussi depuis sa première ligne ; au-dessus, la roche et la glace de sa première ligne montent
@@ -916,14 +1285,35 @@ niveau de `LEVELS`, 1 le suivant…). L'outil essaie tous les sauts de Malice en
 et dit si l'arrivée est atteinte, quels bonbons sont hors d'atteinte, et s'il y a des culs-de-sac. Il connaît le
 sol, les plateformes, la lave, les ronces, l'eau, les nénuphars, les pissenlits et les courants d'air, et tout ce
 qu'on rencontre dans les mondes 2 à 4 : les champignons qui font rebondir, les plateformes qui bougent et les
-planches des moulins (on suppose qu'on attend le bon moment pour y monter), les lianes, la glace et les éboulis.
+planches des moulins (on suppose qu'on attend le bon moment pour y monter), les lianes, la glace et les éboulis,
+et au monde 5 les wagonnets (on y monte à leur gare, on s'y laisse emporter, on en saute avec leur élan : il nous
+lance haut, et juste avant les traverses jaunes, le saut attend), les radeaux
+de pierre (on en saute un peu plus bas, ils se sont enfoncés), les rails, l'obsidienne et les faux murs, et les
+touches de basalte (des planches qui bougent : on suit la vague de leur piano pendant un saut ; une touche qu'une
+note fait monter n'est là-haut qu'une fois cette note atteinte, la touche d'avant, sa voix pour un écho, les trois
+touches de l'accord pour le pont ; l'ascenseur monte avec Malice dessus, et on ne s'y pose que tout en bas ; les
+touches qui ne bougent pas sont du sol), les portes de basalte (ouvertes quand toutes les notes de l'air sont
+atteintes), et les tuyaux de vapeur (on suppose qu'on attend qu'ils soufflent : leur vapeur nous porte jusqu'à leur
+nuage, depuis le tuyau ou en sautant dedans ; un tuyau qu'une vanne ouvre ne souffle qu'une fois la vanne atteinte ;
+ceux du plafond qui soufflent à leur rythme sont comptés comme éteints ; ceux qui ne s'arrêtent jamais poussent
+Malice vers le bas jusqu'à ce que leur vanne soit atteinte, et le chemin écrit passe alors par la vanne ; un bassin
+que des vannes vident n'est plus de la lave quand toutes ses vannes sont atteintes, et le chemin écrit passe par
+elles, dans l'ordre ; les roues à aubes sont des moulins), et la
+**bulle de savon** (dans son stage, ou avec l'option `bulle` : depuis chaque endroit où l'on se tient, une bulle
+poussée vers chaque colonne jusqu'à 10 cases, puis on la fait éclater ou on en saute, en arrivant au-dessus de la
+colonne ou tout en haut, ou on attend qu'elle éclate ; elle dure 3,2 s, comme en Difficile, pour garder de la marge ;
+`bulle=6.5` pour celle du mode Bébé ; `autres` : comme les autres personnages, avec les cases de `sansBadges`, sans
+bulle). L'arrivée est le `G` (ou le bébé oiseau `N`, au bout du 5-1, où elle apparaît). Le 5-1 se vérifie avec
+`autres` : avec Malice, il faut le super saut et la moustache-grappin, que l'outil ne connaît pas.
 Il ne connaît pas les ennemis, ni ce qui dépend du moment (les éclairs, le vent, l'eau qui monte, les pierres de
-lave, les paratonnerres qui grésillent), ni les badges : à chaque fois, il rappelle sur une ligne « non modélisé
+lave, les paratonnerres qui grésillent), ni les badges (sauf la bulle) : à chaque fois, il rappelle sur une ligne « non modélisé
 dans ce niveau » ce dont son verdict ne tient pas compte. `easy` (par défaut) garde de la marge, `full` saute comme
 en vrai, `kid` comme une enfant qui débute ; les autres réglages sont expliqués en haut du fichier.
 Pour vérifier l'outil lui-même, `outils/rejoue.js` refait dans le vrai jeu (ouvert dans un Chrome sans écran) chaque
 saut du chemin que l'outil a trouvé (`path=fichier`), et liste les endroits où Malice ne retombe pas comme prévu :
-le mode d'emploi est en haut du fichier.
+le mode d'emploi est en haut du fichier. Pour chaque porte qui chante (le 5-3), `franchissable.js` dit si elle
+s'ouvre (« porte qui chante … : OUVERTE », toutes les notes de son air atteintes), et `rejoue.js` joue ensuite son air
+dans le vrai jeu, touche après touche, et dit si la porte s'ouvre vraiment.
 Un niveau où l'on grimpe (`grimpe` : le Vieux Chêne, la Crue, le Phare) s'écrit de même en `etages`, empilés du
 bas vers le haut (voir « LES ÉTAGES » dans `js/levels.js`) : le premier de la liste est celui du départ, tout en
 bas ; chaque étage a son nom et sa carte, qui finit par son plancher, et tous ont la même largeur. Les rangées
@@ -942,7 +1332,8 @@ au bout du monde (sur un autre niveau, sa case reste une case normale).
 haut de l'écran, les coups, la victoire, l'arrivée qui apparaît, la reprise au drapeau), et chaque boss a son
 propre fichier dans [`js/boss/`](js/boss/) (l'Épouvantail : [`js/boss/epouvantail.js`](js/boss/epouvantail.js) ;
 Pépé Chêne et Ronchon : [`js/boss/chene.js`](js/boss/chene.js) ; Bourrasque : [`js/boss/bourrasque.js`](js/boss/bourrasque.js) ;
-Maman Aigle : [`js/boss/aigle.js`](js/boss/aigle.js)), avec ses attaques, ses aides et ses dessins. Dans le niveau (`levels.js`) :
+Maman Aigle : [`js/boss/aigle.js`](js/boss/aigle.js) ; le Professeur Fumerolle :
+[`js/boss/fumerolle.js`](js/boss/fumerolle.js)), avec ses attaques, ses aides et ses dessins. Dans le niveau (`levels.js`) :
 - `boss: "epouvantail"` : le nom du boss (celui de `BOSSES.epouvantail = …` à la fin de son fichier) ;
 - `arene: [14, 33]` : la première et la dernière colonne de son arène (20 colonnes : la largeur de l'écran ; dans
   un tableau, comptées depuis son bord gauche, comme celle de l'Épouvantail dans le dernier tableau du 1-4) ;
@@ -974,24 +1365,30 @@ Malice sur son dos pendant le « Bravo ! » ; elle appelle elle-même `game.leve
 Chaque vie peut avoir son icône (`drawLife(ctx, x, y, full, t, i)`, i : laquelle, de gauche à droite ; c'est la plus
 à droite qui s'en va la première), comme les cinq manches de Maman Aigle. Une fin peut se jouer par-dessus tout
 l'écran (`drawScreen(ctx)`, en pixels de l'écran, sous le HUD : le vol de Maman Aigle jusqu'au Cœur du Volcan), et
-demander le silence (`quiet`, même après une pause). Un boss peut faire un **cadeau** gardé dans la sauvegarde (`game.giveGift('plume')`, dessiné sur la carte à
+demander le silence (`quiet`, même après une pause), ou sa propre musique (`outroSong`, comme la fête du Professeur
+Fumerolle ; il peut finir par `game.victory('rescue')` : le bébé oiseau est sauvé, et le retour à la maison s'ouvre).
+Un boss peut faire un **cadeau** gardé dans la sauvegarde (`game.giveGift('plume')`, dessiné sur la carte à
 côté de son château : `GIFTS` dans `js/carte.js`). Il peut aussi faire apparaître une **plateforme**
 (dans `world.platforms`, comme l'arc-en-ciel) et dessiner le **ciel** de son arène, derrière tout le décor
 (`drawSky`, comme le beau soleil de la fin). Sa vitesse suit la difficulté (`bossK` dans `DIFFS`, en haut de
 `js/game.js`), et chaque boss peut y avoir ses réglages (`acornHits` pour Pépé Chêne ; `gustHops`, `gustTickles`
 et `gustBells` pour Bourrasque ; `aigleEggs`, `aigleHops`, `aigleTwigs`, `aigleBits` et ses renforts `aigleEggDive`, `aigleDouble`, `aigleReturn`,
-`aigleDrop`, `aigleTire`, `aigleLand`, `aigleRest`, `aigleGap` pour Maman Aigle). Ajouter son fichier dans
+`aigleDrop`, `aigleTire`, `aigleLand`, `aigleRest`, `aigleGap` pour Maman Aigle ; `fumeCaramel`, `fumeAir`,
+`fumeRobots`, `fumeRobotSpeed`, `fumeDance`, `fumeDanceAll`, `fumeDanceCool`, `fumeCrans`, `fumeRelache`, `fumeLook`, `fumeGap`,
+`fumeLavaSafe` et ses renforts
+`fumeAlarm`, `fumeDouble`, `fumeSuie2`, `fumeDrop` pour le Professeur Fumerolle). Ajouter son fichier dans
 `index.html`, après `js/boss.js`.
 Un **nouveau monde** s'ajoute **à la fin** de `WORLDS` (sinon les numéros des mondes d'après changeraient).
 Si un niveau a un `world` qui n'est pas dans `WORLDS`, il n'apparaît pas et la console du navigateur le dit.
 
 Pour tester directement un niveau : `index.html?niveau=1-2` (monde 1, niveau 2 ; `?niveau=4-4` : le Bord du
-Cratère, avec Maman Aigle tout au bout), ou `index.html?niveau=3`
+Cratère, avec Maman Aigle tout au bout ; `?niveau=5-4` : la Chambre du Magma, avec le Professeur Fumerolle), ou `index.html?niveau=3`
 (le premier niveau du monde 3 : c'est aussi l'ancien « niveau 3 »), ou un stage d'entraînement : `index.html?stage=N`,
 le N-ième stage sur le chemin de la carte (maintenant : `?stage=1` la Roulade, `?stage=2` le Super Saut, `?stage=3`
-le Bocal à éclairs, `?stage=4` la Moustache-Grappin ; attention, un stage ajouté plus tôt sur le chemin décale les
-numéros : avant le Bocal à éclairs, `?stage=3` était la Moustache-Grappin), ou, ce qui ne change jamais, par le nom
-de son badge : `?stage=roulade`, `?stage=saut`, `?stage=bocal`, `?stage=grappin`.
+le Bocal à éclairs, `?stage=4` la Moustache-Grappin, `?stage=5` la Bulle de Savon ; attention, un stage ajouté plus
+tôt sur le chemin décale les numéros : avant le Bocal à éclairs, `?stage=3` était la Moustache-Grappin), ou, ce qui ne
+change jamais, par le nom de son badge : `?stage=roulade`, `?stage=saut`, `?stage=bocal`, `?stage=grappin`,
+`?stage=bulle`.
 Avec ces raccourcis, Malice a, pour l'essai, les badges des stages d'avant ce niveau (ils ne sont pas gardés : un
 badge ne se gagne qu'en finissant son stage avec Malice, jamais avec un autre personnage).
 On peut ajouter `&difficulte=bebe`, `&difficulte=classique` ou `&difficulte=difficile`.
@@ -1024,6 +1421,12 @@ On peut ajouter `&difficulte=bebe`, `&difficulte=classique` ou `&difficulte=diff
   | Le combat contre Maman Aigle | une grande chevauchée dans le ciel, comme un galop de chevaux ailés : en ré mineur et en 4/4, le rythme pointé qui galope, la mélodie au cor (les cuivres) qui sonne la charge, les cordes qui galopent dessous (« ta-ta-tam »), les timbales, et la harpe qui monte en glissando à chaque fin de mesure, comme un coup d'ailes ; au refrain, la flûte s'envole une octave plus haut ; à la fin, le glockenspiel en écho, comme une boîte à musique. Quand Malice chante sa berceuse, la musique s'arrête : « Au clair de la lune », tout doucement, au célesta et à la harpe |
   | Stage de la Moustache-Grappin | jazz swing, walking bass, substitution de triton |
   | Le Cœur du Volcan | marche épique en mineur, pédale d'orgue, timbales |
+  | La Mine d'Obsidienne | la même marche devenue une chanson de mineurs, plus lente : la mélodie au marimba (comme des pioches sur la pierre), le tuba une octave plus bas, la contrebasse en pizzicati, des coups d'enclume sur 2 et 4, l'orgue tout doucement en pédale ; au refrain, les cuivres reprennent la mélodie, et le glockenspiel en écho (les éclats d'obsidienne qui brillent) |
+  | Le Piano de Basalte | la même marche passée en majeur (tout en do majeur, comme les notes des touches de basalte, qui chantent toujours juste par-dessus : les accords de la♭ et de si♭ deviennent fa et sol, et les notes de la mélodie qui n'étaient pas en do majeur remontent d'un demi-ton) et devenue un morceau de piano : la mélodie au piano, la main gauche qui monte et redescend en arpèges (comme la vague des touches), la contrebasse, le célesta en écho ; au refrain, le glockenspiel monte en arpège à chaque mesure, et les timbales grondent tout doucement |
+  | La Chambre du Magma | la même marche, tout au fond, au rythme des machines à vapeur : un peu plus lente et plus lourde ; le tuba fait « tchou-tchou » en croches (les pistons), le charleston siffle et souffle comme la vapeur (la cymbale s'ouvre, pschhh, à chaque fin de mesure), l'orgue tient la pédale de la grande chambre ; la mélodie aux cuivres, l'accordéon (une vieille machine un peu poussive) une octave plus bas ; au refrain, le glockenspiel tinte en écho comme les manomètres, et les timbales grondent à chaque reprise |
+  | Le combat contre le Professeur Fumerolle | la marche du Cœur du Volcan devient une machine à vapeur qui s'emballe : plus vite, en ré mineur, en rythme « tchouf-tchouf » de locomotive ; la mélodie au calliope (l'orgue à vapeur des fêtes foraines), le tuba qui fait les pistons, le wood-block qui fait tic-tac comme ses engrenages, le charleston qui souffle comme la vapeur ; au refrain, les cuivres, avec le calliope une octave plus haut ; à la fin, le glockenspiel en écho, comme les manomètres. Quand la cage se pose, tout s'arrête : le bébé oiseau chante sa chanson triste (sifflée, en la mineur, avec la harpe) |
+  | Stage de la Bulle de Savon | une barcarolle (la chanson des bateliers, qui berce comme une barque) lente et ternaire, on flotte comme une bulle : la mélodie au célesta (une boîte à musique), la harpe qui monte et redescend en arpèges comme une vague, la contrebasse en pizzicati, des accords tout doux de septième et de neuvième (les reflets d'une bulle), le shaker qui murmure et un wood-block qui fait « plop » ; à la reprise, la flûte, avec le vibraphone en écho ; au refrain, le vibraphone, et le glockenspiel qui scintille |
+  | La grande fête (le bébé oiseau sauvé) | une samba joyeuse en fa majeur, les mains qui claquent, le shaker et le wood-block ; chacun a amené son instrument : la fanfare de cuivres, le steel drum de la Prairie, l'accordéon, la flûte du vent, les oiseaux qui sifflent, le calliope du professeur, et le glockenspiel qui scintille comme les confettis ; elle continue sur l'écran « Bravo ! » |
   | La Grotte aux Cristaux | do mineur, lent et mystérieux : la mélodie au célesta revient en écho, bourdon d'orgue, gouttes d'eau |
   | La Montagne des Nuages | ballade planante en fa majeur, flûte de pan, harpe en arpèges, nappes de cordes, carillon à vent |
   | Le Monde des Bonbons | polka de fête foraine : orgue de barbarie, tuba « oum-pa », glockenspiel, wood-blocks |

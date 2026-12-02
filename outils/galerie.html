@@ -42,10 +42,11 @@
     const withBird = P.has('oiseau');
     // poses communes, puis les poses spéciales des pouvoirs
     const POSES = ['idle', 'walk', 'run', 'jump', 'fall', 'pound', 'crouch', 'throw', 'hang', 'hurt', 'win', 'hold', 'float', 'vine', 'slip',
-      'ouch:butt', 'ouch:ko', 'ouch:soot', 'ouch:zap', 'ouch:wet', 'ouch:slime', 'ouch:dirt', 'ouch:pins', 'ouch:spin', 'ouch:croak', 'ouch:shake', 'ouch:hail', 'ouch:crepe', 'ouch:luge', 'surf', 'star', 'power1', 'power2'];
-    // les poses spéciales des pouvoirs (voir pouvoirs.js), et Malice en boule (la roulade)
+      'ouch:butt', 'ouch:ko', 'ouch:soot', 'ouch:zap', 'ouch:wet', 'ouch:slime', 'ouch:dirt', 'ouch:pins', 'ouch:spin', 'ouch:croak', 'ouch:shake', 'ouch:hail', 'ouch:crepe', 'ouch:luge', 'ouch:feu', 'ouch:reflet', 'ouch:wagon', 'ouch:nez', 'surf', 'star', 'power1', 'power2'];
+    // les poses spéciales des pouvoirs (voir pouvoirs.js), et Malice en boule (la roulade) et dans sa bulle de savon (la bulle
+    // elle-même est dessinée par Player.draw)
     const POWER_POSES = {
-      malice: ['roll'], lutin: ['magic'], bonbon: ['ball'], ronaxel: ['kick', 'siu'], poussin: ['flap'], luisy: ['glide'],
+      malice: ['roll', 'bulle'], lutin: ['magic'], bonbon: ['ball'], ronaxel: ['kick', 'siu'], poussin: ['flap'], luisy: ['glide'],
       messi: ['dribble'], licorne: ['charge'], dragon: ['breathe'], pingouin: ['slide'], chat: ['wall'],
       sirene: ['wave', 'bubble'], dino: ['stomp'], goku: ['kame', 'cloud'], gizmo: ['car'], gremlin: ['summon'],
     };
@@ -113,6 +114,17 @@
           if (c.p === 'ouch:crepe') Object.assign(o.ouch, { t: (t % 1.6) * 0.95, dur: 1.55 });
           // (le pingouin grincheux : à plat ventre en toboggan, il se relève, puis le nez tout rouge, et atchoum !)
           if (c.p === 'ouch:luge') Object.assign(o.ouch, { t: t % 3.1, dur: Art.LUGE.slide + Art.LUGE.up + Art.LUGE.nose, upT: Art.LUGE.slide });
+          // (le poisson de lave : les fesses et les cheveux en feu, elle saute partout en se tenant les fesses)
+          if (c.p === 'ouch:feu') Object.assign(o.ouch, { t: (t % 1.4) * 0.8, dur: 1.9 });
+          // (le golem d'obsidienne : un petit sursaut, puis elle boude, les bras croisés)
+          if (c.p === 'ouch:reflet') Object.assign(o.ouch, { t: t % 1.6, dur: 1.75 });
+          // (la braise qui sautille : sur le nez, il louche dessus, « Ah… ah… », « Atchoum ! », et elle s'envole)
+          if (c.p === 'ouch:nez') Object.assign(o.ouch, { t: t % 2.3, dur: 2.1 });
+          // (la taupe mineuse : la tête en bas dans le wagonnet, une cabriole, puis éblouie, elle marche les bras tendus)
+          if (c.p === 'ouch:wagon') {
+            Object.assign(o.ouch, { t: t % 3.1, dur: 3.1 });
+            if (Art.dazed(o.ouch) > 0) pose = 'walk';
+          }
         } else if (c.p === 'star') {
           pose = 'run';
           o.star = true;
