@@ -1001,7 +1001,7 @@ parmi 13 : on choisit son personnage après « Jouer ». Chacun a un pouvoir (to
 |---|---|
 | Le Lutin | un bloc lutin magique apparaît sous ses pieds (il disparaît au bout de 6 secondes) |
 | La Biche | double saut |
-| Gros Bonbon | garder B : il roule en boule, rebondit très haut et renverse les ennemis qu'il touche |
+| Gros Bonbon | garder B : il se met en boule et rebondit très haut ; en roulant, il renverse les ennemis qu'il touche (à l'arrêt, non : il a mal comme les autres) |
 | Ronaxel | tire un ballon ; en l'air, saut « SIUUU ! » tout là-haut |
 | Le Poussin | en l'air, il bat des ailes 3 fois pour remonter |
 | Luisy | saute très haut, et plane en gardant le saut appuyé |

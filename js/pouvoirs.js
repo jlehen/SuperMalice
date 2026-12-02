@@ -123,8 +123,10 @@ const POWERS = {
   bonbon: {
     bounce: 1.35,
     // (en boule, de n'importe quel côté : sinon il se faisait mal en roulant contre eux, et ne les écrasait
-    // qu'en leur tombant pile sur la tête)
-    knocks(p) { return !!p.pw.ball; },
+    // qu'en leur tombant pile sur la tête). Mais seulement quand il roule pour de bon, comme le dribble de Messi :
+    // planté sur place en tenant le bouton, tout ce qui venait le toucher tombait tout seul, c'était de la triche.
+    // À l'arrêt, il a mal comme tout le monde (ou il leur rebondit sur la tête).
+    knocks(p) { return !!p.pw.ball && Math.abs(p.vx) > 200; },
     knockWord: 'Boing !',
     update(p, dt, I) {
       const pw = p.pw;

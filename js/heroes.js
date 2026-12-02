@@ -17,7 +17,7 @@ const HEROES = [
   { id: 'malice', name: 'Super Malice', call: 'Malice', power: 'L\'héroïne', desc: 'Elle seule gagne les badges\u00a0: roulade, super saut, bocal à éclairs, moustache-grappin et bulle de savon\u00a0!', headY: -46 },
   { id: 'lutin', name: 'Le Lutin', call: 'Lutin', power: 'Bloc magique', desc: '{POUVOIR}\u00a0: un bloc lutin apparaît sous tes pieds, monte dessus\u00a0!', headY: -44 },
   { id: 'biche', name: 'La Biche', call: 'Biche', power: 'Double saut', desc: 'Saute une deuxième fois en l\'air\u00a0!', headY: -50 },
-  { id: 'bonbon', name: 'Gros Bonbon', call: 'Gros Bonbon', power: 'Boule rebondissante', desc: 'Reste appuyé sur {POUVOIR}\u00a0: en boule, tu rebondis très haut et tu renverses les ennemis\u00a0!', headY: -36 },
+  { id: 'bonbon', name: 'Gros Bonbon', call: 'Gros Bonbon', power: 'Boule rebondissante', desc: 'Reste appuyé sur {POUVOIR}\u00a0: en boule, tu rebondis très haut, et en roulant tu renverses les ennemis\u00a0!', headY: -36 },
   { id: 'ronaxel', name: 'Ronaxel', call: 'Ronaxel', power: 'Ballon et SIUUU', desc: '{POUVOIR}\u00a0: tire un ballon. En l\'air\u00a0: saut SIUUU, tout là-haut\u00a0!', headY: -52 },
   { id: 'poussin', name: 'Le Poussin', call: 'Poussin', power: 'Battements d\'ailes', desc: 'En l\'air, saute encore\u00a0: tu bats des ailes 3 fois pour remonter.', headY: -40 },
   { id: 'luisy', name: 'Luisy', call: 'Luisy', power: 'Grand saut plané', desc: 'Elle saute très haut. En tombant, garde le saut appuyé pour planer.', headY: -52 },
