@@ -17,8 +17,12 @@ const RAIL = ':';
 const KEY_CH = '9';
 const PORTE = '/';
 const BRAISE = ';';
+// la Chambre du Magma : les tuyaux de vapeur du professeur (le chemin de leur vapeur ; le tuyau lui-même reste dans les
+// cases, solide : voir SteamJet) et les vannes (solides : on les tourne en sautant dessus, voir Valve)
+const STEAM_CH = '$';
+const VALVE_CH = '?';
 // u : bloc magique du Lutin (il disparaît tout seul)
-const isSolidCh = (ch) => ch === '#' || ch === 'B' || ch === 'M' || ch === 'u' || ch === ICE || ch === PLUG || ch === OBSIDIAN || ch === PORTE || LUTIN_BLOCKS.includes(ch);
+const isSolidCh = (ch) => ch === '#' || ch === 'B' || ch === 'M' || ch === 'u' || ch === ICE || ch === PLUG || ch === OBSIDIAN || ch === PORTE || ch === STEAM_CH || ch === VALVE_CH || LUTIN_BLOCKS.includes(ch);
 // plateformes qu'on traverse par dessous : planche, nuage… pont arc-en-ciel, paratonnerre (le Phare sur la Falaise), ou
 // rails (la Mine d'Obsidienne)
 const isLedgeCh = (ch) => ch === '-' || ch === '=' || ch === 'z' || ch === RAIL;
@@ -220,6 +224,15 @@ class World {
     this.portes = [];
     if (def.map.some((row) => row.includes(KEY_CH))) this.findKeys(def);
     const embers = [];
+    // la Chambre du Magma : les tuyaux de vapeur (un groupe par tableau, "vapeur" dans levels.js), leurs jets (ceux qui
+    // montent sont aussi des planches : leur nuage de vapeur) et leurs vannes ; les machines du professeur et la cage du
+    // bébé oiseau, dans le décor
+    this.steams = [];
+    this.jets = [];
+    this.valves = [];
+    if (def.map.some((row) => row.includes(STEAM_CH) || row.includes(VALVE_CH))) this.findJets(def);
+    this.machines = (def.machines || []).map(([c, r, kind], i) => ({ x: (c + 0.5) * TILE, y: r * TILE, kind, v: hash2(c, r + i) }));
+    this.cage = def.cage ? { x: (def.cage[0] + 0.5) * TILE, y: def.cage[1] * TILE } : null;
 
     let start = { x: 3 * TILE, y: 11 * TILE };
     const flowerSpots = [];
@@ -293,6 +306,9 @@ class World {
           // reste dans les cases : voir findPortes), une braise (ses pieds sur le sol de la case du dessous)
           case KEY_CH: break;
           case PORTE: keep = true; break;
+          // la Chambre du Magma : un tuyau de vapeur, une vanne (déjà trouvés, voir findJets : ils restent dans les cases)
+          case STEAM_CH: keep = true; break;
+          case VALVE_CH: keep = true; break;
           case BRAISE: embers.push([mx, by]); break;
           case ICE: this.ice = true; keep = true; break;
           // la Grande Glissade : un hérisson de roche, posé sur la pente (sa case reste des éboulis), ou sur le sol de la
@@ -1240,6 +1256,74 @@ class World {
     }
   }
 
+  // ---------- La Chambre du Magma ----------
+  // Les tuyaux de vapeur : dans chaque colonne, chaque suite de $ les uns sous les autres est un jet ; côte à côte, avec
+  // le même chemin, c'est le même jet (plus large). Son tuyau est le $ du bas s'il est posé sur la roche (le jet monte),
+  // ou celui du haut s'il est accroché au plafond (le jet descend) : il reste dans les cases (solide) ; les autres $ sont
+  // le chemin de la vapeur (du vide). Chaque jet va dans le groupe de son tableau ("vapeurs", voir levels.js), et y est
+  // numéroté de gauche à droite (son décalage ; "ordre" : "bas" : de bas en haut) ; les vannes ? aussi.
+  findJets(def) {
+    const solidAt = (c, r) => r >= 0 && r < this.rows && isSolidCh(def.map[r][c]);
+    const runs = [];
+    for (let c = 0; c < this.cols; c++) {
+      for (let r = 0; r < this.rows; r++) {
+        if (def.map[r][c] !== STEAM_CH || (r > 0 && def.map[r - 1][c] === STEAM_CH)) continue;
+        let r1 = r;
+        while (r1 + 1 < this.rows && def.map[r1 + 1][c] === STEAM_CH) r1++;
+        const prev = runs.find((q) => q.c1 === c - 1 && q.r0 === r && q.r1 === r1);
+        if (prev) prev.c1 = c;
+        else runs.push({ c0: c, c1: c, r0: r, r1, up: solidAt(c, r1 + 1) || !solidAt(c, r - 1) });
+      }
+    }
+    this.steams = (def.vapeurs || []).map((d) => new SteamGroup(this, d));
+    let other = null;
+    const groupAt = (c) => {
+      let g = this.steams.find((q) => c >= q.c0 && c <= q.c1);
+      if (!g) {
+        if (!other) this.steams.push(other = new SteamGroup(this, {}));
+        g = other;
+      }
+      return g;
+    };
+    runs.sort((a, b) => a.c0 - b.c0);
+    for (const q of runs) {
+      const g = groupAt(q.c0);
+      const pipe = q.up ? q.r1 : q.r0;
+      const jet = new SteamJet(this, g, g.jets.length, q.c0, q.c1, pipe, q.up ? q.r0 : q.r1);
+      g.jets.push(jet);
+      this.jets.push(jet);
+      if (jet.up) this.platforms.push(jet);
+      for (let c = q.c0; c <= q.c1; c++) {
+        for (let r = q.r0; r <= q.r1; r++) if (r !== pipe) this.tiles[r][c] = '.';
+      }
+    }
+    // (une cheminée qu'on grimpe : ses tuyaux soufflent l'un après l'autre de bas en haut)
+    for (const g of this.steams) {
+      if (g.ordre === 'bas') g.jets.slice().sort((a, b) => b.pipeY - a.pipeY || a.x - b.x).forEach((j, i) => j.number(i));
+    }
+    for (let r = 0; r < this.rows; r++) {
+      for (let c = 0; c < this.cols; c++) {
+        if (def.map[r][c] !== VALVE_CH) continue;
+        const g = groupAt(c);
+        const v = new Valve(this, g, c, r);
+        g.valves.push(v);
+        this.valves.push(v);
+        // (déjà tournée avant de repartir d'un drapeau : elle l'est encore)
+        if (this.game && this.game.turnedValves && this.game.turnedValves.has(v.key) && !g.turned) {
+          g.turned = true;
+          for (const j of g.jets) j.number(j.i);
+        }
+      }
+    }
+  }
+
+  // La vapeur où est la boîte b (un jet qui souffle, et qui la porte ou la pousse), ou null. (Pas celui du nuage de
+  // vapeur où elle se tient.)
+  steamAt(b) {
+    for (const j of this.jets) if (b.platform !== j && j.holds(b)) return j;
+    return null;
+  }
+
   // Les portes de basalte : chaque groupe de cases / qui se touchent.
   findPortes() {
     const out = [];
@@ -1573,6 +1657,9 @@ class World {
     const p = this.player;
     for (const pn of this.pianos) pn.update(dt);
     for (const pl of this.platforms) pl.update(dt);
+    // (les jets qui montent sont des planches, déjà mis à jour)
+    for (const j of this.jets) if (!j.up) j.update(dt);
+    for (const v of this.valves) v.update(dt);
     for (const d of this.portes) d.update(dt);
     for (const rod of this.rods) rod.update(dt);
     p.update(dt);
@@ -2288,6 +2375,10 @@ class World {
     // la Crue : l'eau du fond (derrière tout ce qui bouge ; l'eau de devant est dessinée plus loin)
     if (this.flood) this.flood.draw(ctx, false);
     this.drawDecor(ctx, camX, camY);
+    // (la Chambre du Magma : les machines du professeur, dans le décor)
+    for (const m of this.machines) {
+      if (m.x > camX - 200 && m.x < camX + VIEW_W + 200 && m.y > camY - 40 && m.y < camY + VIEW_H + 260) Art.machine(ctx, m.x, m.y, m.kind, this.t, m.v);
+    }
     // (la Mine d'Obsidienne : les poteaux de bois sous les rails, derrière tout)
     if (this.trestles.length || this.hops.length) this.drawTrestles(ctx, camX);
     // (le Piano de Basalte : les partitions gravées au-dessus des pianos)
@@ -2339,11 +2430,16 @@ class World {
     }
     // le grand nid de Maman Aigle, sur son pic
     if (this.nest && this.onScreen({ x: this.nest.x - 130, y: this.nest.y - 100, w: 260, h: 120 })) Scenery.eagleNest(ctx, this.nest.x, this.nest.y);
+    // la cage du bébé oiseau, suspendue au-dessus de la Chambre du Magma
+    if (this.cage && this.onScreen({ x: this.cage.x - 60, y: this.cage.y - 120, w: 120, h: 140 }, 40)) Art.birdCage(ctx, this.cage.x, this.cage.y, this.t, this.cam.y);
     if (this.goal) this.goal.draw(ctx);
     // (les nénuphars qui flottent sont dessinés par-dessus l'eau, plus loin)
     // (un wagonnet où Malice est assise est dessiné par-dessus elle : ses bords cachent ses jambes)
+    // (les tuyaux de vapeur, leur vapeur et les vannes de la Chambre du Magma ; les jets qui montent sont aussi des planches)
+    for (const j of this.jets) j.draw(ctx);
+    for (const v of this.valves) v.draw(ctx);
     for (const pl of this.platforms) {
-      if (!pl.onWater && this.platformSeen(pl) && !(pl instanceof Wagon && pl.loaded)) pl.draw(ctx);
+      if (!pl.onWater && !(pl instanceof SteamJet) && this.platformSeen(pl) && !(pl instanceof Wagon && pl.loaded)) pl.draw(ctx);
     }
     for (const a of this.anchors) {
       if (this.onScreen(a, 100)) a.draw(ctx);
@@ -2452,7 +2548,8 @@ class World {
         // (les plaques des paratonnerres aussi, avec leur pointe : voir LightningRod)
         // (et les faux murs des passages secrets, par-dessus Malice : voir drawSecrets)
         // (et les portes de basalte, qui s'enfoncent dans le sol : voir BasaltDoor)
-        if (ch === '.' || ch === '~' || ch === '|' || ch === WATER || ch === 'z' || ch === SECRET || ch === PORTE) continue;
+        // (et les tuyaux de vapeur et les vannes de la Chambre du Magma : voir SteamJet et Valve)
+        if (ch === '.' || ch === '~' || ch === '|' || ch === WATER || ch === 'z' || ch === SECRET || ch === PORTE || ch === STEAM_CH || ch === VALVE_CH) continue;
         if (capped && (ch === '-' || ch === 'M')) continue;
         // (les ponts de corde du marais sont dessinés à part : voir drawBridges)
         if (ch === '=' && this.cabins) continue;
@@ -2665,8 +2762,8 @@ class World {
         if (r === this.rows - 1) bottom += 40;
         // (dans la Mine d'Obsidienne, la lave est un peu plus bas dans sa case, juste là où elle brûle les pieds : on voit
         // bien les radeaux de pierre qui flottent dessus, et s'enfoncent)
-        // (de même dans la rivière chantante du Piano de Basalte)
-        const drop = surface && (this.theme === 'mine' || this.theme === 'basalte') ? 10 : 0;
+        // (de même dans la rivière chantante du Piano de Basalte, et dans la Chambre du Magma)
+        const drop = surface && (this.theme === 'mine' || this.theme === 'basalte' || this.theme === 'magma') ? 10 : 0;
         run(ctx, c * TILE, (e + 1) * TILE, r * TILE + drop, surface, bottom, this.t);
         // dans le noir de la grotte, la lave éclaire
         if (this.dark && surface) {

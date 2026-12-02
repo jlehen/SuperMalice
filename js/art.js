@@ -8422,7 +8422,560 @@ const Art = (() => {
     return { ember, cross, jerk, nose };
   }
 
+  // ---------------- La Chambre du Magma ----------------
+  // Un manomètre (rond, cerclé de laiton) au centre (x, y), de rayon r : son aiguille va de k = 0 (en bas à gauche) à
+  // k = 1 (en haut à droite, dans le rouge) ; shake : elle tremble.
+  function gauge(ctx, x, y, r, k, shake) {
+    circlePath(ctx, x, y, r + 2.5);
+    paint(ctx, '#c9973a', '#5a3a12', 1.4);
+    circlePath(ctx, x, y, r);
+    ctx.fillStyle = '#fbf4e2';
+    ctx.fill();
+    const a0 = Math.PI * 0.75;
+    const sweep = Math.PI * 1.5;
+    ctx.strokeStyle = '#e8402a';
+    ctx.lineWidth = r * 0.28;
+    ctx.beginPath();
+    ctx.arc(x, y, r * 0.72, a0 + sweep * 0.72, a0 + sweep);
+    ctx.stroke();
+    ctx.strokeStyle = '#4a3a2a';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const a = a0 + (sweep * i) / 4;
+      ctx.beginPath();
+      ctx.moveTo(x + Math.cos(a) * r * 0.78, y + Math.sin(a) * r * 0.78);
+      ctx.lineTo(x + Math.cos(a) * r * 0.95, y + Math.sin(a) * r * 0.95);
+      ctx.stroke();
+    }
+    const a = a0 + sweep * clamp(k, 0, 1) + (shake || 0);
+    ctx.strokeStyle = '#1a1010';
+    ctx.lineWidth = 1.8;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + Math.cos(a) * r * 0.82, y + Math.sin(a) * r * 0.82);
+    ctx.stroke();
+    ctx.lineCap = 'butt';
+    circlePath(ctx, x, y, 2);
+    ctx.fillStyle = '#1a1010';
+    ctx.fill();
+  }
+
+  // Un gros nuage de vapeur tout rond, de large w, centré en x, son dessus en y (a : son opacité).
+  function steamCloud(ctx, x, y, w, t, a, seed) {
+    ctx.save();
+    ctx.globalAlpha = a;
+    const n = Math.max(3, Math.round(w / 22));
+    ctx.fillStyle = '#cfd6e6';
+    for (let i = 0; i < n; i++) {
+      const px = x - w / 2 + 10 + ((w - 20) * i) / (n - 1);
+      circlePath(ctx, px, y + 13 + Math.sin(t * 3 + i * 1.7 + seed) * 1.5, 12);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#ffffff';
+    for (let i = 0; i < n; i++) {
+      const px = x - w / 2 + 10 + ((w - 20) * i) / (n - 1);
+      circlePath(ctx, px, y + 7 + Math.sin(t * 4 + i * 2.3 + seed) * 2, 11 + (i % 2) * 3);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Un jet de vapeur du professeur (voir SteamJet) : le tuyau de laiton (planté dans le sol, ou accroché au plafond) et son
+  // manomètre, la vapeur, et en haut du jet qui monte, le nuage de vapeur où l'on tient debout. Quand il ne souffle pas,
+  // un nuage tout pâle, en pointillés, montre jusqu'où il porte (plus net pendant l'annonce).
+  function steamJet(ctx, j, t, camY, camX) {
+    const x = j.x;
+    const w = j.w;
+    const cx = x + w / 2;
+    const T = TILE;
+    const st = j.state;
+    const flick = st === 'sputter' ? 0.55 + 0.45 * Math.sin(t * 38) : 1;
+    ctx.save();
+    // --- la vapeur
+    if (j.reach > 0.01) {
+      ctx.globalAlpha = flick;
+      if (j.up) {
+        const top = j.pipeY - (j.pipeY - j.topY) * j.reach;
+        const g = ctx.createLinearGradient(0, top, 0, j.pipeY);
+        g.addColorStop(0, 'rgba(255,255,255,0.45)');
+        g.addColorStop(1, 'rgba(255,255,255,0.15)');
+        ctx.fillStyle = g;
+        ctx.fillRect(x + 10, top, w - 20, j.pipeY - top);
+        // (des bouffées qui montent le long du jet)
+        const len = j.pipeY - top;
+        for (let i = 0; i < 10; i++) {
+          const u = (t * 1.6 + i / 10 + j.i * 0.13) % 1;
+          const py = j.pipeY - u * len;
+          const px = cx + Math.sin(t * 2.5 + i * 2.1) * (w / 2 - 20) * 0.7;
+          ctx.globalAlpha = flick * 0.55 * (1 - u * 0.4);
+          ctx.fillStyle = '#ffffff';
+          circlePath(ctx, px, py, 8 + u * 8);
+          ctx.fill();
+        }
+        // (le nuage ondule un peu : seulement dans le dessin, Malice y reste bien à plat)
+        if (j.reach > 0.95) steamCloud(ctx, cx, j.y - 6 + Math.sin(t * 5 + j.i) * STEAM.bob, w + 6, t, 0.92 * flick, j.i);
+      } else {
+        const bot = j.pipeY + (j.botY - j.pipeY) * j.reach;
+        const g = ctx.createLinearGradient(0, j.pipeY, 0, bot);
+        g.addColorStop(0, 'rgba(255,255,255,0.5)');
+        g.addColorStop(1, 'rgba(255,255,255,0.2)');
+        ctx.fillStyle = g;
+        ctx.fillRect(x + 8, j.pipeY, w - 16, bot - j.pipeY);
+        const len = bot - j.pipeY;
+        for (let i = 0; i < 10; i++) {
+          const u = (t * 1.9 + i / 10 + j.i * 0.17) % 1;
+          const py = j.pipeY + u * len;
+          const px = cx + Math.sin(t * 2.2 + i * 1.9) * (w / 2 - 18) * 0.7;
+          ctx.globalAlpha = flick * 0.6 * (1 - u * 0.3);
+          ctx.fillStyle = '#ffffff';
+          circlePath(ctx, px, py, 7 + u * 9);
+          ctx.fill();
+        }
+        // (des flèches qui montrent qu'elle pousse vers le bas)
+        ctx.globalAlpha = flick * 0.5;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        for (let i = 0; i < 2; i++) {
+          const ay = j.pipeY + ((t * 160 + i * len * 0.5) % Math.max(1, len - 20)) + 10;
+          ctx.beginPath();
+          ctx.moveTo(cx - 9, ay - 6);
+          ctx.lineTo(cx, ay + 3);
+          ctx.lineTo(cx + 9, ay - 6);
+          ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+    // --- un tuyau du plafond qui va souffler : là où il va pousser, en pointillés jusqu'en bas (de plus en plus net
+    // pendant que l'aiguille monte), et la lave qui bouillonne et rougeoie juste en dessous
+    if (!j.up && st === 'warn') {
+      const k = j.needle;
+      ctx.save();
+      ctx.globalAlpha = 0.25 + 0.55 * k;
+      ctx.setLineDash([7, 7]);
+      ctx.lineDashOffset = -t * 40;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5;
+      roundRectPath(ctx, x + 6, j.pipeY + 2, w - 12, j.botY - j.pipeY - 4, 10);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // (des flèches pâles qui descendent)
+      ctx.globalAlpha = 0.2 + 0.5 * k;
+      ctx.lineWidth = 3;
+      for (let i = 0; i < 3; i++) {
+        const ay = j.pipeY + 24 + ((t * 90 + i * 60) % Math.max(1, j.botY - j.pipeY - 40));
+        ctx.beginPath();
+        ctx.moveTo(cx - 8, ay - 5);
+        ctx.lineTo(cx, ay + 3);
+        ctx.lineTo(cx + 8, ay - 5);
+        ctx.stroke();
+      }
+      if (j.lavaY !== null) {
+        const ly = j.lavaY + 10;
+        const g = ctx.createRadialGradient(cx, ly, 4, cx, ly, w * 0.7);
+        g.addColorStop(0, 'rgba(255,250,220,' + (0.35 + 0.5 * k).toFixed(3) + ')');
+        g.addColorStop(1, 'rgba(255,200,80,0)');
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = g;
+        ctx.fillRect(x - w * 0.2, ly - w * 0.5, w * 1.4, w * 0.7);
+        // (des bulles qui gonflent et éclatent)
+        for (let i = 0; i < 5; i++) {
+          const u = (t * (1.3 + 0.2 * i) + i * 0.37 + j.i * 0.21) % 1;
+          const bx = x + 10 + ((w - 20) * ((i * 0.618 + j.i * 0.3) % 1));
+          ctx.globalAlpha = (1 - u) * (0.5 + 0.5 * k);
+          ctx.fillStyle = i % 2 ? '#ffe9a0' : '#ffb347';
+          circlePath(ctx, bx, ly - 2 - u * 10, 3 + u * 6 * (0.5 + k));
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+    // --- jusqu'où il porte, quand il ne souffle pas (le jet qui monte) ; plus net pendant l'annonce
+    if (j.up && j.reach < 0.95 && st !== 'off') {
+      const a = st === 'warn' ? 0.25 + 0.35 * j.needle : 0.16;
+      ctx.save();
+      ctx.globalAlpha = a * (1 - j.reach);
+      ctx.setLineDash([5, 6]);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      roundRectPath(ctx, x + 4, j.topY - 2, w - 8, 16, 8);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+    // --- le tuyau de laiton
+    const pw = Math.min(w - 8, Math.max(34, w - 14));
+    const px = cx - pw / 2;
+    const body = (y0, y1) => {
+      const g = ctx.createLinearGradient(px, 0, px + pw, 0);
+      g.addColorStop(0, '#7a4e1c');
+      g.addColorStop(0.3, '#e8b45a');
+      g.addColorStop(0.55, '#c98e36');
+      g.addColorStop(1, '#5e3a12');
+      ctx.fillStyle = g;
+      ctx.fillRect(px, y0, pw, y1 - y0);
+      ctx.strokeStyle = '#3e2608';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(px, y0, pw, y1 - y0);
+      // (des bagues et des rivets)
+      ctx.fillStyle = 'rgba(60,36,8,0.55)';
+      ctx.fillRect(px, (y0 + y1) / 2 - 2, pw, 4);
+      ctx.fillStyle = '#ffe6a8';
+      for (const rx of [px + 5, px + pw - 5]) {
+        circlePath(ctx, rx, (y0 + y1) / 2, 1.6);
+        ctx.fill();
+      }
+    };
+    const rim = (ry, down) => {
+      roundRectPath(ctx, px - 5, ry - 5, pw + 10, 10, 4);
+      paint(ctx, '#d9a447', '#3e2608', 1.5);
+      ctx.fillStyle = '#2a1806';
+      ellipsePath(ctx, cx, ry + (down ? 2 : -1), pw / 2 - 3, 3);
+      ctx.fill();
+    };
+    if (j.up) {
+      body(j.pipeY + 4, j.pipeY + T);
+      rim(j.pipeY + 4, false);
+      // le manomètre, sur le côté du tuyau
+      const sh = st === 'warn' ? Math.sin(t * 50) * 0.08 * j.needle : 0;
+      ctx.strokeStyle = '#3e2608';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(px + pw - 2, j.pipeY + 30);
+      ctx.lineTo(px + pw + 6, j.pipeY + 30);
+      ctx.stroke();
+      gauge(ctx, px + pw + 12, j.pipeY + 28, 9, j.needle, sh);
+    } else {
+      body(j.pipeY - T, j.pipeY - 4);
+      rim(j.pipeY - 4, true);
+      // le manomètre, au bout d'une tige qui pend du tuyau : toujours dans l'écran (même quand le tuyau est au-dessus,
+      // ou tout au bord), sous les cœurs et les boutons du haut, et au-dessus de ceux du bas ; plus gros que celui des
+      // tuyaux du sol
+      const sh = st === 'warn' ? Math.sin(t * 50) * 0.08 * j.needle : 0;
+      const gx = clamp(px + pw + 16, camX + 30, camX + VIEW_W - 30);
+      const gy = clamp(j.pipeY + 22, camY + 160, Math.max(camY + 160, Math.min(j.botY - 20, camY + VIEW_H - 150)));
+      ctx.strokeStyle = '#3e2608';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(px + pw - 2, j.pipeY - 14);
+      ctx.lineTo(gx, j.pipeY - 14);
+      ctx.lineTo(gx, gy - 14);
+      ctx.stroke();
+      if (st === 'warn') {
+        ctx.save();
+        ctx.globalAlpha = 0.35 + 0.4 * Math.abs(Math.sin(t * 9));
+        circlePath(ctx, gx, gy, 20);
+        ctx.fillStyle = '#ffe28a';
+        ctx.fill();
+        ctx.restore();
+      }
+      gauge(ctx, gx, gy, 12, j.needle, sh);
+    }
+    ctx.restore();
+  }
+
+  // Une vanne (voir Valve) : un bout de gros tuyau de fonte, et sa roue rouge couchée dessus (ang : elle tourne) ; tant
+  // qu'on ne l'a pas tournée, une flèche qui sautille invite à sauter dessus ; ensuite, une petite lumière verte.
+  function valve(ctx, x, y, ang, turned, kind, t) {
+    const T = TILE;
+    ctx.save();
+    roundRectPath(ctx, x + 6, y + 8, T - 12, T - 8, 4);
+    paint(ctx, '#5a5866', '#1c1a24', 1.6);
+    ctx.fillStyle = '#7a7888';
+    ctx.fillRect(x + 12, y + 10, 6, T - 12);
+    roundRectPath(ctx, x + 2, y + 4, T - 4, 9, 3);
+    paint(ctx, '#6c6a7a', '#1c1a24', 1.4);
+    // la roue rouge, couchée, vue un peu d'en haut
+    const cx = x + T / 2;
+    const cy = y + 2;
+    ctx.strokeStyle = '#7a0e0e';
+    ctx.lineWidth = 2.5;
+    for (let i = 0; i < 3; i++) {
+      const a = ang + (i * Math.PI) / 3;
+      ctx.beginPath();
+      ctx.moveTo(cx - Math.cos(a) * 19, cy - Math.sin(a) * 5);
+      ctx.lineTo(cx + Math.cos(a) * 19, cy + Math.sin(a) * 5);
+      ctx.stroke();
+    }
+    ellipsePath(ctx, cx, cy, 20, 6);
+    ctx.strokeStyle = '#4a0606';
+    ctx.lineWidth = 6;
+    ctx.stroke();
+    ctx.strokeStyle = '#e8302a';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    circlePath(ctx, cx, cy, 3.5);
+    ctx.fillStyle = '#ffd27a';
+    ctx.fill();
+    // la petite lampe : rouge, puis verte
+    circlePath(ctx, x + T - 13, y + 26, 4);
+    ctx.fillStyle = turned ? '#5aff7a' : '#ff5a4a';
+    ctx.fill();
+    if (!turned) {
+      const b = Math.abs(Math.sin(t * 4)) * 8;
+      ctx.fillStyle = 'rgba(255,230,120,0.95)';
+      ctx.strokeStyle = '#6a3a00';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - 9, y - 40 - b);
+      ctx.lineTo(cx + 9, y - 40 - b);
+      ctx.lineTo(cx + 9, y - 30 - b);
+      ctx.lineTo(cx + 15, y - 30 - b);
+      ctx.lineTo(cx, y - 16 - b);
+      ctx.lineTo(cx - 15, y - 30 - b);
+      ctx.lineTo(cx - 9, y - 30 - b);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Les machines du professeur, dans le décor (posées sur le sol en y, centrées en x ; v : un nombre au hasard, de 0 à 1) :
+  // 'robot' (un petit robot à pistons, éteint, assis dans son coin), 'chaudiere' (une grosse chaudière qui ronronne),
+  // 'tuyaux' (des tuyaux qui montent le long de la roche), 'manometre' (un grand manomètre sur son pied), 'tableau' (le
+  // tableau noir du professeur : des ailes dessinées à la craie, et des flèches).
+  function machine(ctx, x, y, kind, t, v) {
+    ctx.save();
+    ctx.translate(x, y);
+    if (kind === 'robot') {
+      // (un peu penché, la tête basse : il dort)
+      ctx.rotate(-0.06 + v * 0.12);
+      ctx.strokeStyle = '#3a3440';
+      ctx.lineWidth = 5;
+      for (const s of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(s * 9, -16);
+        ctx.lineTo(s * 12, -2);
+        ctx.stroke();
+        roundRectPath(ctx, s * 12 - 7, -5, 14, 6, 2);
+        paint(ctx, '#56505e', '#1e1a24', 1);
+      }
+      roundRectPath(ctx, -17, -46, 34, 32, 6);
+      paint(ctx, '#8a7a6a', '#2e241c', 1.6);
+      ctx.fillStyle = '#6a5a4a';
+      ctx.fillRect(-13, -38, 26, 4);
+      for (const rx of [-12, 12]) {
+        circlePath(ctx, rx, -42, 1.6);
+        ctx.fillStyle = '#d8c8a8';
+        ctx.fill();
+      }
+      // ses bras à pistons, pendants
+      for (const s of [-1, 1]) {
+        ctx.fillStyle = '#b8b0c0';
+        ctx.fillRect(s * 17 - (s > 0 ? 0 : 5), -42, 5, 14);
+        ctx.fillStyle = '#56505e';
+        ctx.fillRect(s * 19 - 4, -30, 8, 14);
+        circlePath(ctx, s * 20, -14, 4.5);
+        paint(ctx, '#8a7a6a', '#2e241c', 1);
+      }
+      // la tête, et son gros œil éteint
+      roundRectPath(ctx, -12, -66, 24, 20, 5);
+      paint(ctx, '#9a8a78', '#2e241c', 1.6);
+      circlePath(ctx, 0, -56, 6);
+      paint(ctx, '#3a3a44', '#1a1820', 1.2);
+      ctx.fillStyle = 'rgba(255,255,255,0.25)';
+      circlePath(ctx, -2, -58, 2);
+      ctx.fill();
+      ctx.strokeStyle = '#2e241c';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, -66);
+      ctx.lineTo(3, -76);
+      ctx.stroke();
+      circlePath(ctx, 3, -78, 3);
+      paint(ctx, '#5a5050', '#2e241c', 1);
+      // (une toile d'araignée, parfois)
+      if (v > 0.5) {
+        ctx.strokeStyle = 'rgba(230,230,240,0.35)';
+        ctx.lineWidth = 0.8;
+        for (let i = 0; i < 4; i++) {
+          ctx.beginPath();
+          ctx.moveTo(12, -66);
+          ctx.lineTo(12 + Math.cos(-0.2 + i * 0.5) * 16, -66 + Math.sin(-0.2 + i * 0.5) * 16);
+          ctx.stroke();
+        }
+      }
+    } else if (kind === 'chaudiere') {
+      roundRectPath(ctx, -38, -96, 76, 96, 14);
+      const g = ctx.createLinearGradient(-38, 0, 38, 0);
+      g.addColorStop(0, '#4a2a1a');
+      g.addColorStop(0.35, '#a8643a');
+      g.addColorStop(1, '#3a1e10');
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.strokeStyle = '#1e0e06';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#ffd8a0';
+      for (let i = 0; i < 4; i++) {
+        for (const sx of [-30, 30]) {
+          circlePath(ctx, sx, -84 + i * 22, 1.8);
+          ctx.fill();
+        }
+      }
+      // la porte du foyer, et le feu qui ronronne
+      const fl = 0.6 + 0.4 * Math.sin(t * 7 + v * 9);
+      roundRectPath(ctx, -16, -36, 32, 24, 4);
+      paint(ctx, '#2a1408', '#120804', 1.5);
+      ctx.fillStyle = `rgba(255,${120 + Math.floor(fl * 80)},40,${0.6 + 0.3 * fl})`;
+      for (let i = 0; i < 4; i++) ctx.fillRect(-12 + i * 7, -32, 4, 16);
+      gauge(ctx, 0, -66, 12, 0.4 + 0.2 * Math.sin(t * 0.7 + v * 5), 0);
+      // la cheminée
+      ctx.fillStyle = '#3a2418';
+      ctx.fillRect(18, -140, 12, 46);
+      if (((t * 0.4 + v) % 1) < 0.5) {
+        const u = ((t * 0.8 + v) % 1);
+        ctx.globalAlpha = 0.4 * (1 - u);
+        ctx.fillStyle = '#ffffff';
+        circlePath(ctx, 24 + u * 10, -146 - u * 40, 8 + u * 10);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    } else if (kind === 'tuyaux') {
+      // trois tuyaux de laiton qui montent le long de la roche, et se coudent tout en haut pour y entrer
+      for (let i = 0; i < 3; i++) {
+        const px = -30 + i * 22;
+        const top = -220 + i * 30 - v * 30;
+        const g = ctx.createLinearGradient(px, 0, px + 14, 0);
+        g.addColorStop(0, '#6a4416');
+        g.addColorStop(0.35, '#f0c070');
+        g.addColorStop(0.6, '#c8903e');
+        g.addColorStop(1, '#4a2e0c');
+        ctx.fillStyle = g;
+        ctx.fillRect(px, top, 14, -top);
+        // le coude, en haut
+        ctx.strokeStyle = '#b07a30';
+        ctx.lineWidth = 14;
+        ctx.beginPath();
+        ctx.arc(px - 12, top, 19, 0, -Math.PI / 2, true);
+        ctx.stroke();
+        // une bride boulonnée, à mi-hauteur
+        const by = top * 0.45;
+        roundRectPath(ctx, px - 3, by - 4, 20, 8, 2);
+        paint(ctx, '#8a5a1c', '#3e2608', 1);
+        ctx.fillStyle = '#ffe6a8';
+        circlePath(ctx, px + 1, by, 1.3);
+        ctx.fill();
+        circlePath(ctx, px + 13, by, 1.3);
+        ctx.fill();
+      }
+      gauge(ctx, 22, -100, 10, 0.3 + 0.1 * Math.sin(t + v * 6), 0);
+    } else if (kind === 'manometre') {
+      ctx.fillStyle = '#3e2608';
+      ctx.fillRect(-3, -60, 6, 60);
+      gauge(ctx, 0, -76, 18, 0.5 + 0.35 * Math.sin(t * 1.3 + v * 7), Math.sin(t * 23) * 0.02);
+    } else if (kind === 'tableau') {
+      // le tableau noir sur son chevalet
+      ctx.strokeStyle = '#6a4a2a';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-30, 0);
+      ctx.lineTo(-22, -92);
+      ctx.moveTo(30, 0);
+      ctx.lineTo(22, -92);
+      ctx.stroke();
+      roundRectPath(ctx, -44, -96, 88, 60, 4);
+      paint(ctx, '#2a3a32', '#6a4a2a', 4);
+      ctx.strokeStyle = 'rgba(240,240,230,0.85)';
+      ctx.lineWidth = 1.6;
+      // deux ailes à la craie, une flèche, et un gros « ? »
+      ctx.beginPath();
+      ctx.moveTo(-30, -62);
+      ctx.quadraticCurveTo(-24, -84, -6, -72);
+      ctx.moveTo(-30, -62);
+      ctx.quadraticCurveTo(-20, -70, -6, -66);
+      ctx.moveTo(-28, -58);
+      ctx.quadraticCurveTo(-18, -62, -8, -60);
+      ctx.moveTo(30, -62);
+      ctx.quadraticCurveTo(24, -84, 6, -72);
+      ctx.moveTo(30, -62);
+      ctx.quadraticCurveTo(20, -70, 6, -66);
+      ctx.moveTo(-14, -46);
+      ctx.lineTo(12, -46);
+      ctx.lineTo(7, -50);
+      ctx.moveTo(12, -46);
+      ctx.lineTo(7, -42);
+      ctx.stroke();
+      ctx.font = '700 14px Fredoka, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(240,240,230,0.85)';
+      ctx.fillText('?', 24, -40);
+    }
+    ctx.restore();
+  }
+
+  // La cage du bébé oiseau, suspendue par une chaîne qui monte jusqu'en haut de l'écran (camY) : son fond en (x, y). Elle
+  // se balance tout doucement, et le bébé oiseau y chante (des notes s'envolent).
+  function birdCage(ctx, x, y, t, camY) {
+    ctx.save();
+    const top = Math.min(y - 90, camY - 20);
+    ctx.translate(x, top);
+    ctx.rotate(Math.sin(t * 0.9) * 0.025);
+    const h = y - top;
+    // la chaîne
+    ctx.strokeStyle = '#8a8070';
+    ctx.lineWidth = 2.5;
+    for (let cy = 0; cy < h - 84; cy += 10) {
+      ellipsePath(ctx, (cy / 10) % 2 ? 0 : 0.5, cy + 5, (cy / 10) % 2 ? 2 : 4, 5);
+      ctx.stroke();
+    }
+    ctx.translate(0, h);
+    // l'anneau, le dôme et les barreaux dorés
+    ctx.strokeStyle = '#c9973a';
+    ctx.lineWidth = 3;
+    circlePath(ctx, 0, -86, 6);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(40,20,10,0.25)';
+    ctx.beginPath();
+    ctx.moveTo(-30, 0);
+    ctx.lineTo(-30, -48);
+    ctx.quadraticCurveTo(-30, -80, 0, -80);
+    ctx.quadraticCurveTo(30, -80, 30, -48);
+    ctx.lineTo(30, 0);
+    ctx.closePath();
+    ctx.fill();
+    // le bébé oiseau, sur son perchoir
+    ctx.strokeStyle = '#7a4a22';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-22, -20);
+    ctx.lineTo(22, -20);
+    ctx.stroke();
+    const sing = (t % 2.4) < 1.2;
+    babyBird(ctx, 0, -20, t, { noNest: true, chirp: sing && Math.floor(t * 6) % 2 === 0 });
+    if (sing) {
+      const u = (t % 1.2) / 1.2;
+      ctx.globalAlpha = 1 - u;
+      ctx.font = '700 16px Fredoka, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ffe9a0';
+      ctx.fillText(Math.floor(t / 2.4) % 2 ? '♫' : '♪', 14 + u * 18, -50 - u * 40);
+      ctx.globalAlpha = 1;
+    }
+    ctx.strokeStyle = '#e0b04a';
+    ctx.lineWidth = 2.5;
+    for (let i = 0; i <= 6; i++) {
+      const bx = -30 + i * 10;
+      const k = 1 - Math.pow(Math.abs(bx) / 30, 2);
+      ctx.beginPath();
+      ctx.moveTo(bx, 0);
+      ctx.lineTo(bx, -48 - 28 * Math.sqrt(Math.max(0, k)));
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.moveTo(-30, -48);
+    ctx.quadraticCurveTo(-30, -80, 0, -80);
+    ctx.quadraticCurveTo(30, -80, 30, -48);
+    ctx.stroke();
+    roundRectPath(ctx, -34, -4, 68, 8, 3);
+    paint(ctx, '#c9973a', '#5a3a12', 1.5);
+    ctx.restore();
+  }
+
   return {
+    steamJet, valve, machine, birdCage, gauge,
     basaltKey, basaltDoor, partition, ember, NEZ, nezShape,
     grumpyCloud, cloudRain, SHAKE, shaking, shakeTilt, rockHog, pebbleBall, CREPE, crepeShape,
     icicle, steamPuffs, LUGE, lugeShape, redNose, grumpyPenguin, lavaRock,

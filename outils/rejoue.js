@@ -13,7 +13,9 @@
 // Pendant le rejeu, les ennemis, les éclairs, l'eau qui monte et les autres dangers qui bougent sont enlevés :
 // on ne vérifie que la géométrie des sauts. Les planches qui bougent sont mises là où l'outil les attend (les touches de
 // basalte aussi : tout leur piano au bon moment ; et pour un saut d'une case à l'autre, la touche qui est sur le chemin
-// tout en bas, comme l'outil qui suppose qu'on attend le bon moment). Un écart de quelques pixels au bord d'un
+// tout en bas, comme l'outil qui suppose qu'on attend le bon moment ; les tuyaux de vapeur du sol soufflent tout le temps,
+// et ceux du plafond jamais, comme l'outil qui suppose qu'on attend qu'ils soufflent, ou qu'ils se taisent ; ceux du
+// plafond qui ne s'arrêtent jamais soufflent comme dans le jeu, jusqu'à leur vanne). Un écart de quelques pixels au bord d'un
 // champignon ou d'une planche n'est pas grave ; un saut du chemin qui retombe ailleurs, ou dans la lave, mérite qu'on
 // regarde.
 // Node 22 ou plus (il utilise fetch et WebSocket), sans rien installer.
@@ -53,7 +55,15 @@ const path = JSON.parse(fs.readFileSync(pathFile, 'utf8'));
       // (le Piano de Basalte : les touches qu'une note fait monter, et les ascenseurs, sont en bas ; les portes fermées
       // restent fermées)
       for (const k of w.keys || []) if (k.role === 'dort' || k.role === 'lift') { k.state = 'low'; k.y = k.yLow; k.dy = 0; k.upT = 0; k.rode = false; k.forever = false; }
+      // (la Chambre du Magma : les tuyaux du sol soufflent, ceux du plafond se taisent ; sauf ceux du plafond qui ne
+      // s'arrêtent jamais, comme dans le jeu, jusqu'à ce que Malice tourne leur vanne)
+      for (const j of w.jets || []) {
+        if (!j.up && j.group.toujours) continue;
+        const st = j.up ? 'on' : 'off'; j.stateAt = () => st; j.state = st; j.reach = j.up ? 1 : 0;
+      }
     };
+    // le nuage de vapeur d'un jet du chemin (src : la case du haut de sa vapeur)
+    const jetOf = (m) => (w.jets || []).find((j) => j.up && j.c0 === m.src[0] && Math.round(j.topY / T) === m.src[1]);
     // une touche de basalte du chemin (src : la case du haut de son chemin), et son piano ; setKey : la touche à cet
     // endroit (« vague » : tout son piano à ce moment-là, clock ; les autres : elle reste là, tout en haut de ce qu'on
     // veut)
@@ -81,8 +91,12 @@ const path = JSON.parse(fs.readFileSync(pathFile, 'utf8'));
     let sprung = false;
     if (!w.__orig) { w.__orig = w.springAt.bind(w); }
     w.springAt = (...a) => { sprung = true; return w.__orig(...a); };
+    // (la Chambre du Magma : une vanne où le chemin s'est posé, avant, est tournée : comme Malice qui reste dessus)
+    const onValve = (cell) => Array.isArray(cell) && (w.valves || []).forEach((v) => { if (Math.round(v.x / T) === cell[0] && Math.round(v.y / T) - 1 === cell[1]) v.group.turn(v); });
+    for (let i = 0; i < i0; i++) if (path[i]) onValve(path[i].to);
     for (let i = i0; i < Math.min(i1, path.length); i++) {
       const e = path[i];
+      if (i > 0 && path[i - 1]) onValve(path[i - 1].to);
       if (['walk', 'pound', 'ride', 'slide'].includes(e.kind)) continue;
       quiet();
       if (p.puff) p.dropPuff();
@@ -143,7 +157,7 @@ const path = JSON.parse(fs.readFileSync(pathFile, 'utf8'));
         if (e.kind === 'fall') { air = true; p.coyote = 0; p.vx = legs[0].vx0; }
         else { p.platform = k; p.onGround = true; p.coyote = 0.1; p.vx = legs[0].vx0; }
       } else if (fromM) {
-        const pl = fromM === 'x' ? w.mills.find((m) => m.x === e.from.src[0] * T + 24).planks.slice().sort((a, b) => Math.hypot(a.x - e.from.x, a.y - e.from.y) - Math.hypot(b.x - e.from.x, b.y - e.from.y))[0] : platOf(e.from);
+        const pl = fromM === 'x' ? w.mills.find((m) => m.x === e.from.src[0] * T + 24).planks.slice().sort((a, b) => Math.hypot(a.x - e.from.x, a.y - e.from.y) - Math.hypot(b.x - e.from.x, b.y - e.from.y))[0] : fromM === 'steam' ? jetOf(e.from) : platOf(e.from);
         if (Math.hypot(pl.x - e.from.x, pl.y - e.from.y) > 14) note += ' (planche de départ à ' + Math.round(Math.hypot(pl.x - e.from.x, pl.y - e.from.y)) + ' px)';
         if (e.kind === 'fall') { air = true; p.coyote = 0; p.y = pl.y - p.h; p.vx = legs[0].vx0; }
         else { p.x = x + (pl.x - e.from.x); p.y = pl.y - p.h; p.platform = pl; p.onGround = true; p.coyote = 0.1; p.vx = legs[0].vx0; }
@@ -163,7 +177,7 @@ const path = JSON.parse(fs.readFileSync(pathFile, 'utf8'));
         p.x = x; p.vx = legs.length ? legs[0].vx0 : 0;
       }
       // --- les sauts, l'un après l'autre
-      let li = 0, t = 0, swingN = 0, prevVy = 0, first = true, seq = e.kind;
+      let li = 0, t = 0, swingN = 0, prevVy = 0, first = true, seq = e.kind, steamWait = 0;
       const tx = Array.isArray(e.to) ? e.to[0] * T + 24 : toS ? e.to.c * T + 24 : e.to.x + 60;
       // (sur la touche : comme le jeu, qui la joue ; tout en bas, au ras de la roche, on peut aussi être sur la roche, au
       // même niveau)
@@ -230,6 +244,12 @@ const path = JSON.parse(fs.readFileSync(pathFile, 'utf8'));
           if (nextLeg && nextLeg.after === 'spring' && nextLeg.held && p.vy > 0) H.jump = true;
           if (leg.after === 'spring' && leg.held && p.vy > -1100 && t < 0.05) H.jump = true;
         }
+        // (dans la vapeur qu'on visait : comme l'outil, on y est arrivé ; elle nous porte, on reste au milieu du jet)
+        const inJet = toM === 'steam' && w.steamAt && w.steamAt(p);
+        if (inJet && inJet.up && jetOf(e.to) === inJet) {
+          const err = inJet.x + inJet.w / 2 - (p.x + p.w / 2);
+          H.left = err < -8; H.right = err > 8;
+        }
         prevVy = p.vy; sprung = false;
         // (les lianes que personne ne tient pendent tout droit, comme dans l'outil)
         for (const v of w.vines) if (!v.holder() && v !== p.vineLast) { v.ang = 0; v.angV = 0; v.t = 0; v.v = 0; } else { v.t = 0; v.v = 0; }
@@ -255,6 +275,8 @@ const path = JSON.parse(fs.readFileSync(pathFile, 'utf8'));
           if (nextLeg && nextLeg.after === 'edge' && Math.abs(p.vx) > 5) continue;
           if (nextLeg && nextLeg.after === 'spring') continue;
           if (legs[li] && legs[li].swing !== undefined) { fail = 'liane manquée'; break; }
+          // (posée sur son tuyau, ou au fond de sa vapeur : la vapeur va la porter jusqu'à son nuage)
+          if (toM === 'steam' && steamWait++ < 240) continue;
           break;
         }
         if (k === 5999) fail = 'trop long';
@@ -281,7 +303,7 @@ const path = JSON.parse(fs.readFileSync(pathFile, 'utf8'));
   await ev(`window.__rejoue = ${fn.toString()}`);
   const all = [];
   for (let i0 = 0; i0 < path.length;) {
-    const res = JSON.parse(await ev(`window.__rejoue(${JSON.stringify(path.slice(0, i0 + 20).map((e, i) => (i < i0 ? 0 : e)))}, ${i0}, ${i0 + 20}, ${+process.env.TRACE || -1})`) || '[]');
+    const res = JSON.parse(await ev(`window.__rejoue(${JSON.stringify(path.slice(0, i0 + 20).map((e, i) => (i < i0 ? { to: e.to } : e)))}, ${i0}, ${i0 + 20}, ${+process.env.TRACE || -1})`) || '[]');
     all.push(...res);
     const st = await ev('Game.state');
     // (elle est tombée : on recharge le niveau et on reprend à l'étape d'après)

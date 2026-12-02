@@ -494,6 +494,11 @@ class Player {
     if (this.onGround && !cart) this.cartAir = false;
     if (this.grap || this.puff || this.swim || this.dive > 0 || this.pw.cloud > 0) this.cartAir = false;
 
+    // (le nuage de vapeur d'un tuyau qui ne souffle plus : elle tombe)
+    if (this.platform && this.platform.gone) {
+      this.platform = null;
+      this.onGround = false;
+    }
     if (this.platform) {
       // (la plateforme ne l'emporte jamais dans un mur : contre le mur, elle glisse sous ses pieds ; ni dans un
       // plafond : si elle monte trop haut, Malice la lâche et elle passe sous ses pieds, voir checkPlatforms)
@@ -761,6 +766,17 @@ class Player {
     // le bocal à éclairs (badge) : relancer un éclair au chocolat attrapé (voir Eclair.catches)
     if (I.pressed.bocal && game.hasBadge('bocal')) this.throwIt('eclair');
 
+    // la Chambre du Magma : la vapeur d'un tuyau qui souffle la porte vers le haut, jusqu'au nuage de vapeur (pas en
+    // écrasant le sol : elle passe à travers), ou la pousse vers le bas (un tuyau du plafond)
+    const steam = w.jets.length && !this.puff ? w.steamAt(this) : null;
+    if (steam && steam.up && this.pound !== 2) {
+      this.vy = approach(this.vy, -STEAM.rise, STEAM.acc * dt);
+      this.jumping = false;
+      this.pound = 0;
+    } else if (steam && !steam.up) {
+      this.vy = approach(this.vy, STEAM.push, STEAM.pushAcc * dt);
+      this.jumping = false;
+    }
     this.prevBottom = this.y + this.h;
     const wasGround = this.onGround;
     const fallSpeed = this.vy;
@@ -776,6 +792,11 @@ class Player {
     if (res.ceil) {
       w.headBump(this, res.ceil);
       if (pow.ceil) pow.ceil(this);
+    }
+    // (portée par la vapeur tout en haut du jet : elle se pose sur le nuage de vapeur)
+    if (steam && steam.up && !steam.gone && this.vy <= 0 && this.prevBottom > steam.y && this.y + this.h < steam.y) {
+      this.y = steam.y - this.h;
+      this.vy = 0;
     }
     if (!res.landed) this.checkPlatforms();
     this.updateSlide(dt, res.wall ? vx0 : 0);
@@ -1342,7 +1363,12 @@ class Player {
   }
 
   // Mode Bébé : avec l'étoile, la lave ne brûle pas (et jamais pour Bébé Dragon).
-  lavaProof() { return (this.star > 0 && this.world.diff.starLava) || !!this.pow.lavaProof; }
+  // (en Bébé, la lave sous un tuyau de vapeur du plafond ne brûle pas non plus : voir steamSafe dans DIFFS)
+  lavaProof() {
+    const w = this.world;
+    if (w.diff.steamSafe && w.jets.length && w.jets.some((j) => !j.up && j.lavaY !== null && this.cx > j.x && this.cx < j.x + j.w)) return true;
+    return (this.star > 0 && w.diff.starLava) || !!this.pow.lavaProof;
+  }
 
   // Pendant la charge de la licorne, la glissade du pingouin… les ennemis touchés sont renversés.
   knocks() { return !!(this.pow.knocks && this.pow.knocks(this)); }
@@ -1773,8 +1799,9 @@ class Player {
     // (sur deux touches de basalte côte à côte à la fois : sur la plus haute ; les autres plateformes, la première)
     let best = null;
     for (const p of this.world.platforms) {
-      // (un nénuphar qui a coulé, on passe à travers : on tombe dans l'eau)
-      if (p.sunk) continue;
+      // (un nénuphar qui a coulé, on passe à travers : on tombe dans l'eau ; de même, le nuage de vapeur d'un tuyau
+      // qui ne souffle pas)
+      if (p.sunk || p.gone) continue;
       if (this.x + this.w > p.x + 3 && this.x < p.x + p.w - 3) {
         const bottom = this.y + this.h;
         // (pas si elle s'y retrouverait la tête dans un plafond)
@@ -5246,6 +5273,7 @@ class MoleMiner extends Enemy {
 // (et les pouvoirs qui renversent) : « Pschitt ! », elle redevient toute gentille, rose et souriante, et s'envole tout
 // doucement comme une petite lanterne. Toute chaude, lui sauter dessus brûle le nez ! (voir OUCH.nez : elle saute sur
 // le nez de Malice, qui louche dessus et éternue : la braise s'envole). Elle reste tranquille pendant qu'une fleur parle.
+// Dans la Chambre du Magma, la vapeur d'un tuyau du plafond qui lui souffle dessus l'éteint aussi (« Pschitt ! »).
 // (w.diff : emberSee, emberWarn, emberCool, emberHops, voir DIFFS dans game.js)
 class Ember extends Enemy {
   constructor(world, cx, by) {
@@ -5334,6 +5362,18 @@ class Ember extends Enemy {
     this.calm -= dt;
     this.squash = approach(this.squash, 0, dt * 3);
     const hush = this.hush();
+    // (la Chambre du Magma : la vapeur d'un tuyau du plafond qui lui souffle dessus l'éteint, pschitt ! elle reste toute
+    // grise tant qu'il souffle, puis encore emberCool secondes)
+    if (w.jets.length && w.jets.some((j) => !j.up && j.holds(this))) {
+      if (this.state !== 'cool') {
+        this.cool(D.emberCool);
+        if (this.onGround) this.vx = 0;
+        if (w.onScreen(this)) {
+          w.popText(this.cx, this.y - 16, 'Pschitt !', '#dfe8f0', 18);
+          for (let i = 0; i < 6; i++) w.spawn({ type: 'smoke', x: this.cx + rand(-10, 10), y: this.y + rand(0, 10), vx: rand(-60, 60), vy: rand(-90, -30), life: 0.6, size: rand(4, 7), color: '#c8c8c8' });
+        }
+      } else this.timer = Math.max(this.timer, D.emberCool);
+    }
     // en l'air
     if (!this.onGround) {
       this.vy = Math.min(this.vy + EMBER.g * dt, 900);
@@ -8565,6 +8605,240 @@ class BasaltDoor {
   draw(ctx) {
     if (this.k >= 1 || !this.world.onScreen(this, 40)) return;
     Art.basaltDoor(ctx, this.x, this.y, this.w, this.h, this.k, this.world.t);
+  }
+}
+
+// =====================================================================
+//  La Chambre du Magma : les tuyaux de vapeur du professeur ($) et leurs vannes (?)
+// =====================================================================
+// STEAM : un tuyau souffle souffle secondes toutes les periode secondes (en Classique ; voir steamTempo dans DIFFS : plus
+// lentement en Bébé, plus vite en Difficile), et chaque tuyau d'un tableau part decalage secondes après celui de gauche.
+// Avant de souffler, pendant warn secondes, l'aiguille de son manomètre monte et il siffle (l'annonce) ; à la fin,
+// pendant sputter secondes, la vapeur faiblit et crachote (on va retomber). La vapeur qui monte porte Malice vers le
+// haut à rise px/s (acc : elle y arrive vite), jusqu'au nuage de vapeur, tout en haut du jet, où elle tient debout comme
+// sur une planche (h : son épaisseur ; bob : il ondule un peu, seulement dans le dessin : pour Malice, il reste bien à
+// plat, au ras du rocher d'à côté) ; celle qui descend d'un tuyau du plafond la pousse vers le bas (push, pushAcc), mais
+// seulement jusqu'où elle est descendue. grow : le temps que met le jet à aller jusqu'au bout quand il se met à souffler.
+// edge : il faut être dans le jet d'au moins edge pixels pour qu'il nous porte (ou nous pousse).
+const STEAM = { periode: 4, souffle: 2, decalage: 0.5, warn: 0.9, sputter: 0.6, rise: 520, acc: 4200, push: 620, pushAcc: 7000, bob: 3, h: 14, grow: 0.22, edge: 10 };
+
+// Les tuyaux d'un tableau ("vapeur" dans levels.js) : leur rythme, et leur vanne.
+//  vanne 'ouvre' : ils sont éteints, et la vanne les fait souffler pour toujours ; 'ferme' : ils soufflent à leur
+//  rythme, et la vanne les éteint pour toujours ; toujours : ils soufflent sans jamais s'arrêter.
+class SteamGroup {
+  constructor(world, def) {
+    this.world = world;
+    this.c0 = def.c0 === undefined ? -Infinity : def.c0;
+    this.c1 = def.c1 === undefined ? Infinity : def.c1;
+    const tempo = (world.diff && world.diff.steamTempo) || 1;
+    this.periode = (def.periode || STEAM.periode) * tempo;
+    this.souffle = Math.min(this.periode - 0.5, (def.souffle || STEAM.souffle) * tempo);
+    this.decalage = (def.decalage === undefined ? STEAM.decalage : def.decalage) * tempo;
+    this.warn = STEAM.warn * tempo;
+    this.sputter = STEAM.sputter * tempo;
+    this.toujours = !!def.toujours;
+    this.vanne = def.vanne || null;
+    this.ordre = def.ordre || 'gauche';
+    // (un orgue à vapeur : chaque tuyau siffle sa note quand il se met à souffler)
+    this.notes = def.notes ? def.notes.split(/\s+/).filter(Boolean).map(parseNote) : null;
+    this.turned = false;
+    this.jets = [];
+    this.valves = [];
+  }
+
+  // 'on' (il souffle sans s'arrêter), 'off' (éteint), ou 'cycle' (à son rythme)
+  get mode() {
+    if (this.vanne === 'ouvre') return this.turned ? 'on' : 'off';
+    if (this.vanne === 'ferme' && this.turned) return 'off';
+    return this.toujours ? 'on' : 'cycle';
+  }
+
+  // Malice a tourné une vanne du groupe (en sautant dessus).
+  turn(valve) {
+    if (this.turned) return;
+    this.turned = true;
+    const w = this.world;
+    // (elle le reste quand Malice repart d'un drapeau : voir turnedValves dans game.js)
+    if (w.game && w.game.turnedValves) w.game.turnedValves.add(valve.key);
+    for (const v of this.valves) v.spin = 1;
+    Sound.sfx.valve();
+    w.popText(valve.x + valve.w / 2, valve.y - 30, this.vanne === 'ferme' ? 'Fermé !' : 'Ouvert !', '#ffd27a', 24);
+    for (let i = 0; i < 10; i++) {
+      w.spawn({ type: 'smoke', x: valve.x + valve.w / 2 + rand(-16, 16), y: valve.y + rand(-6, 6), vx: rand(-120, 120), vy: rand(-140, -30), life: 0.7, size: rand(8, 14), color: '#ffffff' });
+    }
+  }
+}
+
+// Un jet de vapeur : les $ les uns sous les autres (côte à côte, avec le même chemin : un jet plus large). Le tuyau est
+// le $ posé sur la roche (en bas : le jet monte ; accroché au plafond : il descend) ; les autres $ sont le chemin de la
+// vapeur. Le jet qui monte est aussi une planche : le nuage de vapeur, en haut du dernier $ (y), où Malice tient debout
+// tant qu'il souffle (gone : il ne porte plus, on passe à travers et on tombe).
+class SteamJet {
+  constructor(world, group, i, c0, c1, rPipe, rEnd) {
+    this.world = world;
+    this.group = group;
+    this.i = i;
+    this.c0 = c0;
+    this.c1 = c1;
+    this.up = rEnd < rPipe;
+    this.x = c0 * TILE;
+    this.w = (c1 - c0 + 1) * TILE;
+    // (le jet qui monte : de pipeY, le haut du tuyau, jusqu'à topY ; celui qui descend : de pipeY, le bas du tuyau,
+    // jusqu'à botY)
+    this.pipeY = this.up ? rPipe * TILE : (rPipe + 1) * TILE;
+    this.topY = this.up ? rEnd * TILE : this.pipeY;
+    this.botY = this.up ? this.pipeY : (rEnd + 1) * TILE;
+    this.y = this.up ? this.topY : this.pipeY;
+    this.h = STEAM.h;
+    this.dx = 0;
+    this.dy = 0;
+    this.t = 0;
+    // (le jet qui descend : s'il finit juste au-dessus d'un sol où quelque chose est posé, une braise, sa vapeur va
+    // jusqu'au sol, sur toute sa largeur)
+    if (!this.up) {
+      let r = rEnd + 1;
+      const air = (c, rr) => { const ch = world.tileAt(c, rr); return !isSolidCh(ch) && ch !== '~'; };
+      while (r <= rEnd + 2 && r < world.rows && [...Array(c1 - c0 + 1).keys()].every((k) => air(c0 + k, r))) r++;
+      if (r > rEnd + 1 && r < world.rows && [...Array(c1 - c0 + 1).keys()].every((k) => isSolidCh(world.tileAt(c0 + k, r)))) this.botY = r * TILE;
+    }
+    // (le jet qui descend : la lave juste en dessous, qui bouillonne pendant l'annonce ; null s'il n'y en a pas)
+    this.lavaY = null;
+    if (!this.up) {
+      for (let r = rEnd + 1; r <= rEnd + 4 && r < world.rows; r++) {
+        const ch = world.tileAt(c0, r);
+        if (ch === '~') { this.lavaY = r * TILE; break; }
+        if (isSolidCh(ch)) break;
+      }
+    }
+    this.number(i);
+  }
+
+  // Son numéro dans son groupe (son décalage) : de gauche à droite, ou de bas en haut (voir World.findJets). Au départ
+  // (et quand Malice repart d'un drapeau), le premier du groupe vient juste de se taire : on ne tombe pas sur lui en
+  // pleine vapeur à chaque fois qu'on y court.
+  number(i) {
+    this.i = i;
+    this.ph = i * this.group.decalage - this.group.souffle;
+    this.state = this.stateAt(0);
+    // reach : de 0 à 1, jusqu'où la vapeur est allée (le dessin, et ce qui porte ou pousse) ; needle : l'aiguille du
+    // manomètre, de 0 à 1
+    this.reach = this.blowing ? 1 : 0;
+    this.needle = this.blowing ? 1 : 0;
+  }
+
+  // L'état du jet au temps t : 'rest', 'warn' (l'annonce), 'blow', 'sputter' (il faiblit), 'on' ou 'off'.
+  stateAt(t) {
+    const G = this.group;
+    const mode = G.mode;
+    if (mode !== 'cycle') return mode;
+    const u = (((t - this.ph) % G.periode) + G.periode) % G.periode;
+    if (u < G.souffle) return u > G.souffle - G.sputter ? 'sputter' : 'blow';
+    return u > G.periode - G.warn ? 'warn' : 'rest';
+  }
+
+  // Dans combien de temps il soufflera (0 : il souffle déjà), et combien de temps il soufflera encore (Infinity :
+  // toujours), au temps t.
+  timing(t = this.t) {
+    const G = this.group;
+    const mode = G.mode;
+    if (mode === 'on') return { wait: 0, left: Infinity };
+    if (mode === 'off') return { wait: Infinity, left: 0 };
+    const u = (((t - this.ph) % G.periode) + G.periode) % G.periode;
+    if (u < G.souffle) return { wait: 0, left: G.souffle - u };
+    return { wait: G.periode - u, left: 0 };
+  }
+
+  get blowing() { return this.state === 'blow' || this.state === 'sputter' || this.state === 'on'; }
+  // (le nuage de vapeur ne porte plus : on passe à travers)
+  get gone() { return !this.up || !this.blowing; }
+
+  // Là où le Lutin ne pose pas de bloc magique : tout le chemin de la vapeur.
+  blockZone() {
+    return { x: this.x, y: this.topY - 60, w: this.w, h: this.botY - this.topY + 60 };
+  }
+
+  // La boîte b est-elle dans la vapeur (assez pour qu'elle la porte, ou la pousse) ?
+  holds(b) {
+    if (!this.blowing || b.x + b.w <= this.x + STEAM.edge || b.x >= this.x + this.w - STEAM.edge) return false;
+    // (sous le nuage de vapeur : pas quand elle vient d'en sauter)
+    if (this.up) return b.y + b.h > this.y + 1 && b.y < this.pipeY;
+    // (celle qui descend : jusqu'où elle est descendue, comme on la voit)
+    return b.y < this.pipeY + (this.botY - this.pipeY) * this.reach && b.y + b.h > this.pipeY;
+  }
+
+  update(dt) {
+    const w = this.world;
+    this.t += dt;
+    const was = this.state;
+    this.state = this.stateAt(this.t);
+    const seen = w.onScreen({ x: this.x, y: this.topY, w: this.w, h: this.botY - this.topY }, 60);
+    if (this.state !== was && seen) {
+      if (this.state === 'warn') Sound.sfx.steamWarn();
+      else if ((this.state === 'blow' || this.state === 'on') && was !== 'blow') {
+        if (this.group.notes) {
+          const n = this.group.notes[this.i % this.group.notes.length];
+          Sound.sfx.steamNote(n.midi);
+          w.spawn({ type: 'note', text: choose(['♪', '♫']), x: this.x + this.w / 2, y: this.pipeY - 30, vx: rand(-20, 20), vy: -90, life: 1.2, size: 22, color: n.color });
+        } else Sound.sfx.steamBlow();
+      }
+      else if (this.state === 'sputter') Sound.sfx.steamSputter();
+    }
+    this.reach = approach(this.reach, this.blowing ? 1 : 0, dt / STEAM.grow);
+    // l'aiguille du manomètre : en bas au repos, elle monte pendant l'annonce, tout en haut quand il souffle, et
+    // redescend quand il faiblit
+    const T = this.timing();
+    const G = this.group;
+    let n = 0;
+    if (this.state === 'warn') n = 0.25 + 0.75 * (1 - T.wait / G.warn);
+    else if (this.state === 'blow' || this.state === 'on') n = 1;
+    else if (this.state === 'sputter') n = T.left / G.sputter;
+    this.needle = approach(this.needle, n, dt * 4);
+    // l'annonce : de petites bouffées au bout du tuyau ; il faiblit : il crachote
+    if (seen && (this.state === 'warn' || this.state === 'sputter') && Math.random() < dt * 10) {
+      const mx = this.x + rand(12, this.w - 12);
+      w.spawn({ type: 'smoke', x: mx, y: this.pipeY + (this.up ? -4 : 4), vx: rand(-30, 30), vy: this.up ? rand(-90, -40) : rand(40, 90), life: 0.5, size: rand(6, 10), color: '#ffffff' });
+    }
+    // (l'annonce d'un tuyau du plafond : la lave, juste en dessous, bouillonne et crache des gouttes)
+    if (seen && this.state === 'warn' && this.lavaY !== null && Math.random() < dt * 6 * (0.4 + this.needle)) {
+      w.spawn({ type: 'spark', x: this.x + rand(10, this.w - 10), y: this.lavaY + 10, vx: rand(-40, 40), vy: rand(-220, -120), life: 0.5, size: rand(3, 6), color: choose(['#ffd27a', '#ff8a2a', '#ffffff']) });
+    }
+  }
+
+  draw(ctx) {
+    if (!this.world.onScreen({ x: this.x, y: this.topY - 40, w: this.w, h: this.botY - this.topY + 80 }, 60)) return;
+    Art.steamJet(ctx, this, this.world.t, this.world.cam.y, this.world.cam.x);
+  }
+}
+
+// Une vanne (?) : une grosse roue rouge sur un bout de tuyau. On la tourne en sautant dessus : elle ouvre (ou ferme)
+// les tuyaux de son tableau, pour toujours.
+class Valve {
+  constructor(world, group, c, r) {
+    this.world = world;
+    this.group = group;
+    this.x = c * TILE;
+    this.y = r * TILE;
+    this.w = TILE;
+    this.h = TILE;
+    this.key = c + ',' + r;
+    this.spin = 0;
+    this.ang = 0;
+  }
+
+  update(dt) {
+    const p = this.world.player;
+    if (!this.group.turned && !p.dead && p.onGround && !p.platform && Math.abs(p.y + p.h - this.y) < 2 && p.x + p.w > this.x + 4 && p.x < this.x + this.w - 4) {
+      this.group.turn(this);
+    }
+    if (this.spin > 0) {
+      this.spin = Math.max(0, this.spin - dt / 1.2);
+      this.ang += dt * 9 * this.spin;
+    }
+  }
+
+  draw(ctx) {
+    if (!this.world.onScreen(this, 60)) return;
+    Art.valve(ctx, this.x, this.y, this.ang, this.group.turned, this.group.vanne, this.world.t);
   }
 }
 

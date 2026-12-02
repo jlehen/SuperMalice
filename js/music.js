@@ -813,6 +813,31 @@ const Music = (() => {
     return S.out({ drumV: 0.5 });
   }
 
+  // 5-4. La Chambre du Magma : la marche du Cœur du Volcan, tout au fond, au rythme des machines à vapeur du professeur.
+  // Un peu plus lente et plus lourde : le tuba et la contrebasse font « tchou-tchou » en croches (les pistons), le
+  // charleston siffle et souffle comme la vapeur (et la cymbale qui s'ouvre, pschhh, à chaque fin de mesure), l'orgue
+  // tient la pédale de la grande chambre. La mélodie aux cuivres, l'accordéon (un harmonium un peu poussif, comme une
+  // vieille machine) une octave plus bas ; au refrain, le glockenspiel tinte en écho comme les manomètres, et les
+  // timbales grondent à chaque reprise.
+  function volcanoMagma() {
+    const S = new Song({ bpm: 118, mode: MINOR });
+    const PEDAL = [[[0, 3.95, 'P']]];
+    const PISTON = [rep(8, (i) => [i * 0.5, 0.3, i % 2 ? '5L' : 'R', i % 2 ? 0.7 : 1])];
+    const D = [[[0, 'k', 0.6], [2, 'k', 0.5], [1, 's', 0.5], [3, 's', 0.55], ...rep(8, (i) => [i * 0.5 + 0.25, 'h', 0.22 + (i % 2) * 0.08]), [3.5, 'o', 0.35]]];
+    const ROLL = [...rep(8, (i) => [i * 0.5, 'm', 0.3 + i * 0.06]), [3.5, 'o', 0.5]];
+    const base = (p) => {
+      p.pattern('piston', 'tuba', 0.13, PISTON);
+      p.pattern('pedal', 'organ', 0.05, PEDAL, { bassOct: 2 });
+      p.drums(D, { fill: ROLL });
+    };
+    S.part(SECT.I, (p) => { p.melody('lead', 'brass', 0.2); p.pattern('pedal', 'organ', 0.06, PEDAL, { bassOct: 2 }); p.drums([ROLL], { crash: 0.6 }); });
+    S.part(SECT.A, (p) => { p.melody('lead', 'brass', 0.2); base(p); });
+    S.part(SECT.A, (p) => { p.melody('lead', 'brass', 0.2); p.melody('low', 'accordion', 0.06, { oct: -1, top: true }); base(p); });
+    S.part(SECT.B, (p) => { p.melody('lead', 'brass', 0.2); p.melody('echo', 'glock', 0.04, { delay: 0.5, oct: 1, top: true }); base(p); });
+    S.part(SECT.C2, (p) => { p.melody('lead', 'brass', 0.2, { top: true }); p.melody('low', 'accordion', 0.06, { oct: -1, top: true }); base(p); p.drums([[[0, 'm', 0.5]]], { crash: 0.5 }); });
+    return S.out({ drumV: 0.55 });
+  }
+
   // Victoire : grande marche triomphale, un ton plus haut (ré majeur), avec la vraie fin du morceau.
   function victory() {
     const S = new Song({ bpm: 140, key: 2 });
@@ -993,6 +1018,7 @@ const Music = (() => {
     volcano: volcano(),
     'volcano-mine': volcanoMine(),
     'volcano-piano': volcanoPiano(),
+    'volcano-magma': volcanoMagma(),
     victory: victory(),
     cave: cave(),
     sky: sky(),

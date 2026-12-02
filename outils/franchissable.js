@@ -48,6 +48,13 @@
 //     avec Malice dessus, et on ne s'y pose que tout en bas. Celles qui restent en bas (la première de « monte », les
 //     voix, l'accord, « fixe ») sont du sol. Les portes de basalte / sont des murs, jusqu'à ce que toutes les notes de
 //     l'air de leur piano soient atteintes (il ne vérifie pas qu'on peut les jouer dans l'ordre).
+//   la Chambre du Magma : les tuyaux de vapeur $ (le tuyau est solide) : la vapeur d'un tuyau du sol porte Malice jusqu'à
+//     son nuage, en haut du jet, où l'on se tient comme sur une planche. On suppose qu'on attend qu'il souffle : on y
+//     monte depuis le tuyau, ou en sautant (ou en tombant) dans sa vapeur, n'importe où, et on en saute, ou on en descend
+//     par un bord. Les vannes ? sont solides ; un tuyau qu'une vanne ouvre (« vanne : ouvre ») ne souffle qu'une fois la
+//     vanne atteinte (on se tient dessus) ; celui qu'une vanne ferme, on suppose qu'on s'en sert avant. Les tuyaux du
+//     plafond qui soufflent sans s'arrêter (« toujours ») poussent Malice vers le bas, comme Player.update, jusqu'à ce que
+//     la vanne qui les ferme soit atteinte.
 //   Ces modèles ont été comparés au vrai moteur, saut par saut (mode full, difficulté Gentil) : ils tombent juste,
 //   sauf quand ça se joue à un pixel près (le bord d'un champignon ou d'une plaque de glace).
 //
@@ -55,7 +62,8 @@
 //   les ennemis (ni pour se faire mal, ni pour rebondir dessus ; les braises qui sautillent ; aussi), les stalactites,
 //     les boss ;
 //   tout ce qui dépend du moment : les éclairs ("storms"), le vent ("winds"), l'eau qui monte ("crue"), les pierres de
-//     lave ("volcan"), les paratonnerres z qui grésillent, les nénuphars c qui coulent (comptés comme solides) ;
+//     lave ("volcan"), les paratonnerres z qui grésillent, les nénuphars c qui coulent (comptés comme solides), les
+//     tuyaux de vapeur du plafond qui soufflent à leur rythme (comptés comme éteints : on attend qu'ils se taisent) ;
 //   les badges et les pouvoirs (la course, le super saut, la roulade, la moustache-grappin @, les bouchons %) ;
 //   la bave des escargots, la boue et le chocolat où l'on s'enfonce (comptés comme de la lave) ;
 //   après un rebond ou une liane, le rythme des planches qui bougent (on suppose de nouveau qu'elles sont là où il
@@ -182,13 +190,44 @@ keyRuns.sort((a, b) => a.c0 - b.c0).forEach((q) => {
 const at = (c, r) => (r < 0 ? '.' : r >= rows ? (lv.terrier ? '#' : ' ') : c < 0 || c >= cols ? '#' : grid[r][c] || '.');
 // (8 : l'obsidienne du labyrinthe, solide ; 7 : un faux mur, on passe à travers ; : les rails et 6 un radeau de pierre,
 // sur lesquels on se tient comme sur une planche)
-// (/ : une porte de basalte, fermée)
-const SOLID = '#BMLFKCSu+8/';
+// (/ : une porte de basalte, fermée ; $ : un tuyau de vapeur ; ? : une vanne)
+const SOLID = '#BMLFKCSu+8/$?';
 const LUTIN = 'LKFCS';
 const solid = (c, r) => SOLID.includes(at(c, r));
 const ledge = (c, r) => '-=ncz:6'.includes(at(c, r));
 const floor = (c, r) => solid(c, r) || ledge(c, r);
 const id = (c, r) => r * cols + c;
+// La Chambre du Magma : chaque suite de $ les uns sous les autres est un jet de vapeur (côte à côte, avec le même chemin :
+// un seul jet, plus large), comme World.findJets. Le tuyau (le $ posé sur la roche, ou accroché au plafond) reste solide ;
+// le chemin de la vapeur est du vide. Les jets qui montent : { x0, x1, topY (le dessus de leur nuage), pipeY (le dessus du
+// tuyau), group } ; leur groupe (le tableau, "vapeurs") : open (ils soufflent ; « vanne : ouvre » : pas encore), valves.
+const STEAM_EDGE = 10, STEAM_PUSH = 620, STEAM_PUSH_ACC = 7000;
+// (closed : la vanne qui les ferme est atteinte)
+const steamGroups = (lv.vapeurs || []).map((d) => ({ c0: d.c0, c1: d.c1, vanne: d.vanne || null, toujours: !!d.toujours, open: d.vanne !== 'ouvre', closed: false, valves: [] }));
+const steamOther = { c0: 0, c1: cols - 1, vanne: null, open: true, valves: [] };
+const steamGroup = (c) => steamGroups.find((g) => c >= g.c0 && c <= g.c1) || steamOther;
+const jets = [];
+const downJets = [];
+{
+  const runs = [];
+  for (let c = 0; c < cols; c++) {
+    for (let r = 0; r < rows; r++) {
+      if (grid[r][c] !== '$' || (r > 0 && grid[r - 1][c] === '$')) continue;
+      let r1 = r;
+      while (r1 + 1 < rows && grid[r1 + 1][c] === '$') r1++;
+      const prev = runs.find((q) => q.c1 === c - 1 && q.r0 === r && q.r1 === r1);
+      if (prev) prev.c1 = c;
+      else runs.push({ c0: c, c1: c, r0: r, r1, up: solid(c, r1 + 1) || !solid(c, r - 1) });
+    }
+  }
+  for (const q of runs) {
+    const pipe = q.up ? q.r1 : q.r0;
+    for (let c = q.c0; c <= q.c1; c++) for (let r = q.r0; r <= q.r1; r++) if (r !== pipe) grid[r][c] = '.';
+    if (q.up) jets.push({ c0: q.c0, c1: q.c1, x0: q.c0 * T, x1: (q.c1 + 1) * T, topY: q.r0 * T, pipeY: q.r1 * T, pipeR: q.r1, group: steamGroup(q.c0) });
+    else downJets.push({ c0: q.c0, c1: q.c1, x0: q.c0 * T, x1: (q.c1 + 1) * T, pipeY: (q.r0 + 1) * T, botY: (q.r1 + 1) * T, group: steamGroup(q.c0) });
+  }
+  grid.forEach((row, r) => row.forEach((ch, c) => { if (ch === '?') steamGroup(c).valves.push([c, r]); }));
+}
 // Un radeau de pierre (les 6 côte à côte) est un peu moins large que ses cases (3 pixels de chaque côté), et on ne s'y
 // pose qu'en le chevauchant d'au moins 3 pixels (comme Player.checkPlatforms) : 6 pixels depuis le bord de ses cases.
 function raftOk(x, c, r) {
@@ -389,6 +428,17 @@ carts.forEach((cart, k) => {
   }
 });
 const PERIOD = { mill: MILL.turn, platform: PLATFORM.period };
+// Le nuage de vapeur en haut d'un jet qui monte : une planche qui ne bouge pas (on s'y laisse porter depuis son tuyau,
+// ou depuis n'importe où dans sa vapeur : voir sim).
+const jetOnPipe = new Map();
+jets.forEach((J, k) => {
+  J.mover = movers.length;
+  const rhythm = 'steam' + k;
+  PERIOD[rhythm] = Infinity;
+  const carrier = { kind: 'steam', src: [J.c0, J.topY / T], rhythm, w: J.x1 - J.x0, jet: J };
+  movers.push({ i: J.mover, j: 0, kind: 'steam', src: carrier.src, x: J.x0, y: J.topY, w: J.x1 - J.x0, carrier, clocks: [0], next: [], jet: J });
+  for (let c = J.c0; c <= J.c1; c++) jetOnPipe.set(id(c, J.pipeR - 1), J);
+});
 // Les touches de basalte (le Piano de Basalte, comme BasaltKey dans js/entities.js) : un endroit tous les 12 pixels de
 // leur chemin. En « vague », l'horloge de leur piano (clock, de 0 à 1 : un aller-retour) dit où elles sont toutes :
 // la touche i est en haut quand clock - i × decalage / periode vaut un demi. Les autres (« monte », « écho », le pont de
@@ -524,7 +574,10 @@ function sim(x, y, plan, touched) {
   const rhythm = plan.onMover ? plan.onMover.carrier.rhythm : null;
   const close = (m) => Math.abs(m.x - x) < 16 * T && Math.abs(m.y - y) < 24 * T;
   // (un wagonnet : seulement à sa gare, où il attend)
-  const still = movers.length ? movers.filter((m) => m.kind !== 'key' && m.carrier.rhythm !== rhythm && close(m) && (m.kind !== 'cart' || m.board)) : movers;
+  const still = movers.length ? movers.filter((m) => m.kind !== 'key' && m.carrier.rhythm !== rhythm && close(m) && (m.kind !== 'cart' || m.board) && (m.kind !== 'steam' || m.jet.group.open)) : movers;
+  // (la vapeur des jets qui soufflent, tout près ; et celle des tuyaux du plafond qui ne s'arrêtent jamais)
+  const liveJets = jets.length ? jets.filter((J) => J.group.open && Math.abs(J.x0 - x) < 16 * T) : jets;
+  const pushJets = downJets.length ? downJets.filter((J) => J.group.toujours && !J.group.closed && Math.abs(J.x0 - x) < 16 * T) : downJets;
   // (les touches de basalte : touche par touche, on se pose sur le plus haut de ses endroits qu'on traverse)
   const stillKeys = keyCarriers.length ? keyCarriers.filter((cr) => cr.rhythm !== rhythm && Math.abs(cr.key.c0 * T - x) < 16 * T && (!cr.key.sleeper || unlocked.has(cr.key))) : keyCarriers;
   const moving = rhythm ? carriers.filter((cr) => cr.rhythm === rhythm && close(cr.at(plan.clock))) : [];
@@ -540,6 +593,10 @@ function sim(x, y, plan, touched) {
     if (!cut && t >= plan.hold) { cut = true; if (vy < -CUT) vy = -CUT; }
     vx = steer(vx, t < plan.tau ? plan.d : plan.rev ? -plan.d : 0, s);
     vy = Math.min(vy + G * DT, MAXF);
+    // (la vapeur d'un tuyau du plafond qui souffle sans s'arrêter la pousse vers le bas)
+    for (const J of pushJets) {
+      if (x + W > J.x0 + STEAM_EDGE && x < J.x1 - STEAM_EDGE && y < J.botY && y + H > J.pipeY) { vy = vy < STEAM_PUSH ? Math.min(vy + STEAM_PUSH_ACC * DT, STEAM_PUSH) : Math.max(vy - STEAM_PUSH_ACC * DT, STEAM_PUSH); break; }
+    }
     // de côté : les murs
     if (vx !== 0) {
       x += vx * DT;
@@ -609,6 +666,10 @@ function sim(x, y, plan, touched) {
     } else if (vy < 0) {
       const r = Math.floor(y / T);
       for (let c = c0; c <= c1; c++) if (solid(c, r)) { y = (r + 1) * T; vy = 0; break; }
+    }
+    // (la vapeur d'un tuyau qui souffle : elle la porte jusqu'à son nuage, comme SteamJet.holds)
+    for (const J of liveJets) {
+      if (x + W > J.x0 + STEAM_EDGE && x < J.x1 - STEAM_EDGE && y + H > J.topY + 1 && y < J.pipeY) return { mover: J.mover, x, t };
     }
     if (hurt(x, y)) return null;
     const p = puffHit(x, y);
@@ -933,6 +994,12 @@ const jumpFrom = (from, x, y, list, extra, kind) => arrive(from, tryAll(x, y, li
 // Depuis une case.
 function exploreCell(n, k) {
   for (const rr of [n.r, n.r - 1]) collect([id(n.c, rr)]);
+  // (la Chambre du Magma : sur un tuyau de vapeur qui monte, on attend qu'il souffle, et sa vapeur nous porte)
+  const J = jetOnPipe.get(k);
+  if (J && J.group.open) {
+    addEdge(k, MBASE + J.mover, { kind: 'ride' });
+    todo.push({ mover: J.mover });
+  }
   // (le Piano de Basalte : sur le dessus d'une touche tout en bas, au ras de la roche : la touche la soulève)
   const kb = keyTops.get(n.c + ',' + n.r);
   if (kb !== undefined && keyReady(movers[kb])) {
@@ -1104,6 +1171,22 @@ for (let pass = 0; pass < 40; pass++) {
       opened.push([K.c0 * T, (K.c1 + 1) * T]);
     }
   }
+  // (une vanne atteinte, quand on se tient dessus : les tuyaux qu'elle ouvre soufflent)
+  for (const g of steamGroups) {
+    // (celle qui ferme les tuyaux du plafond qui ne s'arrêtent jamais : ils se taisent)
+    if (g.vanne === 'ferme' && g.toujours && !g.closed && g.valves.some(([c, r]) => reach.has(id(c, r - 1)))) {
+      g.closed = true;
+      opened.push([g.c0 * T, (g.c1 + 1) * T]);
+      springMemo.clear();
+      vineMemo.clear();
+      continue;
+    }
+    if (g.open || !g.valves.some(([c, r]) => reach.has(id(c, r - 1)))) continue;
+    g.open = true;
+    opened.push([g.c0 * T, (g.c1 + 1) * T]);
+    springMemo.clear();
+    vineMemo.clear();
+  }
   for (const pn of pianos) {
     if (!pn.air || pn.open || !pn.air.every((nt) => pn.keys.some((K) => K.note === nt && keyReached(K)))) continue;
     pn.open = true;
@@ -1191,6 +1274,7 @@ if (lv.crue) unknown.push('l\'eau qui monte');
 if (lv.volcan) unknown.push('les pierres de lave');
 if (all.includes('z')) unknown.push('les paratonnerres qui grésillent (z)');
 if (all.includes('c')) unknown.push('les nénuphars qui coulent (c)');
+if (downJets.some((J) => !J.group.toujours)) unknown.push('les tuyaux du plafond qui soufflent à leur rythme ($ : comptés comme éteints)');
 const theme = lv.theme || (WORLDS[lv.world - 1] || {}).theme;
 if (all.includes('~') && (theme === 'candy' || theme === 'marsh')) unknown.push(`${theme === 'marsh' ? 'la boue' : 'le chocolat'} où l'on s'enfonce (~ : compté comme de la lave)`);
 if (all.includes('@')) unknown.push('la moustache-grappin (@)');
@@ -1219,11 +1303,25 @@ if (show1 > show0) {
 // le chemin jusqu'à l'arrivée, pour le rejouer dans le vrai jeu (path=fichier) : le plus court, en nombre d'étapes
 const pathFile = option('path');
 if (pathFile && reach.has(goalKey)) {
-  const startKey = keyOf(start);
-  const prev = new Map([[startKey, null]]);
-  const queue = [startKey];
-  for (let i = 0; i < queue.length && queue[i] !== goalKey; i++) {
-    for (const b of edges.get(queue[i]) || []) if (!prev.has(b)) { prev.set(b, queue[i]); queue.push(b); }
+  // (la Chambre du Magma : une vanne qui ferme des tuyaux du plafond qui ne s'arrêtent jamais, on passe d'abord par
+  // elle : le chemin va jusqu'à la vanne, puis de la vanne jusqu'à l'arrivée)
+  const stops = [keyOf(start)];
+  for (const g of steamGroups.filter((q) => q.closed).sort((a, b) => a.c0 - b.c0)) {
+    const v = g.valves.map(([c, r]) => id(c, r - 1)).find((k) => reach.has(k));
+    if (v !== undefined) stops.push(v);
+  }
+  stops.push(goalKey);
+  // (les étapes du chemin : [d'où, où], morceau par morceau)
+  const hops = [];
+  for (let s = 1; s < stops.length; s++) {
+    const prev = new Map([[stops[s - 1], null]]);
+    const queue = [stops[s - 1]];
+    for (let i = 0; i < queue.length && queue[i] !== stops[s]; i++) {
+      for (const b of edges.get(queue[i]) || []) if (!prev.has(b)) { prev.set(b, queue[i]); queue.push(b); }
+    }
+    const part = [];
+    for (let k = stops[s]; prev.get(k) != null; k = prev.get(k)) part.push([prev.get(k), k]);
+    hops.push(...part.reverse());
   }
   // (une case : [colonne, rangée] ; une planche qui bouge ou des éboulis : de quoi les retrouver)
   const name = (k) => {
@@ -1237,8 +1335,7 @@ if (pathFile && reach.has(goalKey)) {
     return { slide: Math.floor((k - SBASE) / cols), c: (k - SBASE) % cols };
   };
   const out = [];
-  for (let k = goalKey; prev.get(k) != null; k = prev.get(k)) {
-    const f = prev.get(k);
+  for (const [f, k] of hops) {
     const info = Object.assign({}, how.get(f + '>' + k), { from: name(f), to: name(k) });
     // (dans le fichier, pas besoin de la planche ou de la liane entières)
     const light = (plan) => plan && Object.assign({}, plan, { onMover: undefined, skip: undefined });
@@ -1246,7 +1343,6 @@ if (pathFile && reach.has(goalKey)) {
     info.legs = info.legs && info.legs.map(light);
     out.push(info);
   }
-  out.reverse();
   fs.writeFileSync(pathFile, JSON.stringify(out));
   const count = {};
   out.forEach((e) => { count[e.kind] = (count[e.kind] || 0) + 1; });

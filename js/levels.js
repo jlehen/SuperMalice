@@ -76,6 +76,14 @@
 //   ;  braise qui sautille : elle fait de petits bonds sur son bout de sol (on saute par-dessus) ; toute grise, elle a
 //      refroidi : on lui saute dessus, elle redevient gentille. Quand Malice arrive devant elle, elle grésille, puis
 //      fait un grand saut sur elle (voir Ember)
+//   $  tuyau de vapeur (la Chambre du Magma) : les $ les uns sous les autres sont un jet de vapeur. Le $ posé sur la roche
+//      est le tuyau (solide, avec son manomètre) : sa vapeur monte jusqu'en haut du dernier $, où l'on tient debout sur
+//      un nuage de vapeur tant qu'il souffle (mettre ce $ à la hauteur du rocher où l'on veut aller). Accroché au
+//      plafond, le tuyau souffle vers le bas, jusqu'en bas du dernier $ (il plaque Malice au sol, ou dans la lave).
+//      Quand l'aiguille du manomètre monte et qu'il siffle, il va souffler ; quand la vapeur crachote, il va s'arrêter.
+//      Les $ côte à côte, avec le même chemin, font un seul jet, plus large. Leur rythme : voir "vapeur"
+//   ?  vanne (la Chambre du Magma) : une grosse roue rouge sur un bout de tuyau (solide) ; on la tourne en sautant
+//      dessus, et elle ouvre ou ferme les tuyaux de son tableau, pour toujours (voir "vapeur")
 //   J  liane : elle pend du haut de la première case J, aussi longue que les J les uns sous les autres (mettre du
 //      bois ou un champignon juste au-dessus). On l'attrape en sautant dessus, on se balance avec ← →, et on saute
 //      pour se lancer (tous les personnages)
@@ -192,6 +200,19 @@
 //             basalte du tableau (/) s'ouvrent, et une sucette apparaît en "recompense" ([colonne, rangée]) ;
 //             "partition" : [colonne, rangée] : là où l'air est gravé (au-dessus du piano), note après note.
 //             (les colonnes se comptent depuis le bord gauche du tableau)
+//  "vapeur" (dans un tableau) : les tuyaux de vapeur ($) du tableau. Ils soufflent "souffle" secondes (2 sans rien dire)
+//             toutes les "periode" secondes (4), et chacun part "decalage" secondes (0,5) après celui de gauche, en
+//             canon ; plus lentement en Bébé, plus vite en Difficile (voir steamTempo dans DIFFS). "toujours" : true : ils
+//             soufflent sans jamais s'arrêter ; "vanne" : "ouvre" : ils sont éteints, et une vanne (?) du tableau les
+//             fait souffler pour toujours ; "ferme" : une vanne du tableau les éteint pour toujours. "notes" : chaque
+//             tuyau siffle sa note quand il se met à souffler (comme les notes d'un "piano" : un orgue à vapeur).
+//             "ordre" : "bas" : ils partent l'un après l'autre de bas en haut (une cheminée qu'on grimpe), au lieu de
+//             gauche à droite. Un "decalage" négatif : de droite à gauche. Plusieurs groupes dans un tableau : une liste,
+//             chacun avec ses colonnes ("c0", "c1", depuis le bord gauche du tableau).
+//  "machines" (dans un tableau) : les machines du professeur, dans le décor : [colonne, rangée du sol où elle est
+//             posée, "robot" | "chaudiere" | "tuyaux" | "manometre" | "tableau"].
+//  "cage" (dans un tableau) : [colonne, rangée] : la cage du bébé oiseau, suspendue (son fond en haut de cette rangée),
+//             avec sa chaîne qui monte jusqu'en haut de l'écran (une demi-colonne, 9.5 : entre les colonnes 9 et 10).
 //  "sansBadges" : pour les personnages qui n'ont pas les badges (tous sauf Malice) :
 //             "add" : des cases en plus [ligne, colonne, "lettres"] (les anneaux dorés disparaissent),
 //             "talk" : d'autres phrases pour les fleurs { numéro de la phrase : "phrase" }.
@@ -203,8 +224,8 @@
 //  niveau ont le même nombre de lignes. Un tableau peut avoir ses "updrafts", "storms", "winds", "galeries",
 //  "clairDeLune" et "arene" : leurs colonnes se comptent alors depuis le bord gauche du tableau.
 //  Pour ajouter un passage à un niveau, il suffit d'y glisser un tableau de plus.
-//  Un tableau peut aussi avoir ses "glissades", son "volcan" et son "nid" : leurs colonnes se comptent de la même
-//  façon, depuis son bord gauche.
+//  Un tableau peut aussi avoir ses "glissades", son "volcan", son "nid", sa "vapeur", ses "machines" et sa "cage" : leurs
+//  colonnes se comptent de la même façon, depuis son bord gauche.
 //  Dans un niveau qui descend ou qui monte (la Grande Glissade, le Bord du Cratère), les tableaux n'ont pas tous la
 //  même hauteur, et chacun est posé à sa hauteur : "entree" est la rangée (comptée depuis la première ligne du
 //  tableau, qui est la rangée 0) du sol par où l'on y entre, à gauche, et "sortie" celle du sol par où l'on en sort,
@@ -6002,6 +6023,485 @@ const LEVELS = [
     ],
   },
   {
+    world: 5,
+    name: "La Chambre du Magma",
+    theme: "magma",
+    music: "volcano-magma",
+    intro: "Tout au fond du volcan !",
+    // on descend tout au fond du volcan, jusqu'à la grande chambre de magma : chaque tableau est un peu plus bas que le
+    // précédent (son "entree" et sa "sortie", voir LES TABLEAUX). La surprise : les tuyaux de vapeur du professeur ($),
+    // avec leur manomètre (quand l'aiguille monte et qu'il siffle, il va souffler) : ceux du sol portent Malice tout en
+    // haut de leur vapeur, sur un nuage où l'on tient debout (on s'en sert pour monter) ; ceux du plafond soufflent vers
+    // le bas (on attend qu'ils se taisent, et leur vapeur éteint les braises) ; certains soufflent sans jamais s'arrêter ;
+    // et les vannes (?), qu'on tourne en sautant dessus (voir "vapeur"). Ses machines apparaissent peu à peu (des tuyaux,
+    // des manomètres, des petits robots à pistons éteints, une chaudière, un tableau noir : voir "machines"). On y
+    // retrouve des ingrédients du monde 5 (radeaux, poissons de lave, golems, taupes mineuses, touches de basalte et
+    // braises), mêlés à la vapeur, en tableaux de plus en plus durs, chacun avec son idée. Au bout,
+    // l'arène du boss : un lac de lave, une île au milieu, et le bébé oiseau dans sa cage suspendue au-dessus ("cage").
+    // Les ennemis sont loin des drapeaux et des fleurs.
+    talk: [
+      "Bienvenue tout au fond du volcan, Malice\u00a0! Encore un grand escalier, et c'est la Chambre du Magma. Mais… regarde les murs\u00a0: des tuyaux, des manomètres… Qui a bien pu installer tout ça ici\u00a0?",
+      "Un tuyau de vapeur\u00a0! Regarde son manomètre\u00a0: quand l'aiguille monte et que ça siffle, il va souffler. Monte sur le tuyau et attends\u00a0: la vapeur va te porter tout en haut, sur son nuage. Là-haut, avance sur la falaise\u00a0! Et si le nuage crachote, dépêche-toi\u00a0: il va s'arrêter.",
+      "Deux tuyaux sur des piliers, au milieu de la lave\u00a0! Chaque nuage de vapeur monte juste à la hauteur du pilier suivant\u00a0: de là-haut, saute dessus, puis attends que l'autre tuyau souffle. Pas de panique\u00a0: si le nuage s'arrête, tu retombes sur ton tuyau.",
+      "Oh, un puits\u00a0! Tout au fond, le tuyau est éteint… Tu vois la grosse roue rouge\u00a0? C'est une vanne\u00a0: saute dessus pour la tourner, et la vapeur sortira pour toujours. Attention à la taupe mineuse\u00a0!",
+      "L'atelier de quelqu'un… Des robots qui dorment, une chaudière, et sur le tableau noir, des ailes dessinées à la craie\u00a0! Quelqu'un ici rêve de voler. Moi, je rêve de pousser plus haut que les champignons. Chut, les golems font la sieste\u00a0: on passe sur la pointe des pieds\u00a0! (Et la vieille chaudière, au bout… on dirait qu'elle tousse par le toit.)",
+      "Ici, les tuyaux sont au plafond, et ils soufflent vers le bas\u00a0! S'ils soufflent pendant que tu sautes, pschhh, ils te plaquent dans la lave. Attends que la vapeur s'arrête, et saute tout de suite\u00a0! Au bout, attention\u00a0: ils s'arrêtent dans l'autre sens.",
+      "Une cheminée à grimper\u00a0! Sur chaque corniche, un tuyau\u00a0: son nuage monte jusqu'à la corniche suivante, de l'autre côté. Ils soufflent chacun leur tour, de bas en haut\u00a0: quand l'un s'arrête, l'autre commence. Et sur la corniche du milieu, une braise sautille\u00a0: attends sur ton nuage qu'elle soit toute grise\u00a0! Moi, rien que de regarder, j'ai le vertige\u00a0!",
+      "Ces tuyaux-là ne s'arrêtent jamais\u00a0: leur vapeur, c'est un ascenseur\u00a0! Saute dedans, et hop, tout en haut. Mais regarde les bulles dans la lave\u00a0: un poisson va bondir par-dessus le pilier. Attends qu'il replonge\u00a0!",
+      "Ces braises détestent la douche\u00a0! Quand le tuyau du plafond souffle sur une braise, pschitt, elle devient toute grise\u00a0: saute-lui dessus, ou passe vite sous la vapeur (elle ne fait que te pousser vers le sol), avant qu'elle se rallume. D'un îlot à l'autre, elle ne te voit pas\u00a0: attends la douche\u00a0!",
+      "La salle des chaudières\u00a0! Elles ronronnent comme de gros chats. J'ai voulu en caresser une\u00a0: elle m'a soufflé dessus\u00a0! Leurs tuyaux soufflent si fort qu'on ne peut pas monter sur les caisses. Pour les éteindre, il y a une vanne, tout au bout de la mezzanine, derrière toi… Mais chut\u00a0: un golem fait la sieste dessus. On passe sans courir\u00a0!",
+      "L'orgue à vapeur\u00a0! Chaque tuyau siffle sa note, do, ré, mi, fa, sol… et son nuage monte plus haut que celui d'avant. Du nuage, passe par la fenêtre, dans la vapeur du tuyau suivant, pendant qu'il joue\u00a0! S'il ne souffle pas, attends sur le bord de la fenêtre.",
+      "Chut… tu entends\u00a0? Ce petit chant, tout près… C'est le bébé oiseau\u00a0! Il est juste derrière. Encore une taupe, une braise, des poissons de lave, des radeaux et des touches… Courage, Malice\u00a0!",
+      "La Chambre du Magma\u00a0! Regarde, là-haut, au-dessus de l'île\u00a0: le bébé oiseau, dans une cage\u00a0! Mais qui a bien pu l'enfermer là-dedans\u00a0? Et pourquoi y a-t-il des tuyaux partout\u00a0?",
+    ],
+    tableaux: [
+      {
+        nom: "La descente vers la chambre",
+        // on entre dans le tout fond du volcan : un grand escalier de roche qui descend, et sur les murs, les premiers
+        // tuyaux de laiton (qui a bien pu les mettre là ?)
+        entree: 8, sortie: 15,
+        machines: [[33, 11, "tuyaux"], [44, 13, "manometre"], [56, 14, "tuyaux"]],
+        map: [
+          '####################............................................',
+          '####################............................................',
+          '##########......................................................',
+          '................................................................',
+          '............L...................................................',
+          '................................................................',
+          '..........o.o.o.................................................',
+          '..P...T.............o.o.........................................',
+          '##################.........o.o..................................',
+          '#########################.........o.o.............K.............',
+          '################################................................',
+          '########################################.o.o..oo................',
+          '########################################...............o.o......',
+          '##############################################..######......o.o.',
+          '##############################################..###########.....',
+          '##############################################~~################',
+          '##############################################~~################',
+        ],
+      },
+      {
+        nom: "Le premier tuyau",
+        // une falaise bien trop haute, et à son pied, un tuyau de vapeur du professeur avec son manomètre : quand
+        // l'aiguille monte et qu'il siffle, il va souffler ; sa vapeur porte Malice tout en haut, sur son nuage, au ras de
+        // la falaise
+        entree: 13, sortie: 14,
+        machines: [[10, 13, "tuyaux"]],
+        map: [
+          '..................................................',
+          '..................................................',
+          '..................................................',
+          '................oo................................',
+          '..................................................',
+          '......................o.o.o...o.o.................',
+          '..................................................',
+          '................$$####################.o..........',
+          '................$$####################............',
+          '................$$########################.y......',
+          '.........o.o....$$########################........',
+          '................$$############################....',
+          '.!..T...........$$############################o.o.',
+          '##############################################....',
+          '##################################################',
+          '##################################################',
+        ],
+      },
+      {
+        nom: "Les cheminées du lac",
+        // un lac de lave et trois piliers, chacun bien plus haut que l'autre : sur les deux premiers, un tuyau de vapeur ;
+        // son nuage monte juste à la hauteur du pilier suivant (ils soufflent l'un après l'autre, en canon)
+        entree: 14, sortie: 15,
+        vapeur: { decalage: 1.2 },
+        machines: [[3, 14, "manometre"]],
+        map: [
+          '.................o.o................................',
+          '.............y......................................',
+          '....................................................',
+          '...............$$...##..............................',
+          '...............$$...##....o.o.o.....................',
+          '............o.o$$...##..............................',
+          '...............$$...##...######..o.o................',
+          '...............$$...##...######.....................',
+          '..........$$...$$...##...###########................',
+          '..........$$...##...##...###########................',
+          '..........$$...##...##...################..o.o......',
+          '..........$$...##...##...################...........',
+          '..........$$...##...##...#####################......',
+          '.!..T.....$$...##...##...#####################..o.o.',
+          '########..##...##...##...#####################......',
+          '########..##...##...##...###########################',
+          '########~~##~~~##~~~##~~~###########################',
+          '########~~##~~~##~~~##~~~###########################',
+          '########~~##~~~##~~~##~~~###########################',
+        ],
+      },
+      {
+        nom: "Le puits et sa vanne",
+        // on tombe au fond d'un puits : le tuyau ne souffle pas… Au bout, une vanne : on saute dessus, elle tourne, et la
+        // vapeur sort pour toujours, jusqu'en haut du puits. Une taupe mineuse pousse son wagonnet au fond
+        entree: 15, sortie: 18,
+        vapeur: { vanne: "ouvre" },
+        machines: [[35, 14, "robot"]],
+        map: [
+          '..............................................',
+          '..............................................',
+          '..............................................',
+          '..............................................',
+          '..............................................',
+          '..............................................',
+          '..............................................',
+          '..............................................',
+          '..............................................',
+          '..............................................',
+          '..............................................',
+          '............................oo................',
+          '.................................o.o..........',
+          '..............................................',
+          '.!..T.......................$$########.o......',
+          '##########..................$$########........',
+          '##########..................$$############.o..',
+          '##########............o.o...$$############....',
+          '##########....o.o.o.........$$################',
+          '##########..................$$################',
+          '##########.?.......4........$$################',
+          '##############################################',
+          '##############################################',
+          '##############################################',
+        ],
+      },
+      {
+        nom: "L'atelier du professeur",
+        // un grand atelier d'obsidienne, plein de machines (des petits robots à pistons éteints, une chaudière, et un
+        // tableau noir où quelqu'un a dessiné des ailes) ; deux golems font la sieste entre les caisses (on passe en
+        // marchant). La cachette : le tuyau de la vieille chaudière souffle à travers le toit, et sur le toit, un gros œil
+        // bonbon
+        entree: 18, sortie: 20,
+        vapeur: {},
+        machines: [[12, 18, "robot"], [27, 18, "tableau"], [35, 18, "robot"], [44, 18, "robot"], [59, 18, "chaudiere"]],
+        map: [
+          '........................................................................',
+          '........................................................................',
+          '........................................................................',
+          '........................................................................',
+          '........................................................................',
+          '........................................................................',
+          '........................................................................',
+          '........................................................................',
+          '........................................................................',
+          '........................................................................',
+          '...........................................o.o.o.Q.o....................',
+          '........888888888888888888888888888888888888888888888888$$88888.........',
+          '........8...............................................$$....8.........',
+          '........8...............................................$$....8.........',
+          '........8.o.o.o..o.o.............o.o......o.o.o....o....$$....8.........',
+          '........8------------...................................$$....8.........',
+          '.....................BB...............BB................$$..............',
+          '.!..T................BBB......3.......BB........3.......$$.......o.o....',
+          '###############################################################.........',
+          '####################################################################....',
+          '########################################################################',
+        ],
+      },
+      {
+        nom: "Les jets qui écrasent",
+        // des îlots dans la lave, sous un plafond plein de tuyaux : au-dessus de chaque trou, un tuyau souffle vers le
+        // bas (on attend qu'il se taise pour sauter, sinon il plaque Malice dans la lave). Les trois premiers soufflent
+        // l'un après l'autre, de gauche à droite ; les trois derniers, au-dessus de trous plus larges et entre des îlots
+        // tout petits, s'arrêtent de droite à gauche (la vague de silence vient vers Malice : on regarde chaque tuyau)
+        entree: 20, sortie: 22,
+        vapeur: [
+          { c1: 29, decalage: 0.8, periode: 4.8, souffle: 2.2 },
+          { c0: 30, decalage: -0.8, periode: 4.8, souffle: 2.2 },
+        ],
+        map: [
+          '......#############################################.................',
+          '......#############################################.................',
+          '......#############################################.................',
+          '......#############################################.................',
+          '......#############################################.................',
+          '......#############################################.................',
+          '......#############################################.................',
+          '......#############################################.................',
+          '......#############################################.................',
+          '......#############################################.................',
+          '......#############################################.................',
+          '......#############################################.................',
+          '......#############################################.................',
+          '........$$.....$$$.....$$.....$$$...$$$...$$$.......................',
+          '........$$.....$$$.....$$.....$$$...$$$...$$$.......................',
+          '........$$.....$$$.....$$.....$$$...$$$...$$$.......................',
+          '........$$.....$$$.....$$.....$$$...$$$...$$$.......................',
+          '........$$.o.o.$$$.o.o.$$.o.o.$$$o.o$$$o.o$$$.......................',
+          '........$$.....$$$.....$$.....$$$...$$$...$$$.......y...............',
+          '.!..T...$$.....$$$.....$$.....$$$...$$$...$$$.......................',
+          '########$$#####$$$#####$$#####$$$###$$$###$$$###############..o.o...',
+          '########~~#####~~~#####~~#####~~~###~~~###~~~###############........',
+          '########~~#####~~~#####~~#####~~~###~~~###~~~#######################',
+        ],
+      },
+      {
+        nom: "La cheminée en zigzag",
+        // une haute cheminée à grimper : des corniches à droite, à gauche, à droite… et au bout de chacune, un tuyau dont le
+        // nuage monte jusqu'à la corniche suivante, de l'autre côté ; ils soufflent à contretemps, de bas en haut (quand l'un
+        // s'arrête, l'autre souffle). Sur la corniche du milieu sautille une braise : on attend sur le nuage qu'elle
+        // refroidisse. En haut, on ressort, et on redescend tout le long de la roche
+        entree: 27, sortie: 29,
+        vapeur: { periode: 5, souffle: 2.5, decalage: 2.5, ordre: "bas" },
+        machines: [[1, 27, "manometre"]],
+        map: [
+          '...############............................',
+          '...############............................',
+          '...############............................',
+          '...############............................',
+          '...############............................',
+          '...############............................',
+          '...#..........#............................',
+          '...#..........#............................',
+          '...#..........#............................',
+          '...#........y.#............................',
+          '...#.....o.o....o.o........................',
+          '...#.......................................',
+          '...#$$#############........................',
+          '...#$$#############........................',
+          '...#$$........#####........................',
+          '...#$$.o.o....#########....................',
+          '...#$$........#########.o.o................',
+          '...#########$$#########....................',
+          '...#########$$#############................',
+          '...#........$$#############................',
+          '...#.....o..$$#############................',
+          '...#....;...$$#################............',
+          '...#$$#########################.o.o........',
+          '...#$$#########################............',
+          '....$$........#####################........',
+          '....$$........#####################........',
+          '.!..$$T.......#####################........',
+          '#######################################.o.o',
+          '#######################################....',
+          '###########################################',
+          '###########################################',
+          '###########################################',
+          '###########################################',
+        ],
+      },
+      {
+        nom: "L'ascenseur de vapeur",
+        // deux tuyaux qui soufflent sans jamais s'arrêter, chacun sur un pilier au milieu d'un lac de lave : leur vapeur est
+        // un ascenseur qui monte Malice tout en haut, au ras du plateau. Mais dans le lac, un poisson de lave bondit
+        // par-dessus le pilier : on attend qu'il replonge pour sauter dans la vapeur (au second lac, deux poissons, et
+        // on saute dans la vapeur depuis plus haut ; au troisième, encore plus haut, un poisson de chaque côté)
+        entree: 22, sortie: 17,
+        vapeur: { toujours: true },
+        machines: [[4, 22, "manometre"], [20, 10, "tuyaux"], [69, 9, "manometre"]],
+        map: [
+          '............................................................................',
+          '............................................................................',
+          '............................................................................',
+          '............................................................................',
+          '............................................................................',
+          '............................................................................',
+          '............................................................................',
+          '.......................y...........................................o.o.y....',
+          '.................o.o.o...o.o................................................',
+          '.............................................................$$$..######....',
+          '...........$$$..############.................................$$$..######....',
+          '...........$$$..############..................o.o.o..........$$$..######....',
+          '...........$$$..############.o.o.............................$$$..######....',
+          '...........$$$..############...........$$$..########.........$$$..######....',
+          '...........$$$..################.......$$$..########.........$$$..######....',
+          '...........$$$..################.......$$$..########.o.o.....$$$..######.o.o',
+          '...........$$$..################.o.....$$$..########.........$$$..######....',
+          '...........$$$..################.......$$$..##############...$$$..##########',
+          '...........$$$..###################....$$$..##############...$$$..##########',
+          '...o.o.....$$$..###################....$$$..##############...$$$..##########',
+          '...........$$$..###################....$$$..##############...$$$..##########',
+          '.!..T......$$$..###################....$$$..##############...###..##########',
+          '########...$$$..###################....###..##############...###..##########',
+          '########...###..###################....###..##############...###..##########',
+          '########~~~###~2###################~2~~###2~##############~2~###~2##########',
+          '########~~~###~~###################~~~~###~~##############~~~###~~##########',
+          '########~~~###~~###################~~~~###~~##############~~~###~~##########',
+          '########~~~###~~###################~~~~###~~##############~~~###~~##########',
+          '########~~~###~~###################~~~~###~~##############~~~###~~##########',
+          '########~~~###~~###################~~~~###~~##############~~~###~~##########',
+          '########~~~###~~###################~~~~###~~##############~~~###~~##########',
+        ],
+      },
+      {
+        nom: "La douche des braises",
+        // des îlots séparés par des fentes de lave ; sur chacun, une braise qui sautille, sous un tuyau du plafond : quand
+        // il souffle sur elle, pschitt, elle s'éteint (toute grise) : on lui saute dessus, ou on passe sous la vapeur, qui ne
+        // fait que pousser vers le sol ; d'un îlot à l'autre, elle ne nous voit pas
+        entree: 18, sortie: 20,
+        vapeur: { decalage: 1.3, periode: 5.2, souffle: 2.0 },
+        map: [
+          '########################################......................',
+          '########################################......................',
+          '########################################......................',
+          '########################################......................',
+          '########################################......................',
+          '########################################......................',
+          '########################################......................',
+          '########################################......................',
+          '########################################......................',
+          '########################################......................',
+          '.........$$$$$.$$$$$$.$$$$$.$$$$$..$$$$.......................',
+          '.........$$$$$.$$$$$$.$$$$$.$$$$$..$$$$.......................',
+          '.........$$$$$.$$$$$$.$$$$$.$$$$$..$$$$.......................',
+          '.........$$$$$.$$$$$$.$$$$$.$$$$$..$$$$.......................',
+          '.........$$$$$.$$$$$$.$$$$$.$$$$$..$$$$.......................',
+          '.........$$$$$.$$$$$$.$$$$$.$$$$$....;...o.o.o................',
+          '.........$$$$$....;.....;.....;....####.......................',
+          '.!.T.......;...######.#####.#####..############..o.o..........',
+          '########.#####.######.#####.#####..############.........o.o...',
+          '########~#####~######~#####~#####~~###################........',
+          '########~#####~######~#####~#####~~###########################',
+        ],
+      },
+      {
+        nom: "La salle des chaudières",
+        // un long couloir sous les chaudières du professeur : trois piles de caisses dans la lave, et au-dessus de chacune,
+        // un tuyau du plafond qui souffle sans jamais s'arrêter (il plaque Malice dans la lave). La vanne qui les éteint
+        // tous est loin derrière, tout au bout de la mezzanine, et un golem y fait la sieste : on monte, on passe sans
+        // courir, on tourne la vanne, et on redescend. Plus loin, une fente de lave et son poisson
+        entree: 27, sortie: 29,
+        vapeur: { vanne: "ferme", toujours: true },
+        machines: [[19, 27, "chaudiere"], [30, 27, "chaudiere"], [50, 27, "chaudiere"], [61, 27, "chaudiere"]],
+        map: [
+          '################################################################........',
+          '################################################################........',
+          '################################################################........',
+          '################################################################........',
+          '################################################################........',
+          '################################################################........',
+          '################################################################........',
+          '################################################################........',
+          '################################################################........',
+          '################################################################........',
+          '################################################################........',
+          '################################################################........',
+          '################################################################........',
+          '################################################################........',
+          '################################################################........',
+          '################################################################........',
+          '################################################################........',
+          '################################################################........',
+          '.....................$$$$$.....$$$$$...............$$$$$................',
+          '.....................$$$$$.....$$$$$...............$$$$$................',
+          '.....................$$$$$.....$$$$$...............$$$$$................',
+          '.....................$$$$$.....$$$$$...............$$$$$................',
+          '....o.o...o.o........$$$$$.....$$$$$...............$$$$$................',
+          '..?....3.............$$$$$.....$$$$$...............$$$$$................',
+          '..------------.......$$$$$.....$$$$$...............$$$$$................',
+          '..............BB........BB...o.o..BB...o.o......o.o...BB...y............',
+          '.!............BB..T.....BB........BB..................BB................',
+          '######################~~BB~#####~~BB~######~2~######~~BB~#######..o.o...',
+          '######################~~##~#####~~##~######~~~######~~##~#######........',
+          '######################~~##~#####~~##~######~~~######~~##~###############',
+        ],
+      },
+      {
+        nom: "L'orgue à vapeur",
+        // six tuyaux de laiton, chacun dans son tuyau d'orgue de roche, de plus en plus hauts : ils soufflent l'un après
+        // l'autre en jouant la gamme (chaque nuage siffle sa note). Du nuage, on passe par la fenêtre dans la vapeur du
+        // suivant, trois rangées plus haut : de nuage en nuage, jusqu'en haut de l'orgue
+        entree: 22, sortie: 20,
+        vapeur: { decalage: 0.7, periode: 5, souffle: 2.6, notes: "do ré mi fa sol la" },
+        map: [
+          '...........#...#...#...#...#....o.o.y...........................',
+          '...........#...#...#...#...#....................................',
+          '...........#...#...#...#...#.$$#######..........................',
+          '...........#...#...#...#.....$$#######..........................',
+          '...........#...#...#...#.....$$#######..........................',
+          '...........#...#...#...#.$$..$$#######.o.o......................',
+          '...........#...#...#.....$$#.$$#######..........................',
+          '...........#...#...#.....$$#.$$#############....................',
+          '...........#...#...#.$$..$$#.$$#############....................',
+          '...........#...#.....$$#.$$#.$$#############....................',
+          '...........#...#.....$$#.$$#.$$#############.o.o................',
+          '...........#...#.$$..$$#.$$#.$$#############....................',
+          '...........#.....$$#.$$#.$$#.$$###################..............',
+          '...........#.....$$#.$$#.$$#.$$###################..............',
+          '...........#.$$..$$#.$$#.$$#.$$###################..............',
+          '.............$$#.$$#.$$#.$$#.$$###################..............',
+          '.............$$#.$$#.$$#.$$#.$$###################..............',
+          '........$$$..$$#.$$#.$$#.$$#.$$###################..............',
+          '........$$$#.$$#.$$#.$$#.$$#.$$###################..o.o.o..o.o..',
+          '........$$$#.$$#.$$#.$$#.$$#.$$###################..............',
+          '........$$$#.$$#.$$#.$$#.$$#.$$#################################',
+          '.!..T...$$$#.$$#.$$#.$$#.$$#.$$#################################',
+          '############.###.###.###.###.###################################',
+          '############~###~###~###~###~###################################',
+          '############~###~###~###~###~###################################',
+          '############~###~###~###~###~###################################',
+        ],
+      },
+      {
+        nom: "Le couloir des robots",
+        // le dernier couloir : des petits robots à pistons rangés tout du long, éteints, et tout le monde du volcan une
+        // dernière fois (une taupe, une braise, des poissons de lave, trois radeaux et trois touches de basalte) ; le bébé
+        // oiseau chante, tout près
+        entree: 20, sortie: 23,
+        piano: { notes: "sol DO sol", periode: 3.2, decalage: 0.8 },
+        machines: [[8, 20, "robot"], [13, 21, "robot"], [25, 21, "robot"], [33, 21, "robot"], [39, 21, "robot"], [53, 21, "robot"], [83, 21, "robot"], [92, 23, "robot"]],
+        map: [
+          '................................................................................................',
+          '................................................................................................',
+          '................................................................................................',
+          '................................................................................................',
+          '................................................................................................',
+          '................................................................................................',
+          '................................................................................................',
+          '................................................................................................',
+          '................................................................................................',
+          '................................................................................................',
+          '................................................................................................',
+          '................................................................................................',
+          '................................................................................................',
+          '................................................................................................',
+          '................................................................................................',
+          '...............................................................o.o.o.......o....................',
+          '................................................................................................',
+          '..............................................................99.99.......99....................',
+          '............o.o.........o.o...........o.o...........o.o.......99.99.......99......o.o.o.........',
+          '.!..T.....................................................o...99.99...oo..99..o.................',
+          '##########..................4.....##......;...................99.99.......99....................',
+          '####################...#########################..######~666~~##~##2~666~~##~666########..o.o...',
+          '####################2~~#########################2~######~~~~~~##~##~~~~~~~##~~~~########........',
+          '####################~~~#########################~~######~~~~~~##~##~~~~~~~##~~~~################',
+          '####################~~~#########################~~######~~~~~~##~##~~~~~~~##~~~~################',
+        ],
+      },
+      {
+        nom: "La Chambre du Magma",
+        // tout au fond, la grande chambre : un lac de lave, une île au milieu, et au-dessus, le bébé oiseau dans sa cage
+        // suspendue
+        entree: 13, sortie: 13,
+        arene: [10, 29],
+        cage: [19.5, 7.5],
+        map: [
+          '..................................',
+          '..................................',
+          '..................................',
+          '..................................',
+          '..................................',
+          '..................................',
+          '..................................',
+          '..................................',
+          '..................................',
+          '..............................####',
+          '..............................####',
+          '..............................####',
+          '..T.....!...........G.........####',
+          '##############...######...########',
+          '##############~~~######~~~########',
+          '##############~~~######~~~########',
+        ],
+      },
+    ],
+  },
+  {
     world: 6,
     name: "La Grotte aux Cristaux",
     theme: "cave",
@@ -6160,6 +6660,13 @@ for (const level of LEVELS) {
     for (const key of ['clairDeLune', 'arene']) {
       if (t[key]) level[key] = [t[key][0] + col, t[key][1] + col];
     }
+    // (les tuyaux de vapeur du tableau, ses machines, et la cage du bébé oiseau)
+    // (une liste de groupes : chacun ses colonnes, "c0" et "c1", comptées depuis le bord gauche du tableau)
+    for (const v of [].concat(t.vapeur || [])) {
+      (level.vapeurs = level.vapeurs || []).push(Object.assign({}, v, { c0: col + (v.c0 || 0), c1: col + (v.c1 !== undefined ? v.c1 : width - 1) }));
+    }
+    for (const m of t.machines || []) (level.machines = level.machines || []).push([m[0] + col, m[1] + dr, m[2]]);
+    if (t.cage) level.cage = [t.cage[0] + col, t.cage[1] + dr];
     // (le piano du tableau : ses touches sont entre ses deux bords)
     if (t.piano) {
       const pn = Object.assign({}, t.piano, { c0: col, c1: col + width - 1 });

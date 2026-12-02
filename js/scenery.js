@@ -165,6 +165,15 @@ const Scenery = (() => {
       plat: '#a5764a', platDark: '#6a4a2a', platLight: '#d4a26c',
       bramble: '#4a2030', brambleDark: '#12060a', thorn: '#ffd27a',
     },
+    // la Chambre du Magma : la roche du tout fond du volcan, presque noire et rouge sombre, fendillée de lave (crust), bien
+    // chaude en dessous (glow) ; les briques sont les caisses du professeur, et les planches de vieilles planches de bois
+    magma: {
+      dirt: '#38202a', dirtDark: '#200e16', dirtLight: '#52303c', stripe: 'rgba(255,90,20,0.12)',
+      top: '#5a3440', topDark: '#341c26', topLight: '#7a4a58', blades: false, crust: true, glow: true,
+      brick: '#a07448', brickDark: '#5e4224', brickLight: '#caa070', crate: true,
+      plat: '#a5764a', platDark: '#6a4a2a', platLight: '#d4a26c',
+      bramble: '#4a2030', brambleDark: '#12060a', thorn: '#ffd27a',
+    },
     // le Bord du Cratère : de la roche de volcan brune, couverte de cendre grise, fendillée de lave (crust), un peu
     // chaude en dessous (glow)
     cratere: {
@@ -5261,6 +5270,90 @@ const Scenery = (() => {
       ctx.fillRect(0, VIEW_H - 160, VIEW_W, 160);
     },
 
+    // La Chambre du Magma : tout au fond du volcan, le ciel de la grotte est rouge sombre, et au loin, en bas, la grande
+    // mer de magma brille (de plus en plus, à mesure qu'on descend). Devant, de grandes arches de roche ; et de plus en
+    // plus de gros tuyaux de laiton du professeur, qui montent le long de la roche, avec leurs manomètres, et lâchent de
+    // temps en temps une bouffée de vapeur (au début, presque pas : les machines apparaissent peu à peu).
+    magma(ctx, cx, cy, t) {
+      const deep = clamp(cy / 2200, 0, 1);
+      sky(ctx, [[0, '#12040a'], [0.55, '#3a0c10'], [1, '#8a240c']]);
+      // la mer de magma, au loin, tout en bas
+      const sea = VIEW_H - 70 - deep * 50;
+      const gs = ctx.createLinearGradient(0, sea - 90, 0, VIEW_H);
+      gs.addColorStop(0, 'rgba(255,90,20,0)');
+      gs.addColorStop(0.5, `rgba(255,120,30,${0.35 + deep * 0.3})`);
+      gs.addColorStop(1, `rgba(255,190,60,${0.5 + deep * 0.3})`);
+      ctx.fillStyle = gs;
+      ctx.fillRect(0, sea - 90, VIEW_W, VIEW_H - sea + 90);
+      ctx.strokeStyle = `rgba(255,230,140,${0.25 + deep * 0.25})`;
+      ctx.lineWidth = 2;
+      for (let k = 0; k < 3; k++) {
+        ctx.beginPath();
+        for (let x = 0; x <= VIEW_W; x += 24) {
+          const y = sea + k * 16 + Math.sin(x * 0.012 + t * (0.6 + k * 0.2) + k + cx * 0.002) * 4;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      // de grandes arches de roche, au loin
+      forEachItem(cx * 0.2, 520, 91, (x, i, h) => {
+        const w = 160 + h * 120;
+        const top = 80 + h * 90;
+        ctx.fillStyle = '#26080c';
+        ctx.beginPath();
+        ctx.moveTo(x - w, VIEW_H);
+        ctx.lineTo(x - w * 0.75, top + 60);
+        ctx.quadraticCurveTo(x, top - 50, x + w * 0.75, top + 60);
+        ctx.lineTo(x + w, VIEW_H);
+        ctx.lineTo(x + w * 0.45, VIEW_H);
+        ctx.quadraticCurveTo(x, top + 120, x - w * 0.45, VIEW_H);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,100,30,0.25)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      });
+      // les gros tuyaux du professeur (de plus en plus nombreux plus loin)
+      forEachItem(cx * 0.4, 230, 93, (x, i, h) => {
+        if (h > clamp(0.12 + i * 0.012, 0.12, 0.85)) return;
+        const pw = 18 + h * 16;
+        const g = ctx.createLinearGradient(x, 0, x + pw, 0);
+        g.addColorStop(0, '#3a2208');
+        g.addColorStop(0.35, '#8a6028');
+        g.addColorStop(1, '#2a1606');
+        ctx.fillStyle = g;
+        const top = -20;
+        const bend = 170 + h * 180;
+        ctx.fillRect(x, top, pw, bend - top);
+        ctx.fillRect(x, bend - pw, 90 + h * 60, pw);
+        // (un reflet de laiton, et une bride, de loin en loin)
+        ctx.fillStyle = 'rgba(255,210,140,0.18)';
+        ctx.fillRect(x + pw * 0.3, top, 3, bend - top - pw);
+        ctx.fillStyle = 'rgba(20,10,4,0.5)';
+        for (let k = top + 90; k < bend - pw - 20; k += 160) ctx.fillRect(x - 3, k, pw + 6, 6);
+        // un manomètre, et une bouffée de vapeur de temps en temps
+        Art.gauge(ctx, x + pw + 10, bend - pw - 26, 9, 0.4 + 0.3 * Math.sin(t * 0.8 + i), 0);
+        const u = (t * 0.35 + h * 3) % 1;
+        if (u < 0.35) {
+          ctx.globalAlpha = 0.35 * (1 - u / 0.35);
+          ctx.fillStyle = '#ffffff';
+          circlePath(ctx, x + 90 + h * 60 + u * 60, bend - pw / 2 - u * 30, 10 + u * 40);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+      });
+      // braises qui montent
+      for (let i = 0; i < 34; i++) {
+        const sp = 30 + hash(i + 7) * 50;
+        const x = ((hash(i + 1) * 1400 - cx * 0.7 + Math.sin(t + i) * 20) % 1000 + 1000) % 1000 - 20;
+        const y = VIEW_H - ((t * sp + hash(i + 3) * VIEW_H) % (VIEW_H + 40));
+        const a = 0.5 + 0.5 * Math.sin(t * 5 + i);
+        ctx.fillStyle = `rgba(255,${150 + (i % 3) * 40},60,${a})`;
+        circlePath(ctx, x, y, 1.5 + (i % 3));
+        ctx.fill();
+      }
+    },
+
     // La grotte : parois violettes, cristaux qui brillent au fond, stalactites et vers luisants.
     cave(ctx, cx, cy, t) {
       sky(ctx, [[0, '#140c26'], [0.5, '#24183e'], [1, '#1a1030']]);
@@ -6066,6 +6159,39 @@ const Scenery = (() => {
         ctx.lineTo(4, 0);
         ctx.closePath();
         ctx.fill();
+      }
+    } else if (theme === 'magma') {
+      if (v < 0.3) {
+        // un gros boulon tombé d'une machine du professeur
+        ctx.fillStyle = '#8a8478';
+        ctx.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const a = (k / 6) * Math.PI * 2;
+          ctx.lineTo(Math.cos(a) * 6, -5 + Math.sin(a) * 4);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#3a3630';
+        circlePath(ctx, 0, -5, 2);
+        ctx.fill();
+      } else if (v < 0.5) {
+        // un petit bout de tuyau de laiton
+        ctx.fillStyle = '#b8823a';
+        ctx.fillRect(-9, -7, 18, 7);
+        ctx.fillStyle = '#5e3a12';
+        ctx.fillRect(-10, -8, 3, 9);
+        ctx.fillRect(7, -8, 3, 9);
+      } else {
+        // une petite fissure de lave qui brille
+        const a = 0.5 + 0.4 * Math.sin(t * 2.5 + v * 20);
+        ctx.strokeStyle = `rgba(255,${110 + Math.floor(v * 90)},40,${a})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-8, -1);
+        ctx.lineTo(-2, -3);
+        ctx.lineTo(3, -1);
+        ctx.lineTo(8, -4);
+        ctx.stroke();
       }
     } else if (theme === 'mine') {
       if (v < 0.3) {

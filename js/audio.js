@@ -671,6 +671,33 @@ const Sound = (() => {
       noise({ filter: 'lowpass', f: 300, f2: 120, d: 1.4, v: 0.3, a: 0.1 });
       tone({ type: 'sawtooth', f: 60, f2: 45, d: 1.3, v: 0.05, a: 0.1 });
     },
+    // la Chambre du Magma : un tuyau de vapeur va souffler (son manomètre monte) : il siffle, de plus en plus aigu
+    steamWarn() {
+      tone({ type: 'sine', f: 900, f2: 1500, d: 0.7, v: 0.035, a: 0.15 });
+      tone({ type: 'sine', f: 1350, f2: 2250, d: 0.7, v: 0.02, a: 0.15 });
+    },
+    // il souffle : pschhhh !
+    steamBlow() {
+      noise({ filter: 'highpass', f: 1800, f2: 900, d: 0.9, v: 0.16, a: 0.03 });
+      noise({ filter: 'bandpass', f: 500, d: 0.5, v: 0.08, q: 0.7 });
+    },
+    // un tuyau de l'orgue à vapeur : il siffle sa note (un sifflet de locomotive tout doux), et pschhh
+    steamNote(midi) {
+      const f = 440 * Math.pow(2, (midi - 69) / 12);
+      tone({ type: 'sine', f, d: 1.0, v: 0.1, a: 0.05, vib: 6, vibDepth: 4 });
+      tone({ type: 'triangle', f: f * 2, d: 0.7, v: 0.03, a: 0.05 });
+      noise({ filter: 'highpass', f: 2200, f2: 1200, d: 0.8, v: 0.07, a: 0.03 });
+    },
+    // il faiblit : pff… pff… (il crachote)
+    steamSputter() {
+      noise({ filter: 'bandpass', f: 1400, f2: 700, d: 0.18, v: 0.07, q: 1 });
+      noise({ filter: 'bandpass', f: 1200, f2: 600, d: 0.16, v: 0.05, q: 1, delay: 0.22 });
+    },
+    // une vanne tourne : cric-crac, et la vapeur qui s'ouvre (ou se ferme) : pfffouuu
+    valve() {
+      for (let i = 0; i < 4; i++) tone({ type: 'square', f: 180 + i * 30, d: 0.05, v: 0.05, delay: i * 0.09 });
+      noise({ filter: 'bandpass', f: 900, f2: 300, d: 0.9, v: 0.12, q: 0.6, delay: 0.36 });
+    },
     // la braise retombe : tic (un grand saut : pof !)
     emberLand(big) {
       if (big) noise({ filter: 'bandpass', f: 1200, d: 0.12, v: 0.18, q: 1.5 });

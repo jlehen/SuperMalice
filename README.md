@@ -758,6 +758,46 @@ Les gros yeux, comme les grenouilles et les petits nuages, restent sur place pen
      monte, les braises qui sautillent, l'escalier qui se joue, la porte qui chante, la touche-ascenseur, l'écho de la
      rivière, l'accord qui ouvre le pont, la grande pédale (deux chemins), la vague géante et l'île, en duo avec les
      braises, et le grand final. Douze drapeaux.
+   - 5-4 **La Chambre du Magma** : on descend tout au fond du volcan, jusqu'à la grande chambre de magma (`theme:
+     "magma"` : la roche presque noire et rouge sombre, fendillée de lave ; au loin, en bas, la mer de magma qui brille
+     de plus en plus, de grandes arches de roche, et de plus en plus de gros tuyaux de laiton avec leurs manomètres).
+     Chaque tableau est un peu plus bas que le précédent. Partout, les **machines à vapeur** de quelqu'un qu'on ne
+     voit pas encore apparaissent peu à peu : des tuyaux, des manomètres, de petits robots à pistons éteints, assis
+     dans un coin, une chaudière qui ronronne, et un tableau noir où l'on a dessiné des ailes à la craie (`machines`).
+     La surprise : les **tuyaux de vapeur** (`$`), avec leur manomètre. Quand l'aiguille monte et que le tuyau
+     siffle, il va souffler (un nuage pâle, en pointillés, montre jusqu'où) ; sa vapeur **porte Malice tout en haut**,
+     où elle tient debout sur un nuage de vapeur, comme sur une planche (on en saute, ou on en descend par le côté) ;
+     quand la vapeur crachote et que l'aiguille redescend, il va s'arrêter, et on retombe sur le tuyau. Le nuage
+     ondule un peu, mais seulement dans le dessin : pour Malice, il reste bien à plat. Accrochés au plafond, d'autres
+     soufflent **vers le bas** et plaquent Malice au sol (ou dans la lave) : on attend qu'ils se taisent. Pendant
+     l'annonce, on voit en pointillés jusqu'où ils vont pousser, la lave bouillonne juste en dessous, et leur
+     manomètre, au bout d'une tige, reste toujours dans l'écran (sous les boutons du haut) ; leur vapeur ne pousse que
+     jusqu'où elle est descendue, et elle éteint les braises (« Pschitt ! »). Certains tuyaux soufflent sans jamais
+     s'arrêter (`toujours`). Les **vannes** (`?`), de grosses roues rouges avec une flèche qui sautille : on saute
+     dessus, elles tournent (« Ouvert ! », « Fermé ! »), et ouvrent ou ferment pour toujours les tuyaux du tableau
+     (même quand on repart d'un drapeau : `turnedValves`, oublié en recommençant le niveau). En
+     Bébé, les tuyaux vont plus lentement (ils soufflent plus longtemps, se taisent plus longtemps, et l'annonce dure
+     plus longtemps), et plus vite en Difficile (`steamTempo`) ; en Bébé aussi, la lave sous un tuyau du plafond ne
+     brûle pas : Malice rebondit dessus, comme avec l'étoile (`steamSafe`). Treize tableaux de plus en plus durs, chacun avec son
+     idée (le robot met un peu plus de 3 minutes) : la descente vers la chambre, le premier tuyau (au pied d'une
+     falaise bien trop haute), les cheminées du lac (deux tuyaux sur des piliers, chaque nuage à la hauteur du pilier
+     suivant, en canon), le puits et sa vanne (au fond, le tuyau est éteint : la vanne le fait souffler pour toujours,
+     et une taupe mineuse garde le puits), l'atelier (deux golems font la sieste entre les caisses ; la vieille
+     chaudière souffle à travers le toit, et sur le toit, **la cachette**, avec un gros œil bonbon), les jets qui
+     écrasent (des îlots dans la lave sous un plafond de tuyaux qui soufflent vers le bas : les trois premiers l'un
+     après l'autre, les trois derniers, au-dessus de trous plus larges et entre des îlots plus petits, s'arrêtent dans
+     l'autre sens), la cheminée en zigzag (à droite, à gauche, à droite : des tuyaux qui soufflent chacun leur tour, de
+     bas en haut, et une braise sur la corniche du milieu), l'ascenseur de vapeur (trois tuyaux qui ne s'arrêtent
+     jamais, sur des piliers au milieu de la lave, où bondissent des poissons de lave), la douche des braises (les
+     tuyaux du plafond éteignent les braises : on passe sous la vapeur pendant qu'elles sont grises), la salle des
+     chaudières (trois piles de caisses dans la lave, sous des tuyaux du plafond qui ne s'arrêtent jamais : la vanne
+     qui les éteint est loin derrière, au bout de la mezzanine, où un golem fait la sieste), l'orgue à vapeur (six
+     tuyaux, chacun dans son tuyau d'orgue de roche, qui jouent la gamme : du nuage, on passe par la fenêtre dans la
+     vapeur du suivant, de nuage en nuage jusqu'en haut), et le couloir des robots (radeaux, touches de basalte,
+     poissons, taupe et braise une dernière fois ; une fleur entend le bébé oiseau chanter tout près). Au bout, **la
+     Chambre du Magma**, l'arène du futur boss, juste après un drapeau : un lac de lave, une île au milieu, et le bébé
+     oiseau dans une cage suspendue au-dessus (`cage`), qui chante. Pour l'instant, l'arrivée est sur l'île. Douze
+     drapeaux.
 
 **Le retour à la maison** (débloqué quand on a sauvé le bébé oiseau) : le bébé oiseau voyage sur la casquette
 de Malice, pépie de temps en temps, et c'est lui qui donne les conseils.
@@ -1004,7 +1044,9 @@ chocolat (seul un éclair lancé avec le bocal le fait fondre), `>` = éboulis (
 `0` = hérisson de roche, `+` = plaque de glace (on y glisse), `1` = pingouin grincheux, `:` = rails, `5` = wagonnet (sur
 les rails du dessous), `6` = radeau de pierre (à la surface de la lave), `8` = obsidienne (le mur du labyrinthe), `7` = faux
 mur (un passage secret), `2` = poisson de lave, `3` = golem d'obsidienne, `4` = taupe mineuse, `9` = touche de basalte
-(les `9` les uns sous les autres : le chemin de son dessus), `/` = porte de basalte, `;` = braise qui sautille, `i` = lucioles, `j` = fleur-lanterne,
+(les `9` les uns sous les autres : le chemin de son dessus), `/` = porte de basalte, `;` = braise qui sautille, `$` = tuyau
+de vapeur (les `$` les uns sous les autres : le tuyau, posé sur la roche ou accroché au plafond, et le chemin de sa
+vapeur), `?` = vanne, `i` = lucioles, `j` = fleur-lanterne,
 `J` = liane, `q` = écureuil, `k` = nid, `p` = le nid secret de l'oisillon qui donne une vie…). Un niveau peut avoir un terrier
 secret sous terre (`terrier` : voir la légende), se passer la nuit (`dark: "nuit"`, avec un grand champ éclairé
 par la lune : `clairDeLune`), monter tout en haut d'un arbre creux (`grimpe`, `tronc`, `couronne` : voir le Vieux Chêne),
@@ -1030,15 +1072,21 @@ peut avoir son `piano` : `notes` (« do ré mi fa sol la si », en MAJUSCULES un
 `echo` (les premières touches, les voix, font monter au loin celles de leur note), `accord` (les trois premières jouées
 ensemble font monter les autres, le pont, pour toujours), `ascenseur` (la touche monte avec Malice dessus) ou `fixe`
 (elles ne bougent pas) ; `air` (un petit air à jouer pour ouvrir les portes du tableau), `partition` et `recompense`
-(là où l'air est gravé, et où apparaît la sucette) ; voir le Piano de Basalte).
+(là où l'air est gravé, et où apparaît la sucette) ; voir le Piano de Basalte), ou tout au fond du volcan, chez les
+machines à vapeur (`theme: "magma"` : des tuyaux `$` et des vannes `?` ; chaque tableau qui a des tuyaux peut avoir sa
+`vapeur` : `periode`, `souffle` et `decalage` (leur rythme, en canon ; `ordre: "bas"` : de bas en haut ; un
+`decalage` négatif : de droite à gauche ; une liste de groupes, chacun avec ses colonnes `c0`, `c1`), ou `toujours`,
+ou une `vanne` qui les « ouvre » ou les « ferme » pour toujours, et `notes` (chaque tuyau siffle sa note : un orgue à
+vapeur) ; `machines` :
+les machines du professeur dans le décor ; `cage` : la cage suspendue du bébé oiseau ; voir la Chambre du Magma).
 Il suffit de modifier les lettres et de recharger la page.
 
 **Les tableaux.** Un long niveau peut s'écrire en petits morceaux, les `tableaux`, posés bout à bout de gauche à
 droite (à la place de `map`) : chaque tableau a un nom, une idée, et sa petite carte. C'est comme ça que sont écrits
 les niveaux des mondes 1 à 4 (sauf les stages, et ceux où l'on grimpe, écrits en étages) : pour inventer un
 passage, on glisse un tableau de plus entre deux autres. Les colonnes écrites dans un tableau (`updrafts`, `storms`,
-`winds`, `galeries`, `clairDeLune`, `arene`, au Volcan `glissades`, `volcan`, `nid`, et la `partition` et la
-`recompense` d'un `piano`) se comptent depuis son bord gauche. D'habitude, tous les tableaux d'un niveau ont le même nombre de lignes ; dans un niveau qui descend ou qui
+`winds`, `galeries`, `clairDeLune`, `arene`, au Volcan `glissades`, `volcan`, `nid`, la `partition` et la
+`recompense` d'un `piano`, les `machines` et la `cage`) se comptent depuis son bord gauche. D'habitude, tous les tableaux d'un niveau ont le même nombre de lignes ; dans un niveau qui descend ou qui
 monte (la Grande Glissade, le Bord du Cratère), ils n'ont pas tous la même hauteur : `entree` et `sortie` donnent la rangée du sol par où l'on y entre, à gauche, et
 par où l'on en sort, à droite (comptée depuis la première ligne du tableau), et chaque tableau est posé à sa hauteur,
 son entrée au niveau de la sortie du tableau d'avant ; ses rangées (`glissades`, `updrafts`, `storms`, `nid`) se
@@ -1056,8 +1104,11 @@ de pierre (on en saute un peu plus bas, ils se sont enfoncés), les rails, l'obs
 touches de basalte (des planches qui bougent : on suit la vague de leur piano pendant un saut ; une touche qu'une
 note fait monter n'est là-haut qu'une fois cette note atteinte, la touche d'avant, sa voix pour un écho, les trois
 touches de l'accord pour le pont ; l'ascenseur monte avec Malice dessus, et on ne s'y pose que tout en bas ; les
-touches qui ne bougent pas sont du sol) et les portes de basalte (ouvertes quand toutes les notes de l'air sont
-atteintes).
+touches qui ne bougent pas sont du sol), les portes de basalte (ouvertes quand toutes les notes de l'air sont
+atteintes), et les tuyaux de vapeur (on suppose qu'on attend qu'ils soufflent : leur vapeur nous porte jusqu'à leur
+nuage, depuis le tuyau ou en sautant dedans ; un tuyau qu'une vanne ouvre ne souffle qu'une fois la vanne atteinte ;
+ceux du plafond qui soufflent à leur rythme sont comptés comme éteints ; ceux qui ne s'arrêtent jamais poussent
+Malice vers le bas jusqu'à ce que leur vanne soit atteinte, et le chemin écrit passe alors par la vanne).
 Il ne connaît pas les ennemis, ni ce qui dépend du moment (les éclairs, le vent, l'eau qui monte, les pierres de
 lave, les paratonnerres qui grésillent), ni les badges : à chaque fois, il rappelle sur une ligne « non modélisé
 dans ce niveau » ce dont son verdict ne tient pas compte. `easy` (par défaut) garde de la marge, `full` saute comme
@@ -1167,6 +1218,7 @@ On peut ajouter `&difficulte=bebe`, `&difficulte=classique` ou `&difficulte=diff
   | Le Cœur du Volcan | marche épique en mineur, pédale d'orgue, timbales |
   | La Mine d'Obsidienne | la même marche devenue une chanson de mineurs, plus lente : la mélodie au marimba (comme des pioches sur la pierre), le tuba une octave plus bas, la contrebasse en pizzicati, des coups d'enclume sur 2 et 4, l'orgue tout doucement en pédale ; au refrain, les cuivres reprennent la mélodie, et le glockenspiel en écho (les éclats d'obsidienne qui brillent) |
   | Le Piano de Basalte | la même marche passée en majeur (tout en do majeur, comme les notes des touches de basalte, qui chantent toujours juste par-dessus : les accords de la♭ et de si♭ deviennent fa et sol, et les notes de la mélodie qui n'étaient pas en do majeur remontent d'un demi-ton) et devenue un morceau de piano : la mélodie au piano, la main gauche qui monte et redescend en arpèges (comme la vague des touches), la contrebasse, le célesta en écho ; au refrain, le glockenspiel monte en arpège à chaque mesure, et les timbales grondent tout doucement |
+  | La Chambre du Magma | la même marche, tout au fond, au rythme des machines à vapeur : un peu plus lente et plus lourde ; le tuba fait « tchou-tchou » en croches (les pistons), le charleston siffle et souffle comme la vapeur (la cymbale s'ouvre, pschhh, à chaque fin de mesure), l'orgue tient la pédale de la grande chambre ; la mélodie aux cuivres, l'accordéon (une vieille machine un peu poussive) une octave plus bas ; au refrain, le glockenspiel tinte en écho comme les manomètres, et les timbales grondent à chaque reprise |
   | La Grotte aux Cristaux | do mineur, lent et mystérieux : la mélodie au célesta revient en écho, bourdon d'orgue, gouttes d'eau |
   | La Montagne des Nuages | ballade planante en fa majeur, flûte de pan, harpe en arpèges, nappes de cordes, carillon à vent |
   | Le Monde des Bonbons | polka de fête foraine : orgue de barbarie, tuba « oum-pa », glockenspiel, wood-blocks |

@@ -79,6 +79,10 @@
 // lentement (le même chemin, mais un aller-retour dure keyTempo fois plus longtemps : plus lent, on a plus de temps pour
 // sauter) ; chordT : combien de temps une touche d'un accord reste allumée après qu'on l'a jouée (les trois allumées
 // ensemble : l'accord sonne).
+// La Chambre du Magma : steamTempo : les tuyaux de vapeur du professeur vont plus ou moins lentement (tout leur rythme
+// dure steamTempo fois plus longtemps : ils soufflent plus longtemps, s'arrêtent plus longtemps, et l'annonce dure plus
+// longtemps : plus lent, c'est toujours plus facile) ; steamSafe : la lave sous un tuyau du plafond ne brûle pas, Malice
+// rebondit dessus (comme avec l'étoile) : une enfant qui saute pendant qu'il souffle n'y laisse pas une vie.
 // Maman Aigle (le boss des Pentes du Volcan, voir js/boss/aigle.js) : aigleEggs : combien d'œufs roulent hors du nid
 // (la première manche ; au plus 3, le nid n'en a que trois) ; aigleHops : combien de fois il faut lui sauter sur le dos
 // (la deuxième) ; aigleTwigs : combien de brindilles le vent emporte du nid (la troisième) ; aigleBits : en combien de
@@ -108,7 +112,7 @@ const DIFFS = {
     lavaEvery: [7.5, 9.5], lavaStones: 1, lavaWarn: 1.7,
     fishRest: [3.4, 4.4], fishWarn: 1.3, golemHear: 2.5, golemLoud: 490, golemWarn: 1.3, golemSpeed: 55, golemNap: 2.5,
     minerSee: 9, minerWarn: 0.7, minerRush: 170, raftSink: 4, cartToss: true, cartEarly: Infinity, cartLate: 0.3,
-    emberSee: 3, emberWarn: 1.2, emberCool: 2.8, emberHops: 2, emberStomp: true, keyUp: 9, keyWait: 1, keyTempo: 1.35, chordT: 6,
+    emberSee: 3, emberWarn: 1.2, emberCool: 2.8, emberHops: 2, emberStomp: true, keyUp: 9, keyWait: 1, keyTempo: 1.35, steamTempo: 1.3, steamSafe: true, chordT: 6,
     vineReach: 46,
     gustHops: 2, gustTickles: 2, gustBells: Infinity,
     aigleEggs: 2, aigleHops: 1, aigleTwigs: 3, aigleBits: 2,
@@ -130,7 +134,7 @@ const DIFFS = {
     lavaEvery: [5.5, 7], lavaStones: 2, lavaWarn: 1.4,
     fishRest: [2.6, 3.4], fishWarn: 1.0, golemHear: 3.5, golemLoud: 330, golemWarn: 1.0, golemSpeed: 75, golemNap: 3.5,
     minerSee: 8, minerWarn: 0.6, minerRush: 230, raftSink: 5.5, cartToss: false, cartEarly: 0.45, cartLate: 0.3,
-    emberSee: 4, emberWarn: 0.9, emberCool: 2, emberHops: 3, keyUp: 7, keyWait: 0.8, keyTempo: 1.15, chordT: 4.5,
+    emberSee: 4, emberWarn: 0.9, emberCool: 2, emberHops: 3, keyUp: 7, keyWait: 0.8, keyTempo: 1.15, steamTempo: 1.15, steamSafe: false, chordT: 4.5,
     vineReach: 40,
     gustHops: 3, gustTickles: 4, gustBells: 11,
     aigleEggs: 2, aigleHops: 2, aigleTwigs: 4, aigleBits: 3,
@@ -152,7 +156,7 @@ const DIFFS = {
     lavaEvery: [4.2, 5.5], lavaStones: 2, lavaWarn: 1.2,
     fishRest: [1.6, 2.2], fishWarn: 0.85, golemHear: 4, golemLoud: 330, golemWarn: 0.8, golemSpeed: 90, golemNap: 4.5,
     minerSee: 7.5, minerWarn: 0.55, minerRush: 270, raftSink: 7.5, cartToss: false, cartEarly: 0.3, cartLate: 0.15,
-    emberSee: 4.5, emberWarn: 0.7, emberCool: 1.4, emberHops: 5, keyUp: 5.5, keyWait: 0.6, keyTempo: 1, chordT: 3.2,
+    emberSee: 4.5, emberWarn: 0.7, emberCool: 1.4, emberHops: 5, keyUp: 5.5, keyWait: 0.6, keyTempo: 1, steamTempo: 1, steamSafe: false, chordT: 3.2,
     vineReach: 36,
     gustHops: 4, gustTickles: 5, gustBells: 8,
     aigleEggs: 3, aigleHops: 2, aigleTwigs: 5, aigleBits: 4,
@@ -174,7 +178,7 @@ const DIFFS = {
     lavaEvery: [3.4, 4.4], lavaStones: 3, lavaWarn: 1.05,
     fishRest: [1.3, 1.8], fishWarn: 0.7, golemHear: 4.5, golemLoud: 330, golemWarn: 0.65, golemSpeed: 105, golemNap: 5.5,
     minerSee: 7, minerWarn: 0.5, minerRush: 300, raftSink: 8, cartToss: false, cartEarly: 0.2, cartLate: 0.1,
-    emberSee: 5, emberWarn: 0.55, emberCool: 1.1, emberHops: 6, keyUp: 4.5, keyWait: 0.5, keyTempo: 0.85, chordT: 2.6,
+    emberSee: 5, emberWarn: 0.55, emberCool: 1.1, emberHops: 6, keyUp: 4.5, keyWait: 0.5, keyTempo: 0.85, steamTempo: 0.85, steamSafe: false, chordT: 2.6,
     vineReach: 34,
     gustHops: 5, gustTickles: 6, gustBells: 6,
     aigleEggs: 3, aigleHops: 3, aigleTwigs: 6, aigleBits: 6,
@@ -278,6 +282,9 @@ const Game = {
   caughtEyes: new Set(),
   // les boss qu'on a déjà réveillés dans ce niveau (on revient après avoir perdu une vie : son réveil est plus court)
   bossSeen: new Set(),
+  // les vannes de la Chambre du Magma déjà tournées dans cette partie du niveau (« colonne,rangée ») : elles le restent
+  // quand Malice repart d'un drapeau (on oublie tout en recommençant le niveau)
+  turnedValves: new Set(),
   isTouch: false,
   diffKey: 'gentil',
   diff: DIFFS.gentil,
@@ -536,7 +543,7 @@ const Game = {
       case 'back': this.toTitle(); break;
       case 'diff': this.pickDifficulty(data.diff); break;
       case 'resume': this.resume(); break;
-      case 'restart': this.checkpoint = -1; this.lives = Math.max(this.lives, 1); this.bossSeen.clear(); this.enterIntro(); break;
+      case 'restart': this.checkpoint = -1; this.lives = Math.max(this.lives, 1); this.bossSeen.clear(); this.turnedValves.clear(); this.enterIntro(); break;
       case 'map': this.showMap({ at: this.levelIndex }); break;
       case 'menu': this.toTitle(); break;
       case 'retry': this.retry(); break;
@@ -798,6 +805,7 @@ const Game = {
     this.checkpoint = -1;
     this.caughtEyes.clear();
     this.bossSeen.clear();
+    this.turnedValves.clear();
     this.enterIntro();
   },
 
