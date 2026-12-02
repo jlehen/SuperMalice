@@ -81,6 +81,14 @@ de grenouille dans le 3-1). Les stages d'entraînement ne changent pas. Ce qu'on
 
 Les gros yeux, comme les grenouilles et les petits nuages, restent sur place pendant qu'une fleur toute proche parle.
 
+**Les bulles de conseil ne cachent rien.** La bulle d'une fleur qui parle, du bébé oiseau (pendant le retour à la
+maison) ou d'un lapin du terrier se pousse toute seule, un peu plus haut ou sur le côté, quand elle cacherait un
+ennemi, quelque chose qu'on attrape (friandise, bonus, pissenlit, anneau du grappin), un bloc lutin, ou une planche
+où l'on saute : sa pointe montre toujours celui qui parle. Et quand elle n'a pas la place de se pousser, ou que
+quelque chose passe derrière elle (Malice qui saute, une pointe qui tombe, une plateforme qui bouge), elle devient
+transparente : on voit à travers, et son texte prend un bord blanc pour rester lisible. (Réglages : `BUBBLE`, dans
+`js/world.js`.)
+
 1. **La Prairie** — 1-1 **La Prairie Fleurie** : on apprend à jouer, des fleurs qui parlent donnent des conseils
    - 1-2 **Les Grands Arbres** : tout là-haut au-dessus de la prairie, on saute de branche en branche (attention aux trous !).
      Les **pissenlits géants** : on les touche, Malice les tient au-dessus de sa tête et descend tout doucement

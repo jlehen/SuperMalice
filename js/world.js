@@ -43,6 +43,18 @@ const SLIME_WET = 7;
 const SLIME_TIME = 9;
 // les minerais de la grotte, dans l'ordre de Art.GEMS : or, rubis, émeraude, topaze, diamant
 const GEM_CHARS = 'gretd';
+// Les bulles de conseil (une fleur qui parle, le bébé oiseau sur la casquette, un lapin du terrier) ne cachent jamais
+// ce qu'il faut voir (voir bubbleMarks et bubbleSpot). La bulle se pousse d'abord : au plus up pixels plus haut, ou side
+// pixels de côté, à gap pixels de ce qu'elle cacherait ; elle y glisse (slide), n'en change pas plus d'une fois toutes
+// les wait secondes, et revient quand sa place est libre depuis home secondes. Et si quelque chose passe quand même
+// derrière elle (ou si elle n'a pas la place de se pousser), elle devient transparente (glass : ce qu'il reste de son
+// blanc ; fade : à quelle vitesse ; hold : encore combien de secondes après), et son texte prend un bord blanc pour
+// qu'on le lise encore. tail : la plus grande longueur de sa pointe, qui montre toujours celui qui parle. hud : les
+// cœurs et les boutons, en haut de l'écran ([x, y, largeur, hauteur]) : elle ne se pousse pas dessous.
+const BUBBLE = {
+  up: 190, side: 170, gap: 6, slide: 9, wait: 0.3, home: 0.7, glass: 0.2, fade: 8, hold: 0.5, tail: 24,
+  hud: [[0, 0, 190, 98], [732, 0, 228, 66]],
+};
 const MAGIC_TIME = 6;
 const MAGIC_MAX = 4;
 // la caméra "basVisible" (voir updateCamera) : elle monte quand le haut de Malice arrive à CAM_HEAD pixels du
@@ -134,6 +146,8 @@ class World {
     this.eclairs = [];
     this.particles = [];
     this.bubbles = [];
+    // (où en est la bulle de chacun de ceux qui donnent un conseil : voir bubbleSpot)
+    this.bubbleSpots = new WeakMap();
     this.magic = [];
     this.goal = null;
     this.storms = def.storms || [];
@@ -1663,10 +1677,144 @@ class World {
     this.shakeMag = Math.max(this.shakeMag, m);
   }
 
-  // (below : la bulle est sous (x, y), sa pointe vers le haut ; sinon au-dessus, sa pointe vers le bas)
-  bubble(x, y, text, alpha, below) {
+  // (below : la bulle est sous (x, y), sa pointe vers le haut ; sinon au-dessus, sa pointe vers le bas.
+  // who : celui qui donne un conseil, une fleur, le bébé oiseau, un lapin : sa bulle ne cache ni les ennemis ni ce
+  // qu'on attrape, voir bubbleSpot)
+  bubble(x, y, text, alpha, below, who) {
     if (x < this.cam.x - 60 || x > this.cam.x + VIEW_W + 60) return;
-    this.bubbles.push({ x, y, text, alpha, below: !!below });
+    this.bubbles.push({ x, y, text, alpha, below: !!below, who: who || null });
+  }
+
+  // Ce qu'une bulle de conseil ne doit pas cacher, parmi ce qu'on voit à l'écran (des boîtes, un peu plus grandes) :
+  //  - avoid : ce devant quoi elle se pousse : les ennemis, ce qu'on attrape (friandises, bonus, gros yeux bonbons,
+  //    pissenlits, anneaux du grappin), les blocs lutin, et là où l'on saute (planches, petits nuages, champignons) ;
+  //  - see : tout ce qu'il faut voir à travers elle : les mêmes, et ce qui bouge trop vite pour qu'elle s'en écarte
+  //    (Malice, ce qui tombe, ce qu'on lance, les éclairs, les pierres de lave, les planches qui bougent).
+  // (Pas le boss : ses bulles et ses conseils ont leur place à eux, voir Boss.)
+  bubbleMarks() {
+    const g = BUBBLE.gap;
+    const avoid = [];
+    const fast = [];
+    const add = (list, x, y, w, h, m) => {
+      const o = { x: x - m, y: y - m, w: w + 2 * m, h: h + 2 * m };
+      if (this.onScreen(o, 0)) list.push(o);
+    };
+    for (const e of this.enemies) {
+      if (!e.dead && !e.dying && e !== this.boss) add(avoid, e.x, e.y, e.w, e.h, g);
+    }
+    // (une friandise se balance un peu : toute la place qu'elle prend, pour que la bulle ne se balance pas avec elle)
+    for (const it of this.items) {
+      const top = Math.min(it.y, it.baseY - 3);
+      if (!it.dead) add(avoid, it.x, top, it.w, Math.max(it.y, it.baseY + 3) + it.h - top, g);
+    }
+    for (const ce of this.critters) {
+      if (!ce.dead) add(avoid, ce.x, ce.y, ce.w, ce.h, g);
+    }
+    for (const d of this.puffs) {
+      if (!d.ready()) continue;
+      const h = d.head();
+      add(avoid, h.x - PUFF_R, h.y - PUFF_R, PUFF_R * 2, PUFF_R * 2, g + 5);
+    }
+    for (const a of this.anchors) add(avoid, a.x - 16, a.y - 16, 32, 32, g);
+    const c0 = Math.max(0, Math.floor(this.cam.x / TILE));
+    const c1 = Math.min(this.cols - 1, Math.floor((this.cam.x + VIEW_W) / TILE));
+    const r0 = Math.max(0, Math.floor(this.cam.y / TILE));
+    const r1 = Math.min(this.rows - 1, Math.floor((this.cam.y + VIEW_H) / TILE));
+    // (les cases : un bloc lutin ; une rangée de planches, de petits nuages ou de champignons, une seule boîte)
+    for (let r = r0; r <= r1; r++) {
+      let from = -1;
+      for (let c = c0; c <= c1 + 1; c++) {
+        const ch = c <= c1 ? this.tiles[r][c] : '.';
+        if (LUTIN_BLOCKS.includes(ch)) add(avoid, c * TILE, r * TILE, TILE, TILE, 2);
+        const ledge = isLedgeCh(ch) || ch === 'M';
+        if (ledge && from < 0) from = c;
+        if (!ledge && from >= 0) {
+          add(avoid, from * TILE, r * TILE, (c - from) * TILE, TILE * 0.5, 2);
+          from = -1;
+        }
+      }
+    }
+    const p = this.player;
+    if (!p.dead) add(fast, p.x, p.y, p.w, p.h, 0);
+    for (const h of this.hazards) {
+      if (!h.dead) add(fast, h.x, h.y, h.w, h.h, g);
+    }
+    for (const pr of this.projectiles) {
+      if (!pr.dead) add(fast, pr.x, pr.y, pr.w, pr.h, g);
+    }
+    for (const ec of this.eclairs) add(fast, ec.x - 24, this.cam.y, 48, ec.groundY - this.cam.y, 0);
+    for (const lb of this.bombs) add(fast, lb.x - LAVA_BOMB.r, lb.y - LAVA_BOMB.r, LAVA_BOMB.r * 2, LAVA_BOMB.r * 2, g);
+    for (const pl of this.platforms) {
+      if (!(pl instanceof BasaltKey) && pl.w > 0 && pl.h > 0) add(fast, pl.x, pl.y, pl.w, pl.h, 2);
+    }
+    return { avoid, see: avoid.concat(fast) };
+  }
+
+  // Où dessiner la bulle de conseil de who, qui serait en R ({ x, y, w, h } : sa place ordinaire, au-dessus de lui, sans
+  // sa pointe) : { x, y } (sa place, poussée s'il le faut), et k (1 : toute blanche ; 0 : on voit à travers). Voir BUBBLE.
+  bubbleSpot(who, R, marks) {
+    const cam = this.cam;
+    let s = this.bubbleSpots.get(who);
+    // (une bulle qui vient d'apparaître est tout de suite à la bonne place)
+    const fresh = !s || this.t - s.t > 0.4;
+    if (fresh) {
+      s = { ox: 0, oy: 0, tx: 0, ty: 0, k: 1, home: 0, wait: 0, hold: 0, t: this.t };
+      this.bubbleSpots.set(who, s);
+    }
+    const dt = Math.min(0.1, this.t - s.t);
+    s.t = this.t;
+    // (la bulle poussée de (dx, dy), avec sa pointe ; elle reste dans l'écran, et ne va pas sous les cœurs ni sous les
+    // boutons, en haut de l'écran)
+    const box = (dx, dy) => ({ x: R.x + dx, y: R.y + dy, w: R.w, h: R.h + 10 });
+    const free = (dx, dy) => {
+      const b = box(dx, dy);
+      if (b.x < cam.x + 6 || b.x + b.w > cam.x + VIEW_W - 6 || (dy && b.y < cam.y + 6)) return false;
+      if ((dx || dy) && BUBBLE.hud.some(([x, y, w, h]) => boxOverlap(b, cam.x + x, cam.y + y, w, h))) return false;
+      return !marks.avoid.some((o) => overlap(b, o));
+    };
+    s.wait -= dt;
+    s.home = free(0, 0) ? s.home + dt : 0;
+    const pushed = s.tx !== 0 || s.ty !== 0;
+    if (s.home > 0 && (!pushed || s.home > BUBBLE.home || fresh)) {
+      // sa place est libre (depuis un moment, si elle s'était poussée : elle ne fait pas l'aller-retour à chaque saut)
+      s.tx = 0;
+      s.ty = 0;
+    } else if (s.home <= 0 && (fresh || (s.wait <= 0 && !(pushed && free(s.tx, s.ty))))) {
+      // la place libre la plus proche : juste au-dessus, ou juste à côté, de ce qu'elle cacherait (plutôt plus haut)
+      const b0 = box(0, 0);
+      const dxs = [0];
+      const dys = [0];
+      for (const o of marks.avoid) {
+        dys.push(o.y - 1 - (b0.y + b0.h));
+        dxs.push(o.x - 1 - (b0.x + b0.w), o.x + o.w + 1 - b0.x);
+      }
+      let best = null;
+      let bd = Infinity;
+      for (const dx of dxs) {
+        if (Math.abs(dx) > BUBBLE.side) continue;
+        for (const dy of dys) {
+          // (et plutôt près de là où elle est déjà : elle ne traverse pas l'écran quand Malice court)
+          const d = Math.abs(dy) + Math.abs(dx) * 1.3 + (fresh ? 0 : 0.6 * (Math.abs(dx - s.tx) + Math.abs(dy - s.ty)));
+          if (dy <= 0 && dy >= -BUBBLE.up && d < bd && free(dx, dy)) {
+            bd = d;
+            best = { dx, dy };
+          }
+        }
+      }
+      // (nulle part : elle reste à sa place, et on verra à travers)
+      s.tx = best ? best.dx : 0;
+      s.ty = best ? best.dy : 0;
+      s.wait = BUBBLE.wait;
+    }
+    const a = fresh ? 1 : 1 - Math.exp(-dt * BUBBLE.slide);
+    s.ox += (s.tx - s.ox) * a;
+    s.oy += (s.ty - s.oy) * a;
+    const x = clamp(R.x + s.ox, cam.x + 6, cam.x + VIEW_W - R.w - 6);
+    const y = R.y + s.oy;
+    // (elle reste transparente encore un petit moment : elle ne clignote pas quand Malice la traverse en sautant)
+    s.hold = marks.see.some((o) => boxOverlap(o, x, y, R.w, R.h)) ? BUBBLE.hold : s.hold - dt;
+    s.k = fresh ? (s.hold > 0 ? 0 : 1) : approach(s.k, s.hold > 0 ? 0 : 1, dt * BUBBLE.fade);
+    return { x, y, k: s.k };
   }
 
   // ---------- Mise à jour ----------
@@ -3398,33 +3546,64 @@ class World {
     }
   }
 
+  // Les bulles (par-dessus tout). Celle de quelqu'un qui donne un conseil (who) se pousse de ce qu'elle cacherait, ou
+  // devient transparente : voir bubbleSpot.
   drawBubbles(ctx) {
+    let marks = null;
     for (const b of this.bubbles) {
       ctx.save();
-      ctx.globalAlpha = b.alpha;
       ctx.font = '600 17px Fredoka, "Arial Rounded MT Bold", sans-serif';
       const lines = wrapText(ctx, b.text, 230);
       const w = Math.max(...lines.map((l) => ctx.measureText(l).width)) + 26;
       const h = lines.length * 21 + 16;
-      const x = clamp(b.x - w / 2, this.cam.x + 6, this.cam.x + VIEW_W - w - 6);
-      const y = b.below ? b.y + 10 : Math.max(this.cam.y + 6, b.y - h);
+      let x = clamp(b.x - w / 2, this.cam.x + 6, this.cam.x + VIEW_W - w - 6);
+      let y = b.below ? b.y + 10 : Math.max(this.cam.y + 6, b.y - h);
+      // (k : 1, toute blanche ; 0, on voit à travers. tipX, tipY : le bout de sa pointe)
+      let k = 1;
+      let tipX = clamp(b.x, x + 16, x + w - 16);
+      let tipY = b.below ? y - 10 : y + h + 10;
+      if (b.who && !b.below) {
+        marks = marks || this.bubbleMarks();
+        const spot = this.bubbleSpot(b.who, { x, y, w, h }, marks);
+        // (poussée : sa pointe part vers celui qui parle, sans s'allonger jusqu'à lui : elle cacherait ce que la
+        // bulle vient de dégager)
+        const bx = clamp(b.x, spot.x + 16, spot.x + w - 16);
+        const dx = b.x - bx;
+        const dy = Math.max(10, tipY - (spot.y + h));
+        const cut = Math.min(1, BUBBLE.tail / Math.hypot(dx, dy));
+        tipX = bx + dx * cut;
+        tipY = spot.y + h + dy * cut;
+        x = spot.x;
+        y = spot.y;
+        k = spot.k;
+      }
+      ctx.globalAlpha = b.alpha * lerp(BUBBLE.glass, 1, k);
       ctx.fillStyle = 'rgba(0,0,0,0.15)';
       roundRectPath(ctx, x + 2, y + 4, w, h, 14);
       ctx.fill();
       ctx.fillStyle = '#ffffff';
       roundRectPath(ctx, x, y, w, h, 14);
       ctx.fill();
+      // (sa pointe part du bord de la bulle, sans le recouvrir : transparentes, on verrait la couture)
       ctx.beginPath();
       const tx = clamp(b.x, x + 16, x + w - 16);
-      const ty = b.below ? y + 1 : y + h - 1;
+      const ty = b.below ? y : y + h;
       ctx.moveTo(tx - 8, ty);
       ctx.lineTo(tx + 8, ty);
-      ctx.lineTo(tx, b.below ? y - 10 : y + h + 10);
+      ctx.lineTo(tipX, tipY);
       ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = '#3a2a4a';
+      ctx.globalAlpha = b.alpha;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
+      if (k < 0.99) {
+        // (transparente : un bord blanc autour des lettres, pour les lire sur n'importe quel décor)
+        ctx.strokeStyle = `rgba(255,255,255,${0.92 * (1 - k)})`;
+        ctx.lineWidth = 4.5;
+        ctx.lineJoin = 'round';
+        lines.forEach((l, i) => ctx.strokeText(l, x + w / 2, y + 9 + i * 21));
+      }
+      ctx.fillStyle = '#3a2a4a';
       lines.forEach((l, i) => ctx.fillText(l, x + w / 2, y + 9 + i * 21));
       ctx.restore();
     }

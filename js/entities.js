@@ -9658,7 +9658,7 @@ class TalkFlower {
     ctx.fill();
     ctx.restore();
     if (this.show > 0.05 && this.msg) {
-      this.world.bubble(this.x, this.y - 64, this.msg, this.show);
+      this.world.bubble(this.x, this.y - 64, this.msg, this.show, false, this);
     }
   }
 }
@@ -9695,7 +9695,7 @@ class BirdTip {
 
   draw() {
     const p = this.world.player;
-    if (this.show > 0.05 && this.msg) this.world.bubble(p.cx, p.y - 44, this.msg, this.show);
+    if (this.show > 0.05 && this.msg) this.world.bubble(p.cx, p.y - 44, this.msg, this.show, false, this);
   }
 }
 
@@ -10491,7 +10491,7 @@ class Bunny {
     Art.bunny(ctx, this.x, this.y - lift, {
       t: this.t, dir: this.dir, hop: this.hop, peek: this.peek ? this.out : -1, v: this.v,
     });
-    if (this.show > 0.05) this.world.bubble(this.x, this.y - 58, this.msg, this.show);
+    if (this.show > 0.05) this.world.bubble(this.x, this.y - 58, this.msg, this.show, false, this);
   }
 }
 
