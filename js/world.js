@@ -1859,7 +1859,7 @@ class World {
     // pendant qu'il repousse, on ne le reprend pas tout seul : il faut bouger, ou sauter)
     const still = p.onGround && Math.abs(p.vx) < 1 && !Input.held.left && !Input.held.right;
     for (const d of this.puffs) {
-      const touch = !p.grap && overlap(pb, d.box());
+      const touch = !p.grap && !p.bulle && overlap(pb, d.box());
       if (touch && d.ready() && (!d.touched || !still)) p.grabPuff(d);
       d.touched = touch;
     }
@@ -3272,6 +3272,10 @@ class World {
           break;
         case 'heart':
           Art.heart(ctx, q.x, q.y, 1.3, '#ff4f8a');
+          break;
+        case 'soap':
+          // une toute petite bulle de savon qui monte en se dandinant (la Bulle de Savon de Malice, le Défi de la Bulle)
+          Art.soapBubble(ctx, q.x + Math.sin(q.life * 5 + (q.wob || 0)) * 3, q.y, q.size, q.life * 2 + (q.wob || 0), 0);
           break;
         case 'flake':
           // un flocon de neige (éternué par Malice, le nez tout rouge) qui tourne en flottant

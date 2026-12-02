@@ -93,6 +93,18 @@ const GRAPPLE = { range: 340, shoot: 2600, pull: 820, len: 58, bufAng: 0.25, buf
 // et le saut pour se lancer garde l'élan du balancement.
 const VINE = { min: 40, push: 720, damp: 0.2, max: 1.15, jump: 900, wait: 0.5, hold: 0.14 };
 
+// La Bulle de Savon (badge de Malice) : avec B (le bouton bulle sur tablette, Y à la manette), Malice s'enferme dans une
+// bulle. Elle monte doucement (rise pixels par seconde, en ralentissant sur les ease derniers pixels) jusqu'à lift pixels
+// au-dessus du sol d'où elle est partie (ou d'où elle est, si elle est tombée plus bas : plus haut, la bulle flotte sur
+// place) ; ← → la poussent un peu (speed, en accélérant de acc, en freinant de dec). La bulle la rattrape quand elle
+// tombe (elle ne descend jamais plus vite que catch). Elle dure bulleTime secondes (DIFFS : plus longtemps en Bébé), et
+// tremble les bulleWarn dernières secondes, puis Plop ! Dedans, la lave ne brûle pas ; un coup fait éclater la bulle à la
+// place de faire mal (shield : elle clignote un moment). Saut : Plop, et elle saute ; ↓ : Plop, et elle écrase ; B :
+// Plop, et elle tombe ; la vapeur chaude d'un tuyau la fait éclater. Pour en refaire une, il faut d'abord poser les
+// pieds par terre (le bâton à bulles se retrempe dans le savon), et attendre again secondes. r : son rayon (dessin) ; top :
+// Malice ne monte pas plus haut que top pixels sous le haut du niveau (la bulle reste toute entière à l'écran).
+const BULLE = { rise: 130, ease: 30, lift: 240, speed: 140, acc: 420, dec: 260, catch: 60, climb: 520, shield: 1.2, again: 0.35, r: 42, top: 24 };
+
 const STUCK_TIME = 10;
 const STAR_TIME = 15;
 
@@ -374,6 +386,13 @@ class Player {
     this.cartAir = false;
     this.cartQueue = false;
     this.thud = 0;
+    // la Bulle de Savon (badge) : la bulle où elle flotte ({ t, dur, warn, top }, ou null), si elle peut en refaire une
+    // (bulleReady : elle a posé les pieds par terre depuis la dernière), l'attente avant la suivante (bulleWait), et le
+    // petit « pas encore » quand elle appuie trop tôt (bulleNo)
+    this.bulle = null;
+    this.bulleReady = true;
+    this.bulleWait = 0;
+    this.bulleNo = 0;
     // le personnage choisi et son pouvoir (voir heroes.js et pouvoirs.js)
     this.hero = world.game.hero || 'malice';
     this.pow = POWERS[this.hero] || {};
@@ -408,6 +427,7 @@ class Player {
         this.carry.move(this, dt);
         return;
       }
+      if (this.bulle) this.popBulle('fin');
       this.dropPuff();
       if (this.ball && this.roomToStand()) this.standUp();
       this.vx = approach(this.vx, 0, PHYS.decGround * dt);
@@ -435,6 +455,7 @@ class Player {
     // (carry.move), et elle ne fait rien d'autre tant qu'il ne la lâche pas (carry = null) ; rien ne la touche
     // (voir World.interactions)
     if (this.carry) {
+      if (this.bulle) this.popBulle('fin');
       this.carry.move(this, dt);
       return;
     }
@@ -469,6 +490,9 @@ class Player {
       if (w.inLava(this) && !this.lavaProof() && !w.choco) this.die('lava');
       return;
     }
+    // ---- La Bulle de Savon (badge) : dedans, elle flotte (voir updateBulle) ----
+    const bulle = this.updateBulle(dt);
+    if (bulle === true) return;
     const canGrapple = badgeGrappin && !this.pound && !this.ball && this.hurtT <= 0;
     if (I.pressed.grapple && canGrapple) this.startGrapple();
     else if (this.grapBuf > 0) {
@@ -655,8 +679,8 @@ class Player {
       else this.slipFx(dt);
     }
 
-    // saut (avec un peu de tolérance pour les enfants)
-    if (I.pressed.jump) this.jumpBuf = PHYS.buffer;
+    // saut (avec un peu de tolérance pour les enfants ; pas celui qui vient de faire éclater la bulle : elle a déjà sauté)
+    if (I.pressed.jump && bulle !== 'saut') this.jumpBuf = PHYS.buffer;
     else this.jumpBuf -= dt;
     // dans un wagonnet qui file vers le bout des rails : un saut un peu trop tôt est gardé pour les traverses jaunes, et
     // bien trop tôt, elle se tient (voir Wagon.jumpCheck) ; jamais un saut qui la ferait tomber dans le trou
@@ -1364,6 +1388,161 @@ class Player {
     return { x: hand.x + Math.sin(tilt) * len, y: hand.y - Math.cos(tilt) * len, hand, tilt };
   }
 
+  // ---------- La Bulle de Savon (badge de Malice) ----------
+  // À chaque image, avant de bouger. Renvoie true si elle flotte dans sa bulle (c'est fait : elle a bougé) ; 'saut' si
+  // elle vient d'en sortir en sautant (elle a déjà sauté) ; sinon false (elle bouge comme d'habitude).
+  updateBulle(dt) {
+    const w = this.world;
+    const I = Input;
+    const ask = I.pressed.power || I.pressed.bulle;
+    if (this.bulleWait > 0) this.bulleWait -= dt;
+    if (this.bulleNo > 0) this.bulleNo -= dt;
+    const b = this.bulle;
+    if (!b) {
+      // le bâton à bulles se retrempe dans le savon quand elle pose les pieds par terre
+      if (this.onGround) this.bulleReady = true;
+      if (!ask || !w.game.hasBadge('bulle')) return false;
+      if (!this.canBulle()) {
+        // (pas encore : un petit pschitt de rien du tout, et en l'air, elle se rappelle qu'il faut toucher le sol)
+        if (this.bulleNo <= 0 && !this.dead && !this.won) {
+          this.bulleNo = 1.6;
+          Sound.sfx.bulleNo();
+          for (let i = 0; i < 4; i++) w.spawn({ type: 'spark', x: this.cx + this.facing * 16, y: this.y + 24, vx: rand(-40, 40), vy: rand(-90, -30), life: 0.4, size: rand(2, 3.5), color: '#d8f6ff' });
+          if (!this.bulleReady && !this.onGround) w.popText(this.cx, this.y - 26, 'Pose les pieds !', '#bff4ff', 18);
+        }
+        return false;
+      }
+      this.startBulle();
+      return true;
+    }
+    // ---- dans la bulle ----
+    if (I.pressed.jump) {
+      // Plop, et elle saute (toujours un saut ordinaire, qu'on raccourcit en lâchant le bouton)
+      this.popBulle('saut');
+      this.vy = -PHYS.jump;
+      this.jumping = true;
+      Sound.sfx.jump();
+      return 'saut';
+    }
+    // (↓ : Plop, et elle écrase, tout droit ; B : Plop, elle tombe ; la moustache, s'il y a un anneau à attraper)
+    if (I.pressed.down || ask || (I.pressed.grapple && w.game.hasBadge('grappin') && this.findAnchor(null))) {
+      this.popBulle(I.pressed.down ? 'bas' : 'main');
+      return false;
+    }
+    // (la vapeur chaude d'un tuyau qui souffle la fait éclater : la vapeur fait le reste)
+    if (w.jets.length && w.steamAt(this)) {
+      this.popBulle('vapeur');
+      return false;
+    }
+    b.t += dt;
+    if (b.t >= b.dur - 1e-6) {
+      this.popBulle('temps');
+      return false;
+    }
+    // (elle va éclater : la bulle tremble, et fait de petits « bloup »)
+    if (b.t >= b.dur - b.warn) {
+      b.wobT -= dt;
+      if (b.wobT <= 0) {
+        b.wobT = 0.32;
+        Sound.sfx.bulleWarn();
+      }
+    }
+    // elle monte doucement jusqu'en haut, puis flotte ; ← → la poussent un peu
+    const dir = (I.held.right ? 1 : 0) - (I.held.left ? 1 : 0);
+    this.vx = approach(this.vx, dir * BULLE.speed, (dir ? BULLE.acc : BULLE.dec) * dt);
+    if (dir) this.facing = dir;
+    const k = clamp((this.y + this.h - b.top) / BULLE.ease, 0, 1);
+    this.vy = approach(this.vy, -BULLE.rise * k, BULLE.climb * dt);
+    // (le vent la pousse aussi, comme quand elle saute)
+    const push = w.windPush(this);
+    this.vx += push;
+    this.prevBottom = this.y + this.h;
+    const res = w.moveBody(this, dt);
+    if (!res.wall) this.vx -= push;
+    if (res.landed) this.platform = null;
+    if (!res.landed) this.checkPlatforms();
+    // (jamais plus haut que le haut du niveau, bulle comprise : elle reste toute entière à l'écran ; ni hors de ses bords)
+    if (this.y < BULLE.top) {
+      this.y = BULLE.top;
+      this.vy = Math.max(0, this.vy);
+    }
+    if (this.x < 0) { this.x = 0; this.vx = 0; }
+    if (this.x + this.w > w.width) { this.x = w.width - this.w; this.vx = 0; }
+    // dedans, la lave (ou le chocolat) ne brûle pas : la bulle rebondit dessus, toute chaude
+    if (w.inLava(this)) {
+      this.vy = -BULLE.rise;
+      this.inChoco = false;
+      this.sinkT = 0;
+      if (Math.random() < dt * 20) w.spawn({ type: 'smoke', x: this.cx + rand(-14, 14), y: this.y + this.h, vy: -50, life: 0.6, size: 8, color: '#bbb' });
+    }
+    // de toutes petites bulles s'échappent de temps en temps
+    if (Math.random() < dt * 3) {
+      w.spawn({ type: 'soap', x: this.cx + rand(-BULLE.r, BULLE.r) * 0.7, y: this.cy + rand(-10, 20), vy: rand(-60, -30), life: 0.9, size: rand(3, 6), wob: rand(0, 6) });
+    }
+    if (I.pressed.caramel) this.throwIt('caramel');
+    if (I.pressed.chips) this.throwIt('chips');
+    if (I.pressed.bocal && w.game.hasBadge('bocal')) this.throwIt('eclair');
+    this.updateBird(dt);
+    return true;
+  }
+
+  // Peut-elle faire une bulle maintenant ? (il faut avoir posé les pieds par terre depuis la dernière : bulleReady)
+  canBulle() {
+    return this.bulleReady && this.bulleWait <= 0 && !this.dead && !this.won && this.hurtT <= 0 && this.stunT <= 0 && !this.grap &&
+      !this.puff && !this.swim && this.dive <= 0 && !this.carry && !(this.platform instanceof Wagon) && !this.tumbling() &&
+      (!this.ball || this.roomToStand());
+  }
+
+  startBulle() {
+    const w = this.world;
+    if (this.ball) this.standUp();
+    // (la bulle monte jusqu'à lift au-dessus du sol d'où elle est partie, ou d'où elle est si elle est tombée plus bas)
+    const feet = this.y + this.h;
+    this.bulle = { t: 0, dur: w.diff.bulleTime, warn: w.diff.bulleWarn, top: Math.max(feet, this.groundY) - BULLE.lift, wobT: 0, seed: Math.random() * 10 };
+    this.bulleReady = false;
+    this.pound = 0;
+    this.poundT = 0;
+    this.crouch = false;
+    this.crouchT = 0;
+    this.superT = 0;
+    this.superSpin = 0;
+    this.squatM = null;
+    this.jumping = false;
+    this.jumpBuf = 0;
+    this.coyote = 0;
+    this.grapBuf = 0;
+    this.onGround = false;
+    this.platform = null;
+    this.iceAir = false;
+    this.slideAir = false;
+    this.cartAir = false;
+    // (elle tombait : la bulle la rattrape)
+    this.vy = clamp(this.vy, -BULLE.rise * 2, BULLE.catch);
+    Sound.sfx.bulle();
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2;
+      w.spawn({ type: 'spark', x: this.cx + Math.cos(a) * 20, y: this.cy + Math.sin(a) * 20, vx: Math.cos(a) * 90, vy: Math.sin(a) * 90, life: 0.35, size: 3.5, color: i % 2 ? '#c8f4ff' : '#ffd0f4' });
+    }
+  }
+
+  // why : 'temps', 'saut', 'bas', 'main', 'vapeur', 'coup', 'fin' (fin du niveau, ou emportée : sans bruit ni mot)
+  popBulle(why) {
+    const b = this.bulle;
+    if (!b) return;
+    const w = this.world;
+    this.bulle = null;
+    this.bulleWait = BULLE.again;
+    if (why !== 'saut' && why !== 'bas') this.vy = Math.max(0, Math.min(this.vy, 60));
+    if (why === 'fin') return;
+    Sound.sfx.bubblePop();
+    w.popText(this.cx, this.y - 18, 'Plop !', '#bff4ff', 22);
+    w.spawn({ type: 'ring', x: this.cx, y: this.cy - 4, life: 0.3, size: BULLE.r * 1.6, color: 'rgba(230,250,255,0.9)' });
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2;
+      w.spawn({ type: 'spark', x: this.cx + Math.cos(a) * BULLE.r, y: this.cy - 4 + Math.sin(a) * BULLE.r, vx: Math.cos(a) * 140, vy: Math.sin(a) * 140 - 40, life: 0.4, size: rand(2.5, 4.5), color: ['#c8f4ff', '#ffd0f4', '#fff6b0', '#c8ffd8'][i % 4] });
+    }
+  }
+
   // Mode Bébé : avec l'étoile, la lave ne brûle pas (et jamais pour Bébé Dragon).
   // (en Bébé, la lave sous un tuyau de vapeur du plafond ne brûle pas non plus : voir steamSafe dans DIFFS)
   lavaProof() {
@@ -1868,6 +2047,15 @@ class Player {
   hurt(src, kind) {
     if (this.dead || this.won || this.invuln > 0 || this.star > 0) return false;
     const w = this.world;
+    // dans sa bulle de savon : Plop, la bulle éclate à sa place (elle clignote un moment, et retombe un peu plus loin)
+    if (this.bulle) {
+      this.popBulle('coup');
+      this.invuln = BULLE.shield;
+      const sx = src ? src.x + (src.w || 0) / 2 : this.cx - this.facing;
+      this.vx = (Math.sign(this.cx - sx) || -this.facing) * 120;
+      this.vy = -160;
+      return false;
+    }
     this.dropPuff();
     if (!OUCH[kind]) kind = 'hit';
     const O = OUCH[kind];
@@ -2404,6 +2592,7 @@ class Player {
   die(cause) {
     if (this.dead || this.won) return;
     this.dropPuff();
+    this.bulle = null;
     // (elle ne touche plus rien : elle peut se relever n'importe où)
     if (this.ball) this.unball();
     this.dead = true;
@@ -2441,6 +2630,8 @@ class Player {
     if (k) k.shock = k.kind === 'zap' && (this.dead ? this.deathT < 0.5 : this.stunT > 0);
     if (this.dead) pose = k ? 'ouch' : 'hurt';
     else if (this.won) pose = this.onGround ? 'win' : 'jump';
+    // dans sa bulle de savon : assise en tailleur, les mains contre la bulle
+    else if (this.bulle) pose = 'bulle';
     // (à une liane : les deux bras tendus vers le haut)
     else if (hanging) pose = this.grap.vine ? 'vine' : 'hang';
     else if (this.ball) pose = 'roll';
@@ -2610,6 +2801,13 @@ class Player {
         ellipsePath(ctx, gx, gripY + dy, 5.2, 4.6);
         Art.paint(ctx, hand[0], hand[1], 1.2);
       }
+    }
+    // la bulle de savon, par-dessus : elle grandit d'un coup, et tremble quand elle va éclater
+    if (this.bulle && !this.dead) {
+      const b = this.bulle;
+      const shake = b.t > b.dur - b.warn ? 0.35 + 0.65 * clamp((b.t - (b.dur - b.warn)) / b.warn, 0, 1) : 0;
+      const grow = b.t < 0.15 ? 0.55 + 0.45 * (b.t / 0.15) : 1;
+      Art.soapBubble(ctx, this.cx, this.cy - 6, BULLE.r * grow, this.t + b.seed, shake);
     }
     ctx.restore();
   }

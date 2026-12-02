@@ -224,8 +224,9 @@
 //  niveau ont le même nombre de lignes. Un tableau peut avoir ses "updrafts", "storms", "winds", "galeries",
 //  "clairDeLune" et "arene" : leurs colonnes se comptent alors depuis le bord gauche du tableau.
 //  Pour ajouter un passage à un niveau, il suffit d'y glisser un tableau de plus.
-//  Un tableau peut aussi avoir ses "glissades", son "volcan", son "nid", sa "vapeur", ses "machines" et sa "cage" : leurs
-//  colonnes se comptent de la même façon, depuis son bord gauche.
+//  Un tableau peut aussi avoir ses "glissades", son "volcan", son "nid", sa "vapeur", ses "machines", sa "cage", sa
+//  "cachette" et ses "sansBadges" (seulement "add" : les cases en plus pour les autres personnages) : leurs colonnes se
+//  comptent de la même façon, depuis son bord gauche.
 //  Dans un niveau qui descend ou qui monte (la Grande Glissade, le Bord du Cratère), les tableaux n'ont pas tous la
 //  même hauteur, et chacun est posé à sa hauteur : "entree" est la rangée (comptée depuis la première ligne du
 //  tableau, qui est la rangée 0) du sol par où l'on y entre, à gauche, et "sortie" celle du sol par où l'on en sort,
@@ -6511,6 +6512,245 @@ const LEVELS = [
     ],
   },
   {
+    world: 5,
+    name: "Le Défi de la Bulle de Savon",
+    theme: "savon",
+    badge: "bulle",
+    intro: "",
+    storms: [],
+    // dans les sources savonneuses, tout au fond du volcan : la roche est couverte de mousse, de grosses bulles
+    // montent des mares chaudes, et la lave bouillonne entre les deux. Neuf tableaux, une idée chacun : les fleurs
+    // apprennent la bulle pas à pas (faire une bulle, monter, se diriger, voir qu'elle va éclater, passer au-dessus de
+    // la lave, enchaîner bulle et saut), avec une cachette tout en haut, dans un gros nuage de mousse, et un petit final.
+    talk: [
+      "Bienvenue au stage d'entraînement\u00a0! Termine-le pour gagner le badge Bulle de Savon.",
+      "Appuie sur {BULLE}\u00a0: te voilà dans une bulle de savon\u00a0! Elle monte toute seule, tout doucement. Attrape les bonbons, là-haut\u00a0!",
+      "Une étagère de mousse, tout là-haut\u00a0! Fais une bulle juste en dessous\u00a0: tu montes à travers. Puis appuie encore sur {BULLE}\u00a0: Plop\u00a0! Tu retombes dessus.",
+      "Ce trou est bien trop grand pour sauter. Fais une bulle au bord, et pousse-la avec {FLECHES} jusqu'à l'autre rocher\u00a0! (Tombée en bas\u00a0? Pas de bobo\u00a0: c'est de la mousse.)",
+      "Regarde bien ta bulle\u00a0: quand elle tremble, elle va bientôt éclater\u00a0! Pose-toi vite sur le pilier, au milieu. Pour refaire une bulle, il faut d'abord poser les pieds par terre.",
+      "De la lave\u00a0! Dans ta bulle, elle ne te brûle pas. Fais une bulle sous le plafond, et traverse tout doucement… Pose-toi de l'autre côté avant qu'elle éclate\u00a0!",
+      "Cette falaise est trop haute, même pour ta bulle\u00a0! Monte dans ta bulle et, tout en haut, saute avec {SAUT}\u00a0: Plop, et hop, encore plus haut\u00a0!",
+      "Chut… Tout là-haut, dans le gros nuage de mousse, on entend piailler\u00a0! Fais une bulle au bord de la falaise, et pousse-la jusque dedans.",
+      "Le petit final\u00a0! Traverse la lave dans ta bulle et, tout au bout, saute sur le grand rocher.",
+      "Bravo\u00a0! Va chercher ton badge\u00a0!",
+    ],
+    // les autres personnages n'ont pas de bulle de savon : des plateformes en plus (voir les "sansBadges" des
+    // tableaux), et sans le plafond du tunnel ; la cachette n'est que pour Malice (ce stage n'est pas sur leur
+    // chemin, seulement pour l'essai : ?stage=bulle&perso=licorne)
+    sansBadges: {
+      talk: {
+        0: "Bienvenue au stage d'entraînement\u00a0! Ici, pas de bulle pour toi\u00a0: saute de plateforme en plateforme jusqu'au bout.",
+        1: "Ici, on apprend à faire des bulles de savon… mais pas toi\u00a0! Attrape les bonbons en sautant.",
+        2: "Pour monter tout là-haut, saute sur la petite plateforme, puis sur l'étagère, puis sur le grand rocher.",
+        3: "Un grand trou\u00a0! Saute de plateforme en plateforme. (Tombée en bas\u00a0? Pas de bobo\u00a0: c'est de la mousse.)",
+        4: "Encore deux grands trous, avec un pilier au milieu\u00a0: de plateforme en plateforme\u00a0!",
+        5: "De la lave\u00a0! Saute bien d'une plateforme à l'autre.",
+        6: "Cette falaise est bien haute\u00a0: grimpe de plateforme en plateforme.",
+        7: "Chut… Tout là-haut, dans le gros nuage de mousse, on entend piailler… mais c'est bien trop haut. Continue\u00a0!",
+        8: "Le dernier défi\u00a0: de plateforme en plateforme au-dessus de la lave, puis sur le grand rocher\u00a0!",
+        9: "Bravo\u00a0! Tu as fini tout le stage\u00a0!",
+      },
+    },
+    tableaux: [
+      {
+        nom: "Le départ",
+        // on arrive dans les sources savonneuses
+        map: [
+          '..............',
+          '..............',
+          '..............',
+          '..............',
+          '..............',
+          '..............',
+          '..............',
+          '..............',
+          '..............',
+          '........ooo...',
+          '..P..T........',
+          '##############',
+          '##############',
+          '##############',
+          '##############',
+        ],
+      },
+      {
+        nom: "Faire une bulle",
+        // la bulle monte toute seule : une colonne de bonbons, et une sucette tout en haut
+        map: [
+          '................',
+          '................',
+          '................',
+          '................',
+          '................',
+          '.........y......',
+          '.........o......',
+          '.........o......',
+          '.........o......',
+          '.........o......',
+          '..T.............',
+          '################',
+          '################',
+          '################',
+          '################',
+        ],
+      },
+      {
+        nom: "Monter",
+        // on monte à travers l'étagère, Plop, on retombe dessus ; de là, sur le grand rocher
+        sansBadges: { add: [[9, 4, "--"]] },
+        map: [
+          '....................',
+          '....................',
+          '....................',
+          '....................',
+          '....................',
+          '...............!....',
+          '........oo...#######',
+          '.......----..#######',
+          '.............#######',
+          '.............#######',
+          '..T..........#######',
+          '####################',
+          '####################',
+          '####################',
+          '####################',
+        ],
+      },
+      {
+        nom: "Se diriger",
+        // un trou trop grand pour sauter : on pousse la bulle jusqu'à l'autre rocher
+        sansBadges: { add: [[6, 5, "--"], [6, 9, "--"]] },
+        map: [
+          '......................',
+          '......................',
+          '......................',
+          '......................',
+          '.....o.o.o............',
+          '.T.................!..',
+          '####........##########',
+          '####........##########',
+          '####......--##########',
+          '####........##########',
+          '####........##########',
+          '######################',
+          '######################',
+          '######################',
+          '######################',
+        ],
+      },
+      {
+        nom: "Elle va éclater",
+        // trop loin pour une seule bulle : on se pose sur le pilier quand elle tremble, et on en refait une
+        sansBadges: { add: [[6, 5, "--"], [6, 9, "--"], [6, 15, "--"], [6, 19, "--"]] },
+        map: [
+          '............................',
+          '............................',
+          '............................',
+          '.............y..............',
+          '......o.o.......o.o.........',
+          '..T.........oo..............',
+          '####........##........######',
+          '####........##........######',
+          '####......--##......--######',
+          '####........##........######',
+          '####........##........######',
+          '############################',
+          '############################',
+          '############################',
+          '############################',
+        ],
+      },
+      {
+        nom: "Au-dessus de la lave",
+        // sous le plafond du tunnel, on ne saute pas loin : la bulle traverse la lave tout doucement
+        sansBadges: { add: [[0, 12, "............"], [1, 12, "............"], [2, 12, "............"], [3, 12, "............"], [4, 12, "............"], [5, 12, "............"], [6, 12, "............"], [7, 12, "............"], [11, 16, "--"], [11, 19, "--"]] },
+        map: [
+          '............############',
+          '............############',
+          '............############',
+          '............############',
+          '............############',
+          '............############',
+          '............############',
+          '##..........############',
+          '####...........o.o.o....',
+          '######..................',
+          '########.!.T............',
+          '##############........##',
+          '##############~~~~~~~~##',
+          '##############~~~~~~~~##',
+          '##############~~~~~~~~##',
+        ],
+      },
+      {
+        nom: "Bulle et saut",
+        // trop haut même pour la bulle : tout en haut de la bulle, on saute
+        sansBadges: { add: [[9, 3, "--"], [7, 1, "--"], [5, 3, "--"]] },
+        map: [
+          '................',
+          '................',
+          '................',
+          '.........ooo....',
+          '....o.##########',
+          '......##########',
+          '...o..##########',
+          '......##########',
+          '......##########',
+          '......##########',
+          '.T....##########',
+          '################',
+          '################',
+          '################',
+          '################',
+        ],
+      },
+      {
+        nom: "La cachette",
+        // on pousse la bulle jusque dans le nuage de mousse : une île, des bonbons, un nid
+        cachette: [16, 0, 23, 2],
+        map: [
+          '...................yy.....',
+          '.................ooooop...',
+          '.................######...',
+          '..!..T....................',
+          '##########................',
+          '############..............',
+          '############..............',
+          '##############............',
+          '##############............',
+          '################..........',
+          '################..........',
+          '##########################',
+          '##########################',
+          '##########################',
+          '##########################',
+        ],
+      },
+      {
+        nom: "Le petit final",
+        // la bulle traverse la lave, et un saut depuis la bulle jusque sur le grand rocher du trophée
+        sansBadges: { add: [[10, 7, "--"], [8, 10, "--"], [6, 12, "--"]] },
+        map: [
+          '..................................',
+          '..................................',
+          '..................................',
+          '................ooo...T.....Z.....',
+          '............o.####################',
+          '..............####################',
+          '........o.o...####################',
+          '..............####################',
+          '..............####################',
+          '..............####################',
+          '..!.T.........####################',
+          '######........####################',
+          '######~~~~~~~~####################',
+          '######~~~~~~~~####################',
+          '######~~~~~~~~####################',
+        ],
+      },
+    ],
+  },
+  {
     world: 6,
     name: "La Grotte aux Cristaux",
     theme: "cave",
@@ -6676,6 +6916,12 @@ for (const level of LEVELS) {
     }
     for (const m of t.machines || []) (level.machines = level.machines || []).push([m[0] + col, m[1] + dr, m[2]]);
     if (t.cage) level.cage = [t.cage[0] + col, t.cage[1] + dr];
+    // (la cachette du tableau, et ses cases en plus pour les autres personnages)
+    if (t.cachette) level.cachette = [t.cachette[0] + col, t.cachette[1] + dr, t.cachette[2] + col, t.cachette[3] + dr];
+    if (t.sansBadges) {
+      const sb = level.sansBadges = level.sansBadges || {};
+      for (const [r, c, str] of t.sansBadges.add || []) (sb.add = sb.add || []).push([r + dr, c + col, str]);
+    }
     // (le piano du tableau : ses touches sont entre ses deux bords)
     if (t.piano) {
       const pn = Object.assign({}, t.piano, { c0: col, c1: col + width - 1 });

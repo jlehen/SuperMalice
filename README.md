@@ -11,7 +11,7 @@ Professeur Fumerolle… puis le ramener chez sa famille, au pays des bonbons !
 ## Les 8 mondes, la grande carte et les stages d'entraînement
 
 Le jeu est fait de **8 mondes**. Chaque monde aura bientôt 4 niveaux (1-1, 1-2, 1-3, 1-4), un boss au bout
-du dernier niveau, et un stage d'entraînement. Pour l'instant, la Prairie a ses quatre niveaux, son boss (l'Épouvantail) et son stage d'entraînement, la Forêt ses quatre niveaux, son boss (Pépé Chêne et Ronchon) et son stage d'entraînement (le Super Saut, refait dans le sous-bois), la Vallée des Orages ses quatre niveaux, son boss (Bourrasque, le nuage enrhumé) et son stage d'entraînement (le Bocal à éclairs), les Pentes du Volcan leurs quatre niveaux, leur boss (Maman Aigle) et leur stage d'entraînement (la Moustache-Grappin, refait dans les fumerolles du volcan), et chaque autre monde son premier niveau :
+du dernier niveau, et un stage d'entraînement. Pour l'instant, la Prairie a ses quatre niveaux, son boss (l'Épouvantail) et son stage d'entraînement, la Forêt ses quatre niveaux, son boss (Pépé Chêne et Ronchon) et son stage d'entraînement (le Super Saut, refait dans le sous-bois), la Vallée des Orages ses quatre niveaux, son boss (Bourrasque, le nuage enrhumé) et son stage d'entraînement (le Bocal à éclairs), les Pentes du Volcan leurs quatre niveaux, leur boss (Maman Aigle) et leur stage d'entraînement (la Moustache-Grappin, refait dans les fumerolles du volcan), le Cœur du Volcan ses quatre niveaux, son boss (le Professeur Fumerolle) et son stage d'entraînement (la Bulle de Savon), et chaque autre monde son premier niveau :
 
 **Des niveaux trois fois plus longs.** Alice trouvait les niveaux trop courts : depuis novembre 2026, les douze
 niveaux des mondes 1 à 3 (et le 4-1) sont **trois fois plus longs** (environ 575 à 700 colonnes au lieu de 200 à
@@ -881,7 +881,8 @@ Les gros yeux, comme les grenouilles et les petits nuages, restent sur place pen
        grandit en venant tout devant), Malice saute sur son dos, et elles s'envolent en haut à droite (« Wouhouuu ! »,
        « Au revoir ! », « Bon voyage ! ») : c'est le **retour à la maison** : l'écran « Bravo ! » (Malice, le bébé
        oiseau sur sa casquette), puis « Ramener le bébé oiseau chez lui ▶ » : sur la carte, les nuages s'envolent, la
-       cage ouverte reste au bout du monde 5 (le cadeau `cage`), et Malice marche jusqu'à la Grotte. Pendant toute la
+       cage ouverte reste au bout du monde 5 (le cadeau `cage`), et Malice marche jusqu'au stage de la Bulle de Savon
+       (avec les autres personnages, jusqu'à la Grotte). Pendant toute la
        fin, on ne dirige plus Malice ; tout reste au milieu de l'écran, sous ce qui est écrit en haut et loin des
        boutons d'une tablette, même sur un petit téléphone.
      - Si on perd une vie pendant le combat, on repart du drapeau juste avant l'arène, et tout recommence (la cage
@@ -890,6 +891,30 @@ Les gros yeux, comme les grenouilles et les petits nuages, restent sur place pen
        seul cran (la cage ne remonte jamais), et les attaques s'annoncent plus longtemps ; en Difficile, tout va plus
        vite.
        (Réglages : `fume…` dans `DIFFS`, voir `js/game.js`.)
+
+   - ⭐ **Stage d'entraînement : le Défi de la Bulle de Savon** → on gagne le badge *Bulle de Savon* (l'idée d'Alice :
+     Malice s'enferme dans une bulle et flotte un moment, même au-dessus de la lave, puis la bulle éclate). Sur la
+     carte, juste après le château du 5-4, avant le retour à la maison. Dans les **sources savonneuses**, tout au fond du
+     volcan (`theme: "savon"`) : une roche douce, mauve et rose, couverte de mousse blanche, des terrasses de calcaire
+     avec leurs petites mares turquoise qui fument, de grosses bulles de savon qui s'envolent au fond, des tas de
+     mousse, des petits canards en plastique et des bâtons à bulles plantés dans la mousse, et la lave qui rougeoie.
+     200 colonnes en neuf tableaux, cinq drapeaux, et une idée par tableau ; les fleurs expliquent pas à pas :
+     **faire une bulle** (B : elle monte toute seule à travers une colonne de bonbons, jusqu'à une sucette) ;
+     **monter** (une étagère de mousse quatre cases plus haut : on la traverse par dessous dans la bulle, et B encore
+     : Plop, on retombe dessus ; de là, sur le grand rocher) ; **se diriger** (un trou de 8 cases entre deux rochers,
+     trop grand pour sauter : on pousse la bulle avec ← → ; tombée en bas, pas de bobo, c'est un bassin de mousse, et
+     une étagère pour remonter) ; **voir qu'elle va éclater** (deux trous de 8 cases avec un pilier au milieu : trop
+     loin pour une seule bulle, sauf en Bébé ; quand elle tremble, on se pose sur le pilier, et on en refait une,
+     parce que les pieds ont touché le sol) ; **passer au-dessus de la lave** (sous le plafond bas d'un tunnel, on ne
+     saute pas loin : la bulle traverse la mare de lave tout doucement) ; **enchaîner bulle et saut** (une falaise de
+     sept cases : la bulle monte de cinq, et tout en haut, un saut depuis la bulle fait le reste) ; **la cachette en
+     hauteur** (au bord de la falaise, une fleur dit qu'on entend piailler : tout là-haut, un gros nuage de mousse
+     (`cachette`) cache une petite île, avec des bonbons, deux sucettes et un nid, une vie, une seule fois) ; et le
+     **petit final** (la lave, puis le grand rocher du trophée : la bulle, et un saut tout au bout). Pas d'ennemi, et
+     on ne reste jamais coincée : dans la lave, on repart du drapeau ; dans les bassins de mousse, une étagère ramène
+     en haut. Les autres personnages n'ont pas de bulle : le stage n'est pas sur leur chemin, mais pour l'essai
+     (`?stage=bulle&perso=licorne`), des plateformes apparaissent (les `sansBadges` des tableaux), le plafond du
+     tunnel disparaît, et les fleurs disent autre chose.
 
 **Le retour à la maison** (débloqué quand on a sauvé le bébé oiseau, au bout du 5-4) : le bébé oiseau voyage sur la casquette
 de Malice, pépie de temps en temps, et c'est lui qui donne les conseils.
@@ -1013,17 +1038,34 @@ La page [`outils/galerie.html`](outils/galerie.html) montre tous les personnages
   attraper devant). Un saut un peu trop tôt, quand elle repart vers l'avant mais est encore derrière l'anneau, est
   gardé en mémoire : elle lâche dès qu'elle passe devant (comme aux lianes). En l'air, un V appuyé un peu trop tôt
   (aucun anneau visé) est gardé en mémoire 0,4 s : la moustache part dès qu'un anneau est visé.
+- **Bulle de Savon** : **B** (le bouton du pouvoir, que Malice n'a pas ; ou le bouton bulle sur tablette, en haut à
+  gauche des boutons de droite ; Y à la manette) : Malice s'enferme dans une bulle de savon toute irisée, et s'y
+  assoit en tailleur. La bulle monte doucement, jusqu'à **5 cases** au-dessus du sol d'où elle est partie (plus haut,
+  et sous un plafond, elle flotte sur place ; jamais au-dessus du haut de l'écran), et **← →** la poussent un peu
+  (moitié moins vite qu'en marchant). Faite en tombant, elle la rattrape. Elle dure **6,5 s en Bébé, 4,2 en Gentil,
+  3,6 en Classique, 3,2 en Difficile** (`bulleTime` dans `DIFFS`) ; à la fin (`bulleWarn` : 1,8 s en Bébé, 1 en
+  Difficile), elle **tremble** et fait « bloup », puis **« Plop ! »** : elle éclate, et Malice tombe. Dedans, la
+  **lave** (et le chocolat) ne brûle pas : la bulle rebondit dessus. Un **coup** (un ennemi, des ronces…) fait éclater
+  la bulle à la place de faire mal : Malice clignote un moment, sans perdre de cœur. Pour en sortir avant : **saut**
+  (Plop, et un saut ordinaire, qui la fait monter encore plus haut), **↓** (Plop, et elle écrase), ou **B** (Plop,
+  elle tombe) ; V, s'il y a un anneau à attraper ; la vapeur chaude d'un tuyau la fait éclater aussi. On peut lancer
+  du caramel ou des chips depuis la bulle. **Pour en refaire une, il faut d'abord poser les pieds par terre** (« le
+  bâton à bulles se retrempe dans le savon ») : c'est plus clair qu'une attente pour une enfant, et on ne vole pas
+  sans fin. En attendant, la médaille du HUD (avec sa touche B) et le bouton bulle sont tout pâles, et B en l'air dit
+  « Pose les pieds ! ». Comme le Super Saut et la Moustache-Grappin, elle ne sert qu'après son stage (le retour à la
+  maison) : dans les niveaux d'avant, elle ferait passer par-dessus les wagonnets, les radeaux, la lave et les
+  combats du Cœur du Volcan.
 
 Un badge se gagne en finissant son stage avec **Super Malice**, et il est gardé dans la sauvegarde (`badges`, et
 aussi à part, pour qu'un vieil onglet d'une ancienne version du jeu ne le fasse pas perdre). Il sert dans son stage,
-puis, une fois gagné, dans tous les niveaux d'après sur la carte (le Bocal à éclairs, lui, partout : `partout` dans
+puis, une fois gagné, dans tous les niveaux d'après sur la carte (la Bulle de Savon aussi ; le Bocal à éclairs, lui, partout : `partout` dans
 `BADGE_INFO`, en haut de `js/game.js`). Avec Malice, la carte s'arrête au premier stage dont
 elle n'a pas le badge : il faut le faire pour aller plus loin (même si un autre personnage est déjà passé). Sur la
 carte, l'étoile d'un stage dont Malice n'a pas encore le badge scintille.
 Les badges ne sont que pour **Super Malice** : les autres personnages ont déjà leur pouvoir (et pas de moustache !).
 Avec eux, on passe directement par-dessus les stages d'entraînement (la carte ne les montre pas), les anneaux dorés disparaissent, et le Cœur du
 Volcan a quelques plateformes en plus pour franchir le grand mur et la grande lave (voir `sansBadges` dans `js/levels.js` ; le Défi
-de la Moustache-Grappin aussi, quand on l'essaie avec un autre personnage).
+de la Moustache-Grappin et celui de la Bulle de Savon aussi, quand on les essaie avec un autre personnage).
 
 ## Quand Malice a mal
 
@@ -1073,14 +1115,14 @@ Chaque danger lui fait quelque chose de différent quand elle perd de l'énergie
 | C | Lancer des chips |
 | V | Moustache-grappin (avec le badge) |
 | E (ou U) | Lancer un éclair au chocolat du bocal (avec le badge Bocal à éclairs) |
-| B | Pouvoir du personnage |
+| B | Pouvoir du personnage (Super Malice : la bulle de savon, avec son badge) |
 | Échap ou P | Pause |
 | M | Couper le son |
 
 Sur tablette ou téléphone (à tenir à l'horizontale), des gros boutons apparaissent sur l'écran.
 Pas besoin de viser sans regarder : n'importe où sur la moitié droite de l'écran, on saute ; n'importe où
 sur la moitié gauche, on marche (◀ ou ▶ selon le côté où se pose le pouce). Les petits boutons
-(▼, caramel, chips, moustache, bocal) ne marchent que si on pose le doigt dessus, et un doigt garde son bouton
+(▼, caramel, chips, moustache, bocal, bulle) ne marchent que si on pose le doigt dessus, et un doigt garde son bouton
 jusqu'à ce qu'on le lève : on ne lance plus des chips en voulant sauter. Sur Android, le téléphone vibre
 un tout petit peu à chaque appui.
 Pour courir, c'est pareil avec le bouton ◀ ou ▶ (ou la manette) : un appui rapide, puis on rappuie
@@ -1095,7 +1137,7 @@ Quand Malice touche un drapeau, il se transforme en papillon : si elle perd une 
 
 Astuce : si on ne touche à rien pendant quelques secondes, Malice se tourne vers toi et fait une grimace.
 Une manette de jeu fonctionne aussi : A (ou la croix vers le haut) pour sauter, X le caramel, B les chips, Y le
-pouvoir, L1 ou R1 la moustache-grappin, L2 ou R2 le bocal à éclairs, Start la pause.
+pouvoir (Super Malice : la bulle de savon), L1 ou R1 la moustache-grappin, L2 ou R2 le bocal à éclairs, Start la pause.
 
 ## Difficulté (choisie au début)
 
@@ -1119,7 +1161,8 @@ sauvegardes (d'avant les mondes) sont reprises telles quelles (et le jeu écrit 
 Une sauvegarde d'avant les badges gardés reçoit, une seule fois, les badges de tous les stages d'avant sa case la
 plus loin (la Roulade comprise, pour quelqu'un qui était déjà dans le monde 2) : elle n'est jamais bloquée.
 La sauvegarde retient aussi les stages qu'elle connaît (`stages`, les noms de leurs badges ; sans ce champ, ceux
-d'avant le Bocal à éclairs). Quand un stage est ajouté sur le chemin (comme le Bocal à éclairs, après le monde 3), une
+d'avant le Bocal à éclairs). Quand un stage est ajouté sur le chemin (comme le Bocal à éclairs, après le monde 3, ou
+la Bulle de Savon, après le monde 5), une
 Super Malice qui l'avait déjà dépassé (sa case la plus loin est après lui, et elle n'était pas arrêtée avant par un
 stage dont elle n'avait pas le badge) reçoit son badge, une seule fois : elle n'est ni bloquée ni renvoyée en arrière,
 et le stage reste ouvert sur la carte pour le jouer quand on veut. Une sauvegarde qui n'est pas encore arrivée au
@@ -1163,7 +1206,9 @@ est une ligne droite, `[première colonne, rangée du haut, dernière colonne, r
 là où elle passe, de la terre `#` dessous ; voir la Grande Glissade), ou être tout en glace (`theme: "glacier"` : de la
 roche de volcan sous la neige, des plaques de glace `+`, et les stalactites `A` sont en glace ; voir le Glacier Fumant),
 ou se passer dans les fumerolles du volcan (`theme: "fumerolles"` : la même roche sous la neige, des braises qui sautent
-de la lave, et la `cachette` est un gros nuage de vapeur ; voir le Défi de la Moustache-Grappin),
+de la lave, et la `cachette` est un gros nuage de vapeur ; voir le Défi de la Moustache-Grappin), ou dans les sources
+savonneuses (`theme: "savon"` : de la roche mauve sous la mousse, des braises qui sautent de la lave, et la `cachette`
+est un gros nuage de mousse ; voir le Défi de la Bulle de Savon),
 ou monter au bord d'un cratère qui gronde (`theme: "cratere"`, et `volcan` : les colonnes `[début, fin]` où il crache
 des pierres de lave, `[début, fin, n]` pour en cracher `n` de plus, `[début, fin, n, k]` pour gronder plus souvent
 (`k` fois l'écart habituel) ; `glacons` : les stalactites en glace ; `nid` : le grand nid de Maman Aigle dans le décor ;
@@ -1189,7 +1234,8 @@ droite (à la place de `map`) : chaque tableau a un nom, une idée, et sa petite
 les niveaux des mondes 1 à 4 (sauf les stages, et ceux où l'on grimpe, écrits en étages) : pour inventer un
 passage, on glisse un tableau de plus entre deux autres. Les colonnes écrites dans un tableau (`updrafts`, `storms`,
 `winds`, `galeries`, `clairDeLune`, `arene`, au Volcan `glissades`, `volcan`, `nid`, la `partition` et la
-`recompense` d'un `piano`, les `machines` et la `cage`) se comptent depuis son bord gauche. D'habitude, tous les tableaux d'un niveau ont le même nombre de lignes ; dans un niveau qui descend ou qui
+`recompense` d'un `piano`, les `machines` et la `cage`, la `cachette`, et les cases en plus de ses `sansBadges`) se
+comptent depuis son bord gauche. D'habitude, tous les tableaux d'un niveau ont le même nombre de lignes ; dans un niveau qui descend ou qui
 monte (la Grande Glissade, le Bord du Cratère), ils n'ont pas tous la même hauteur : `entree` et `sortie` donnent la rangée du sol par où l'on y entre, à gauche, et
 par où l'on en sort, à droite (comptée depuis la première ligne du tableau), et chaque tableau est posé à sa hauteur,
 son entrée au niveau de la sortie du tableau d'avant ; ses rangées (`glissades`, `updrafts`, `storms`, `nid`) se
@@ -1211,9 +1257,14 @@ touches qui ne bougent pas sont du sol), les portes de basalte (ouvertes quand t
 atteintes), et les tuyaux de vapeur (on suppose qu'on attend qu'ils soufflent : leur vapeur nous porte jusqu'à leur
 nuage, depuis le tuyau ou en sautant dedans ; un tuyau qu'une vanne ouvre ne souffle qu'une fois la vanne atteinte ;
 ceux du plafond qui soufflent à leur rythme sont comptés comme éteints ; ceux qui ne s'arrêtent jamais poussent
-Malice vers le bas jusqu'à ce que leur vanne soit atteinte, et le chemin écrit passe alors par la vanne).
+Malice vers le bas jusqu'à ce que leur vanne soit atteinte, et le chemin écrit passe alors par la vanne), et la
+**bulle de savon** (dans son stage, ou avec l'option `bulle` : depuis chaque endroit où l'on se tient, une bulle
+poussée vers chaque colonne jusqu'à 10 cases, puis on la fait éclater ou on en saute, en arrivant au-dessus de la
+colonne ou tout en haut, ou on attend qu'elle éclate ; elle dure 3,2 s, comme en Difficile, pour garder de la marge ;
+`bulle=6.5` pour celle du mode Bébé ; `autres` : comme les autres personnages, avec les cases de `sansBadges`, sans
+bulle).
 Il ne connaît pas les ennemis, ni ce qui dépend du moment (les éclairs, le vent, l'eau qui monte, les pierres de
-lave, les paratonnerres qui grésillent), ni les badges : à chaque fois, il rappelle sur une ligne « non modélisé
+lave, les paratonnerres qui grésillent), ni les badges (sauf la bulle) : à chaque fois, il rappelle sur une ligne « non modélisé
 dans ce niveau » ce dont son verdict ne tient pas compte. `easy` (par défaut) garde de la marge, `full` saute comme
 en vrai, `kid` comme une enfant qui débute ; les autres réglages sont expliqués en haut du fichier.
 Pour vérifier l'outil lui-même, `outils/rejoue.js` refait dans le vrai jeu (ouvert dans un Chrome sans écran) chaque
@@ -1292,9 +1343,10 @@ Pour tester directement un niveau : `index.html?niveau=1-2` (monde 1, niveau 2 ;
 Cratère, avec Maman Aigle tout au bout ; `?niveau=5-4` : la Chambre du Magma, avec le Professeur Fumerolle), ou `index.html?niveau=3`
 (le premier niveau du monde 3 : c'est aussi l'ancien « niveau 3 »), ou un stage d'entraînement : `index.html?stage=N`,
 le N-ième stage sur le chemin de la carte (maintenant : `?stage=1` la Roulade, `?stage=2` le Super Saut, `?stage=3`
-le Bocal à éclairs, `?stage=4` la Moustache-Grappin ; attention, un stage ajouté plus tôt sur le chemin décale les
-numéros : avant le Bocal à éclairs, `?stage=3` était la Moustache-Grappin), ou, ce qui ne change jamais, par le nom
-de son badge : `?stage=roulade`, `?stage=saut`, `?stage=bocal`, `?stage=grappin`.
+le Bocal à éclairs, `?stage=4` la Moustache-Grappin, `?stage=5` la Bulle de Savon ; attention, un stage ajouté plus
+tôt sur le chemin décale les numéros : avant le Bocal à éclairs, `?stage=3` était la Moustache-Grappin), ou, ce qui ne
+change jamais, par le nom de son badge : `?stage=roulade`, `?stage=saut`, `?stage=bocal`, `?stage=grappin`,
+`?stage=bulle`.
 Avec ces raccourcis, Malice a, pour l'essai, les badges des stages d'avant ce niveau (ils ne sont pas gardés : un
 badge ne se gagne qu'en finissant son stage avec Malice, jamais avec un autre personnage).
 On peut ajouter `&difficulte=bebe`, `&difficulte=classique` ou `&difficulte=difficile`.
@@ -1331,6 +1383,7 @@ On peut ajouter `&difficulte=bebe`, `&difficulte=classique` ou `&difficulte=diff
   | Le Piano de Basalte | la même marche passée en majeur (tout en do majeur, comme les notes des touches de basalte, qui chantent toujours juste par-dessus : les accords de la♭ et de si♭ deviennent fa et sol, et les notes de la mélodie qui n'étaient pas en do majeur remontent d'un demi-ton) et devenue un morceau de piano : la mélodie au piano, la main gauche qui monte et redescend en arpèges (comme la vague des touches), la contrebasse, le célesta en écho ; au refrain, le glockenspiel monte en arpège à chaque mesure, et les timbales grondent tout doucement |
   | La Chambre du Magma | la même marche, tout au fond, au rythme des machines à vapeur : un peu plus lente et plus lourde ; le tuba fait « tchou-tchou » en croches (les pistons), le charleston siffle et souffle comme la vapeur (la cymbale s'ouvre, pschhh, à chaque fin de mesure), l'orgue tient la pédale de la grande chambre ; la mélodie aux cuivres, l'accordéon (une vieille machine un peu poussive) une octave plus bas ; au refrain, le glockenspiel tinte en écho comme les manomètres, et les timbales grondent à chaque reprise |
   | Le combat contre le Professeur Fumerolle | la marche du Cœur du Volcan devient une machine à vapeur qui s'emballe : plus vite, en ré mineur, en rythme « tchouf-tchouf » de locomotive ; la mélodie au calliope (l'orgue à vapeur des fêtes foraines), le tuba qui fait les pistons, le wood-block qui fait tic-tac comme ses engrenages, le charleston qui souffle comme la vapeur ; au refrain, les cuivres, avec le calliope une octave plus haut ; à la fin, le glockenspiel en écho, comme les manomètres. Quand la cage se pose, tout s'arrête : le bébé oiseau chante sa chanson triste (sifflée, en la mineur, avec la harpe) |
+  | Stage de la Bulle de Savon | une barcarolle (la chanson des bateliers, qui berce comme une barque) lente et ternaire, on flotte comme une bulle : la mélodie au célesta (une boîte à musique), la harpe qui monte et redescend en arpèges comme une vague, la contrebasse en pizzicati, des accords tout doux de septième et de neuvième (les reflets d'une bulle), le shaker qui murmure et un wood-block qui fait « plop » ; à la reprise, la flûte, avec le vibraphone en écho ; au refrain, le vibraphone, et le glockenspiel qui scintille |
   | La grande fête (le bébé oiseau sauvé) | une samba joyeuse en fa majeur, les mains qui claquent, le shaker et le wood-block ; chacun a amené son instrument : la fanfare de cuivres, le steel drum de la Prairie, l'accordéon, la flûte du vent, les oiseaux qui sifflent, le calliope du professeur, et le glockenspiel qui scintille comme les confettis ; elle continue sur l'écran « Bravo ! » |
   | La Grotte aux Cristaux | do mineur, lent et mystérieux : la mélodie au célesta revient en écho, bourdon d'orgue, gouttes d'eau |
   | La Montagne des Nuages | ballade planante en fa majeur, flûte de pan, harpe en arpèges, nappes de cordes, carillon à vent |

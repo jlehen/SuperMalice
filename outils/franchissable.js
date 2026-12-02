@@ -2,6 +2,7 @@
 // Vérifie qu'un niveau est franchissable :
 //   node outils/franchissable.js <numéro du niveau dans LEVELS> [easy|full|kid] [première colonne, dernière colonne]
 //                                [from=colonne,rangée] [goal=colonne,rangée] [mill=secondes] [path=fichier]
+//                                [bulle | bulle=secondes] [sansbulle] [autres]
 //
 // Il simule les sauts de Malice (en marchant, sans courir) depuis chaque endroit où elle peut se tenir, et dit :
 // si l'arrivée est atteinte, quels objets sont hors d'atteinte, et s'il y a des culs-de-sac (des endroits d'où l'on
@@ -17,6 +18,10 @@
 //   from=colonne,rangée : part d'ailleurs ; goal=colonne,rangée : vise une autre arrivée (pour vérifier un morceau) ;
 //   mill=secondes : le temps d'un tour de moulin (7 par défaut, comme en Gentil : voir millTurn dans DIFFS) ;
 //   path=fichier : écrit le chemin trouvé (pour le rejouer dans le vrai jeu).
+//   bulle : Malice a la Bulle de Savon (son badge ; c'est déjà le cas dans son stage, le Défi de la Bulle) ; bulle=secondes :
+//         combien de temps dure la bulle (3,2 par défaut, comme en Difficile : la plus courte, pour garder de la marge ;
+//         voir bulleTime dans DIFFS) ; sansbulle : pas de bulle, même dans son stage ;
+//   autres : comme les autres personnages (sans badge) : avec les cases en plus de "sansBadges", et sans bulle.
 //
 // CE QU'IL CONNAÎT
 //   le sol, les briques, les blocs lutins, les plateformes - = z, la lave, les ronces, l'eau, les nénuphars ;
@@ -49,6 +54,11 @@
 //     voix, l'accord, « fixe ») sont du sol. Les portes de basalte / sont des murs, jusqu'à ce que toutes les notes de
 //     l'air de leur piano soient atteintes (il ne vérifie pas qu'on peut les jouer dans l'ordre : outils/rejoue.js joue
 //     l'air dans le vrai jeu) ; le compte rendu dit, pour chacune, si elle s'ouvre.
+//   la Bulle de Savon (avec « bulle », ou dans son stage) : depuis chaque endroit où elle se tient, elle fait une bulle,
+//     qui monte de BULLE.lift et qu'elle pousse vers une colonne (jusqu'à 10 de chaque côté) ; arrivée au-dessus de
+//     cette colonne (ou bien, encore au-dessus, quand la bulle ne monte plus), elle la fait éclater (B) ou en saute ; ou
+//     elle attend qu'elle éclate toute seule. Dedans, la lave ne brûle pas ; les ronces, l'eau et la vapeur la font
+//     éclater (un chemin qui y passe ne compte pas). Seulement depuis le sol (pas en l'air, ni d'une planche qui bouge) ;
 //   la Chambre du Magma : les tuyaux de vapeur $ (le tuyau est solide) : la vapeur d'un tuyau du sol porte Malice jusqu'à
 //     son nuage, en haut du jet, où l'on se tient comme sur une planche. On suppose qu'on attend qu'il souffle : on y
 //     monte depuis le tuyau, ou en sautant (ou en tombant) dans sa vapeur, n'importe où, et on en saute, ou on en descend
@@ -65,7 +75,8 @@
 //   tout ce qui dépend du moment : les éclairs ("storms"), le vent ("winds"), l'eau qui monte ("crue"), les pierres de
 //     lave ("volcan"), les paratonnerres z qui grésillent, les nénuphars c qui coulent (comptés comme solides), les
 //     tuyaux de vapeur du plafond qui soufflent à leur rythme (comptés comme éteints : on attend qu'ils se taisent) ;
-//   les badges et les pouvoirs (la course, le super saut, la roulade, la moustache-grappin @, les bouchons %) ;
+//   les badges et les pouvoirs (la course, le super saut, la roulade, la moustache-grappin @, les bouchons %), sauf la
+//     bulle de savon ;
 //   la bave des escargots, la boue et le chocolat où l'on s'enfonce (comptés comme de la lave) ;
 //   après un rebond ou une liane, le rythme des planches qui bougent (on suppose de nouveau qu'elles sont là où il
 //     faut) ; les lianes qui se balancent un peu toutes seules (en easy, on compte qu'elles penchent du mauvais côté) ;
@@ -86,6 +97,7 @@ const option = (name) => { const a = args.find((s) => s.startsWith(name + '='));
 const pair = (name) => { const v = option(name); return v ? v.split(',').map(Number) : null; };
 const plain = args.filter((s) => !s.includes('='));
 const levelIndex = +plain[0];
+const others = plain.includes('autres');
 const mode = ['easy', 'full', 'kid'].find((m) => plain.includes(m)) || 'easy';
 const [show0, show1] = plain.slice(1).filter((s) => /^\d+$/.test(s)).map(Number);
 
@@ -131,6 +143,10 @@ const RAFT_SINK = { kid: 12, easy: 10, full: 4 }[mode];
 // dans js/entities.js)
 const KEY = { step: 8 };
 
+// la Bulle de Savon (comme BULLE dans js/entities.js) ; dur : combien de temps elle dure (bulle=secondes)
+const BULLE = { rise: 130, ease: 30, lift: 240, speed: 140 * K.run, acc: 420, dec: 260, climb: 520, reach: 10, top: 24 };
+const bulleOpt = plain.includes('bulle') ? '3.2' : option('bulle');
+const BUL = !others && !plain.includes('sansbulle') && (lv.badge === 'bulle' || bulleOpt !== null) ? { dur: +(bulleOpt || 3.2) } : null;
 const approach = (v, target, step) => (v < target ? Math.min(target, v + step) : Math.max(target, v - step));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -141,6 +157,8 @@ const rows = lv.map.length, cols = lv.map[0].length;
 const errs = [];
 lv.map.forEach((row, r) => { if (row.length !== cols) errs.push(`ligne ${r} : ${row.length} colonnes au lieu de ${cols}`); });
 const grid = lv.map.map((row) => row.split(''));
+// (les autres personnages : les cases en plus de "sansBadges", comme World)
+if (others && lv.sansBadges) for (const [r, c, str] of lv.sansBadges.add || []) for (let i = 0; i < str.length; i++) grid[r][c + i] = str[i];
 // (la Mine d'Obsidienne : un poisson de lave nage dans la lave ; un wagonnet est sur ses rails, la case du dessous)
 const carts = [];
 grid.forEach((row, r) => row.forEach((ch, c) => {
@@ -571,6 +589,13 @@ function sim(x, y, plan, touched) {
   // (seul un saut se raccourcit quand on lâche le bouton : pas un rebond)
   let cut = !plan.jump || plan.vy0 !== undefined;
   const s = { air: plan.air || null, k: plan.k || 0, boost: plan.boost ? 0.8 : 0, ground: !!plan.jump && plan.vy0 === undefined };
+  // (sortie de la bulle de savon : en sautant, un saut ordinaire, qu'on raccourcit en lâchant le bouton ; ou en la faisant
+  // éclater, elle tombe ; déjà en l'air, dans les deux cas)
+  if (plan.fromBulle) {
+    vy = plan.fromBulle === 'saut' ? -JUMP : 0;
+    cut = plan.fromBulle !== 'saut';
+    s.ground = false;
+  }
   // Les planches qui bougent. Partie de l'une d'elles, on sait où sont, à chaque instant, toutes celles qui vont au
   // même rythme (moving). Les autres, et toutes quand on part du sol, peuvent être n'importe où sur leur trajet
   // (still) : on suppose qu'on a attendu le bon moment.
@@ -693,6 +718,71 @@ function sim(x, y, plan, touched) {
     }
   }
   return null;
+}
+
+// La bulle de savon, faite debout en (x, y) (comme Player.updateBulle) : elle monte jusqu'à BULLE.lift au-dessus de ses
+// pieds, et Malice la pousse vers la colonne tc (vers son milieu, à 6 pixels près). Renvoie les moments où elle peut en
+// sortir : { ev : 'arrive' (au-dessus de la colonne visée), 'haut' (encore au-dessus, quand la bulle ne monte plus) ou
+// 'fin' (elle éclate toute seule), x, y, vx, t }, et les cases traversées. null : la bulle éclate en route (ronces, eau,
+// vapeur).
+function bulleSim(x0, y0, tc, touched) {
+  let x = x0, y = y0, vx = 0, vy = 0;
+  const top = y0 + H - BULLE.lift;
+  const tx = tc * T + T / 2;
+  const evs = [];
+  let arrived = false;
+  // (comme dans le jeu : la bulle se forme sans bouger ; à l'image où b.t atteint la durée, elle éclate avant de bouger)
+  const n = Math.ceil(BUL.dur / DT - 1e-9);
+  for (let i = 1; i < n; i++) {
+    const err = tx - (x + W / 2);
+    const dir = Math.abs(err) > 6 ? Math.sign(err) : 0;
+    vx = approach(vx, dir * BULLE.speed, (dir ? BULLE.acc : BULLE.dec) * DT);
+    const k = clamp((y + H - top) / BULLE.ease, 0, 1);
+    vy = approach(vy, -BULLE.rise * k, BULLE.climb * DT);
+    // de côté : les murs (comme moveBody)
+    let ceil = false;
+    if (vx !== 0) {
+      x += vx * DT;
+      const r0 = Math.floor(y / T), r1 = Math.floor((y + H - 0.01) / T);
+      const c = vx > 0 ? Math.floor((x + W - 0.01) / T) : Math.floor(x / T);
+      let wall = false;
+      for (let r = r0; r <= r1 && !wall; r++) wall = solid(c, r);
+      if (wall) { x = vx > 0 ? c * T - W : (c + 1) * T; vx = 0; }
+    }
+    y += vy * DT;
+    if (vy < 0) {
+      const r = Math.floor(y / T);
+      for (let c = Math.floor((x + 0.01) / T); c <= Math.floor((x + W - 0.01) / T); c++) if (solid(c, r)) { y = (r + 1) * T; vy = 0; ceil = true; break; }
+    }
+    // (jamais plus haut que le haut du niveau, ni hors de ses bords)
+    if (y < BULLE.top) { y = BULLE.top; vy = Math.max(0, vy); ceil = true; }
+    if (x < 0) { x = 0; vx = 0; }
+    if (x + W > cols * T) { x = cols * T - W; vx = 0; }
+    // (les ronces, l'eau, la vapeur : Plop ; la lave, non)
+    const c0 = Math.floor((x + 3) / T), c1 = Math.floor((x + W - 3) / T);
+    for (let r = Math.floor(y / T); r <= Math.floor((y + H - 0.01) / T); r++) {
+      for (let c = c0; c <= c1; c++) {
+        const ch = at(c, r);
+        if ((ch === '^' && y + H > r * T + 16) || (ch === 'v' && y < r * T + 34) || (ch === '_' && y + H > r * T + 14)) return null;
+      }
+    }
+    for (const J of jets) if (J.group.open && x + W > J.x0 + STEAM_EDGE && x < J.x1 - STEAM_EDGE && y + H > J.topY && y < J.pipeY) return null;
+    if (touched) {
+      const cc = Math.floor((x + W / 2) / T);
+      touched.push(id(cc, Math.floor((y + 10) / T)), id(cc, Math.floor((y + H - 10) / T)));
+    }
+    const t = i * DT;
+    if (!arrived && Math.abs(tx - (x + W / 2)) <= 6) { arrived = true; evs.push({ ev: 'arrive', x, y, vx, vy, t }); }
+    if (arrived && (ceil || y + H - top < 3)) { evs.push({ ev: 'haut', x, y, vx, vy, t }); break; }
+    if (i === n - 1) evs.push({ ev: 'fin', x, y, vx, vy, t });
+  }
+  return evs;
+}
+// En sortir : la faire éclater (B), en se laissant tomber ou en se dirigeant ; ou en sauter.
+const bullePlans = [];
+for (const d of [-1, 1]) {
+  for (const tau of [0, 0.15, 0.3, 9]) bullePlans.push({ fromBulle: 'pop', jump: 0, d, tau, rev: false });
+  for (const hold of [0.06, 0.16, 9]) for (const tau of [0, 0.2, 0.4, 9]) bullePlans.push({ fromBulle: 'saut', jump: 1, hold, d, tau, rev: false });
 }
 
 // Elle se pose en x sur le sol de la rangée r, avec l'élan vx.
@@ -1032,6 +1122,29 @@ function exploreCell(n, k) {
       jumpFrom(k, x, y, fallPlans.filter((p) => p.d === d), null, 'fall');
     }
   }
+  // une bulle de savon (badge), vers chaque colonne pas trop loin
+  if (BUL && !onWave) {
+    const x = n.c * T + 10;
+    if (!hurt(x, y) && !boxSolid(x, y)) {
+      for (let tc = n.c - BULLE.reach; tc <= n.c + BULLE.reach; tc++) {
+        if (tc < 0 || tc >= cols) continue;
+        const bt = [];
+        const evs = bulleSim(x, y, tc, bt);
+        if (!evs) continue;
+        for (const e of evs) {
+          const leg = { bulle: true, tc, ev: e.ev, dur: BUL.dur };
+          const outs = [];
+          for (const base of bullePlans) {
+            if (e.ev === 'fin' && base.fromBulle === 'saut') continue;
+            const plan = Object.assign({}, base, { vx0: e.vx });
+            const touched = [];
+            for (const o of settle(sim(e.x, e.y, plan, touched), 0)) outs.push(Object.assign({}, o, { parts: [bt, touched, ...o.parts], legs: [leg, plan, ...(o.legs || [])], t: o.t + e.t }));
+          }
+          arrive(k, outs, { kind: 'bulle', x, y });
+        }
+      }
+    }
+  }
   // un bloc lutin posé sur un trou : on l'écrase et on tombe
   if (LUTIN.includes(at(n.c, n.r + 1)) && !floor(n.c, n.r + 2)) {
     jumpFrom(k, n.c * T + 10, (n.r + 2) * T - H + 2, [{ vx0: 0, jump: 0, d: 1, tau: 0, rev: false }], null, 'pound');
@@ -1243,7 +1356,7 @@ const cr = (k) => `${colOf(k)},${rowOf(k)}`;
 //  Le compte rendu
 // ---------------------------------------------------------------------
 const far = lv.grimpe ? 'plus haut : rangée ' + Math.min(...cells.map(rowOf)) : 'plus loin : colonne ' + Math.max(...cells.map(colOf));
-console.log(`${lv.name} [${mode}] ${cols}x${rows} : arrivée ${reach.has(goalKey) ? 'ATTEINTE' : `PAS ATTEINTE (${far})`}`);
+console.log(`${lv.name} [${mode}${others ? ', autres' : ''}${BUL ? ', bulle ' + BUL.dur + ' s' : ''}] ${cols}x${rows} : arrivée ${reach.has(goalKey) ? 'ATTEINTE' : `PAS ATTEINTE (${far})`}`);
 errs.forEach((e) => console.log('ERREUR', e));
 const miss = [...items].filter(([k, ch]) => !got.has(k) && !LUTIN.includes(ch));
 console.log('objets pas attrapés :', miss.map(([k, ch]) => ch + '@' + cr(k)).join(' ') || 'aucun');
@@ -1285,7 +1398,7 @@ if (all.includes('c')) unknown.push('les nénuphars qui coulent (c)');
 if (downJets.some((J) => !J.group.toujours)) unknown.push('les tuyaux du plafond qui soufflent à leur rythme ($ : comptés comme éteints)');
 const theme = lv.theme || (WORLDS[lv.world - 1] || {}).theme;
 if (all.includes('~') && (theme === 'candy' || theme === 'marsh')) unknown.push(`${theme === 'marsh' ? 'la boue' : 'le chocolat'} où l'on s'enfonce (~ : compté comme de la lave)`);
-if (all.includes('@')) unknown.push('la moustache-grappin (@)');
+if (all.includes('@') && !others) unknown.push('la moustache-grappin (@)');
 if (all.includes('%')) unknown.push('les bouchons en chocolat (%)');
 if (scree && scree.all.some((L) => L.k <= 0)) unknown.push('une glissade qui ne descend pas vers la droite');
 if (unknown.length) console.log('non modélisé dans ce niveau :', unknown.join(', '));

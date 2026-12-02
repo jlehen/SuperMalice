@@ -17,7 +17,9 @@
 // et ceux du plafond jamais, comme l'outil qui suppose qu'on attend qu'ils soufflent, ou qu'ils se taisent ; ceux du
 // plafond qui ne s'arrêtent jamais soufflent comme dans le jeu, jusqu'à leur vanne). Un écart de quelques pixels au bord d'un
 // champignon ou d'une planche n'est pas grave ; un saut du chemin qui retombe ailleurs, ou dans la lave, mérite qu'on
-// regarde. À la fin, pour chaque porte qui chante (le Piano de Basalte), il joue son air dans le vrai jeu, touche après
+// regarde. Une bulle de savon (le badge de Malice) est soufflée avec B, poussée vers la colonne de l'outil, puis on en saute,
+// on la fait éclater, ou on attend qu'elle éclate (le badge est prêté si le niveau vient avant son stage). À la fin, pour
+// chaque porte qui chante (le Piano de Basalte), il joue son air dans le vrai jeu, touche après
 // touche, et dit si la porte s'ouvre (franchissable.js ne vérifie que les notes atteintes).
 // Node 22 ou plus (il utilise fetch et WebSocket), sans rien installer.
 const fs = require('fs');
@@ -41,12 +43,16 @@ const path = JSON.parse(fs.readFileSync(pathFile, 'utf8'));
   await load();
   const fn = function (path, i0, i1, TRACE) {
     const w = Game.world, p = w.player, T = 48, H = Input.held, P = Input.pressed, out = [];
+    // (la bulle de savon dans un niveau d'avant son stage : le badge est prêté, comme ?niveau=…)
+    if (path.some((e) => e.kind === 'bulle') && !Game.hasBadge('bulle')) Game.lent.push('bulle');
     const DT = 1 / 120;
     const clear = () => { for (const k in H) H[k] = false; for (const k in P) P[k] = false; Input.run.left = Input.run.right = false; };
     const quiet = () => {
       w.enemies.length = 0; w.hazards.length = 0; w.eclairs.length = 0; if (w.bombs) w.bombs.length = 0; if (w.volcan) w.volcan.length = 0;
       w.rods = []; w.flood = null; w.arena = null; if (w.storms) w.storms.length = 0; w.goal = null;
       p.energy = Game.energyMax; p.hurtT = 0; p.invuln = 0; p.dead = false; p.soak = 0;
+      // (la bulle de savon : on en refait une à chaque étape)
+      p.bulle = null; p.bulleReady = true; p.bulleWait = 0;
       // (la Mine d'Obsidienne : les wagonnets attendent à leur gare, les radeaux flottent)
       for (const q of w.platforms) {
         if (typeof Wagon !== 'undefined' && q instanceof Wagon) { q.x = q.home; q.vx = 0; q.state = 'wait'; q.timer = 0; q.late = 0; q.dx = 0; }
@@ -175,10 +181,12 @@ const path = JSON.parse(fs.readFileSync(pathFile, 'utf8'));
         if (rf) { rf.depth = Math.max(0, y + p.h - rf.surface - 2); rf.update(0); rf.dy = 0; p.y = rf.y - p.h - 1; }
         for (let k = 0; k < 40 && !p.onGround; k++) { clear(); Game.step(DT); }
         if (!p.onGround && !p.puff) { out.push({ i, e: e.kind, from: e.from, to: e.to, fail: 'pas posé au départ' }); continue; }
-        p.x = x; p.vx = legs.length ? legs[0].vx0 : 0;
+        p.x = x; p.vx = legs.length && legs[0].vx0 !== undefined ? legs[0].vx0 : 0;
       }
       // --- les sauts, l'un après l'autre
       let li = 0, t = 0, swingN = 0, prevVy = 0, first = true, seq = e.kind, steamWait = 0;
+      // (la bulle de savon : soufflée, arrivée au-dessus de sa colonne, et la hauteur où elle s'arrête de monter)
+      const bul = { on: false, arrived: false, top: 0 };
       const tx = Array.isArray(e.to) ? e.to[0] * T + 24 : toS ? e.to.c * T + 24 : e.to.x + 60;
       // (sur la touche : comme le jeu, qui la joue ; tout en bas, au ras de la roche, on peut aussi être sur la roche, au
       // même niveau)
@@ -197,7 +205,21 @@ const path = JSON.parse(fs.readFileSync(pathFile, 'utf8'));
         clear();
         const leg = legs[li] || {};
         const nextLeg = legs[li + 1];
-        if (p.puff) {
+        if (leg.bulle) {
+          // la bulle de savon : B, puis on la pousse vers sa colonne (comme dans l'outil) ; elle va éclater toute seule à
+          // cette image-ci : on fait déjà ce que dit le saut d'après (sans appuyer sur rien)
+          if (!bul.on) { P.power = true; bul.on = true; bul.top = p.y + p.h - BULLE.lift; }
+          else if (!p.bulle) { fail = 'pas de bulle'; break; }
+          else {
+            if (leg.ev === 'fin' && p.bulle.t + DT >= p.bulle.dur - 1e-6) { li++; t = 0; first = false; seq += '+plop'; continue; }
+            const err = leg.tc * T + 24 - p.cx;
+            if (Math.abs(err) > 6) { H.right = err > 0; H.left = err < 0; }
+          }
+        } else if (leg.fromBulle && !first && legs[li - 1] && legs[li - 1].bulle && legs[li - 1].ev === 'fin' && t === 0 && p.bulle) {
+          // (l'image où elle éclate toute seule : on dirige déjà comme le saut d'après)
+          const dir = t + DT < leg.tau ? leg.d : leg.rev ? -leg.d : 0;
+          H.left = dir < 0; H.right = dir > 0;
+        } else if (p.puff) {
           const feet = p.y + p.h, need = Array.isArray(e.to) ? (e.to[1] + 1) * T : feet;
           let goal = tx;
           const dist = Math.abs(tx - p.cx);
@@ -241,6 +263,8 @@ const path = JSON.parse(fs.readFileSync(pathFile, 'utf8'));
           const dir = t + DT < leg.tau ? leg.d : leg.rev ? -leg.d : 0;
           H.left = dir < 0; H.right = dir > 0;
           if (leg.jump) { if (t === 0 && first) P.jump = true; H.jump = t + DT < leg.hold; }
+          // (sortir de la bulle en la faisant éclater : B)
+          if (leg.fromBulle === 'pop' && t === 0 && first) P.power = true;
           // (pour le rebond d'après : garder le saut appuyé en retombant)
           if (nextLeg && nextLeg.after === 'spring' && nextLeg.held && p.vy > 0) H.jump = true;
           if (leg.after === 'spring' && leg.held && p.vy > -1100 && t < 0.05) H.jump = true;
@@ -259,6 +283,14 @@ const path = JSON.parse(fs.readFileSync(pathFile, 'utf8'));
         if (i === TRACE && k % 6 === 0) note += `\n     ${k} x ${p.x.toFixed(1)} y ${p.y.toFixed(1)} vx ${p.vx.toFixed(0)} vy ${p.vy.toFixed(0)} sol ${p.onGround} planche ${p.platform ? p.platform.x.toFixed(0) + ',' + p.platform.y.toFixed(0) : '-'} pente ${!!p.slope} glace ${p.icy}/${p.iceAir}`;
         if (Game.state !== 'play') { fail = 'état ' + Game.state; break; }
         if (p.hurtT > 0 || p.dead) { fail = 'aïe'; break; }
+        // (dans la bulle : arrivée au-dessus de sa colonne, ou elle ne monte plus ; comme dans l'outil, la suite commence à
+        // l'image d'après)
+        if (leg.bulle && bul.on && p.bulle && p.bulle.t > 0) {
+          if (!bul.arrived && Math.abs(leg.tc * T + 24 - p.cx) <= 6) { bul.arrived = true; if (leg.ev === 'arrive') { li++; t = 0; first = true; seq += '+arrivée'; continue; } }
+          if (bul.arrived && leg.ev === 'haut' && (p.vy === 0 || p.y + p.h - bul.top < 3)) { li++; t = 0; first = true; seq += '+haut'; continue; }
+          if (!p.onGround) air = true;
+          continue;
+        }
         // un rebond sur un champignon ?
         if (sprung) {
           sprung = false;

@@ -738,6 +738,36 @@ const Music = (() => {
     return S.out({ drumV: 0.8 });
   }
 
+  // Stage de la Bulle de Savon : une barcarolle (la chanson des bateliers, qui berce comme une barque sur l'eau), lente et
+  // en rythme ternaire : on flotte comme une bulle. La mélodie à la boîte à musique (le célesta), la harpe qui monte et
+  // redescend en arpèges comme une vague, la contrebasse en pizzicati, et des accords tout doux (septièmes et neuvièmes,
+  // comme les reflets de toutes les couleurs sur une bulle). Le shaker murmure, et le wood-block fait « plop » de temps en
+  // temps, comme une bulle qui éclate. À la reprise, la flûte chante, avec le vibraphone en écho ; au refrain, le
+  // vibraphone prend la mélodie, et le glockenspiel scintille une octave plus haut.
+  function barcarolle() {
+    const S = new Song({
+      bpm: 92,
+      warp: swing(2 / 3),
+      chordMap: { C: 'Cmaj9', F: 'Fmaj7', G: 'G6', G7: 'G9', Ab: 'Abmaj7', Bb: 'Bb6', Db: 'Dbmaj7' },
+    });
+    const ROCK = [[[0, 0.45, 'a0'], [0.5, 0.45, 'a1'], [1, 0.45, 'a2'], [1.5, 0.45, 'a3'], [2, 0.45, 'a4'], [2.5, 0.45, 'a3'], [3, 0.45, 'a2'], [3.5, 0.45, 'a1']]];
+    const BASS = [[[0, 0.9, 'R'], [2, 0.9, 'F', 0.8]]];
+    const PAD = [[[0, 3.9, 'G']]];
+    const D = [[...rep(8, (i) => [i * 0.5, 'x', i % 2 ? 0.25 : 0.45]), [0, 'k', 0.3], [2, 'k', 0.2]], [...rep(8, (i) => [i * 0.5, 'x', i % 2 ? 0.25 : 0.45]), [0, 'k', 0.3], [3.5, 'w', 0.35]]];
+    const base = (p) => {
+      p.pattern('harp', 'harp', 0.07, ROCK, { low: 52 });
+      p.pattern('bass', 'pizz', 0.17, BASS);
+      p.pattern('pad', 'strings', 0.028, PAD, { low: 57 });
+      p.drums(D);
+    };
+    S.part(SECT.I, (p) => { p.melody('lead', 'celesta', 0.2); p.pattern('harp', 'harp', 0.07, ROCK, { low: 52 }); });
+    S.part(SECT.A, (p) => { p.melody('lead', 'celesta', 0.2); base(p); });
+    S.part(SECT.A, (p) => { p.melody('lead', 'flute', 0.12); p.melody('echo', 'vibes', 0.05, { delay: 0.5, top: true }); base(p); });
+    S.part(SECT.C2, (p) => { p.melody('lead', 'vibes', 0.13, { top: true }); p.melody('high', 'glock', 0.035, { oct: 1, top: true }); base(p); });
+    S.part(SECT.D, (p) => { p.melody('lead', 'celesta', 0.2); p.melody('low', 'flute', 0.06, { oct: -1, top: true }); base(p); });
+    return S.out({ drumV: 0.6 });
+  }
+
   // 5. Le Cœur du Volcan : marche épique en mineur, pédale d'orgue, timbales, cuivres et cordes.
   function volcano() {
     const S = new Song({ bpm: 128, mode: MINOR });
@@ -1069,6 +1099,7 @@ const Music = (() => {
     'volcano-piano': volcanoPiano(),
     'volcano-magma': volcanoMagma(),
     'boss-fumerolle': bossFumerolle(),
+    'badge-bulle': barcarolle(),
     fete: fete(),
     victory: victory(),
     cave: cave(),

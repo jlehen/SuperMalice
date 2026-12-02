@@ -132,6 +132,17 @@ const Scenery = (() => {
       plat: '#a5764a', platDark: '#6a4a2a', platLight: '#d4a26c', hideout: 'vapeur', embers: true,
       bramble: '#5a4a7a', brambleDark: '#22182e', thorn: '#e8f6ff',
     },
+    // le Défi de la Bulle de Savon, dans les sources savonneuses tout au fond du volcan : une roche douce, mauve et
+    // rose (comme les terrasses de calcaire des sources chaudes), un peu chaude en dessous (glow), couverte de mousse
+    // blanche (snow : une mousse toute ronde, avec des reflets roses et bleus) ; la cachette est derrière un gros nuage de
+    // mousse (hideout 'vapeur', voir hideoutSprite), et des braises sautent de la lave (embers : voir World.updateEmbers)
+    savon: {
+      dirt: '#9a7aa8', dirtDark: '#6e5080', dirtLight: '#bfa0c8', stripe: 'rgba(255,255,255,0.12)',
+      top: '#fbf6ff', topDark: '#d8c6f0', topLight: '#ffffff', blades: false, snow: true, glow: true,
+      brick: '#e6a8cc', brickDark: '#a8648c', brickLight: '#ffd6ec',
+      plat: '#fff4fc', platDark: '#c8a8d8', platLight: '#ffffff', platDots: '#ffb8e0', hideout: 'vapeur', embers: true,
+      bramble: '#6a3a7a', brambleDark: '#2a1030', thorn: '#ffe8ff',
+    },
     badge: {
       dirt: '#5b4bb8', dirtDark: '#3e318a', dirtLight: '#7a6ad8', stripe: 'rgba(255,255,255,0.08)',
       top: '#7ff0ff', topDark: '#33b4d6', topLight: '#e8fdff', blades: false,
@@ -5084,6 +5095,73 @@ const Scenery = (() => {
       ctx.stroke();
     },
 
+    // Le Défi de la Bulle de Savon : les sources savonneuses, tout au fond du volcan. Une grande grotte violette, rose en
+    // bas (la lueur de la lave) ; au fond, des terrasses de calcaire toutes pâles, avec leurs petites mares turquoise qui
+    // débordent, et de la vapeur qui monte ; de grosses bulles de savon qui s'envolent doucement en se dandinant (de
+    // plus en plus près : elles bougent plus vite) ; des stalactites mauves en haut, et la lave qui rougeoie en bas.
+    savon(ctx, cx, cy, t) {
+      sky(ctx, [[0, '#2a1640'], [0.45, '#5a3270'], [0.8, '#a8507a'], [1, '#e07a60']]);
+      // les terrasses du fond : trois bassins l'un sur l'autre, du plus large (en bas) au plus petit
+      const off1 = cx * 0.18;
+      forEachItem(off1, 300, 61, (x, i, h) => {
+        const base = 470 - cy * 0.12;
+        for (let k = 0; k < 3; k++) {
+          const w = (120 - k * 30) * (0.8 + h * 0.4);
+          const y = base - k * (58 + h * 12);
+          ctx.fillStyle = k % 2 ? '#8a6a9c' : '#7a5c8e';
+          ctx.beginPath();
+          ctx.moveTo(x - w, y + 60);
+          ctx.quadraticCurveTo(x - w, y, x - w * 0.7, y - 4);
+          ctx.lineTo(x + w * 0.7, y - 4);
+          ctx.quadraticCurveTo(x + w, y, x + w, y + 60);
+          ctx.closePath();
+          ctx.fill();
+          // la petite mare turquoise sur le dessus, qui brille
+          ctx.fillStyle = `rgba(120,230,230,${0.45 + 0.1 * Math.sin(t * 1.5 + i + k)})`;
+          ellipsePath(ctx, x, y - 2, w * 0.7, 5);
+          ctx.fill();
+          // (elle déborde : un petit filet d'eau qui coule sur le bord)
+          ctx.fillStyle = 'rgba(170,240,240,0.35)';
+          ctx.fillRect(x + w * 0.62, y, 4, 40);
+        }
+        // la vapeur qui monte de la mare du haut
+        for (let k = 0; k < 3; k++) {
+          const ph = (t * 0.18 + k / 3 + h) % 1;
+          ctx.fillStyle = `rgba(255,240,250,${0.3 * (1 - ph)})`;
+          circlePath(ctx, x + Math.sin(t * 0.8 + k + i) * 8, base - 190 - ph * 120, 12 + ph * 26);
+          ctx.fill();
+        }
+      });
+      // les grosses bulles du fond (petites et lentes), puis celles d'un peu plus près
+      for (const [n, sp, par, r0, seed] of [[14, 22, 0.25, 9, 3], [9, 38, 0.45, 16, 11]]) {
+        for (let i = 0; i < n; i++) {
+          const x = ((hash(i * 1.9 + seed) * 1300 - cx * par + Math.sin(t * 0.9 + i * 2) * 14) % 1100 + 1100) % 1100 - 70;
+          const y = VIEW_H + 60 - ((t * sp * (0.7 + hash(i + seed) * 0.6) + hash(i * 3.3 + seed) * (VIEW_H + 120)) % (VIEW_H + 120));
+          Art.soapBubble(ctx, x, y, r0 * (0.7 + hash(i * 5.1 + seed) * 0.7), t + i, 0);
+        }
+      }
+      // les stalactites mauves
+      const off3 = cx * 0.5;
+      forEachItem(off3, 70, 67, (x, i, h) => {
+        const len = 26 + h * 70;
+        ctx.fillStyle = '#3a2250';
+        ctx.beginPath();
+        ctx.moveTo(x - 20, -cy * 0.4 - 5);
+        ctx.lineTo(x, len - cy * 0.4);
+        ctx.lineTo(x + 20, -cy * 0.4 - 5);
+        ctx.closePath();
+        ctx.fill();
+      });
+      ctx.fillStyle = '#3a2250';
+      ctx.fillRect(0, -10, VIEW_W, 14 - cy * 0.4);
+      // la lave qui rougeoie, tout en bas
+      const gl = ctx.createLinearGradient(0, VIEW_H - 180, 0, VIEW_H);
+      gl.addColorStop(0, 'rgba(255,110,60,0)');
+      gl.addColorStop(1, 'rgba(255,110,60,0.35)');
+      ctx.fillStyle = gl;
+      ctx.fillRect(0, VIEW_H - 180, VIEW_W, 180);
+    },
+
     volcano(ctx, cx, cy, t) {
       sky(ctx, [[0, '#1a0608'], [0.6, '#4a1210'], [1, '#8a2a10']]);
       // cascades de lave au fond
@@ -6081,6 +6159,59 @@ const Scenery = (() => {
         ctx.fill();
         ctx.fillStyle = '#d6e6f8';
         ellipsePath(ctx, 3, 0, 8, 2.4);
+        ctx.fill();
+      }
+    } else if (theme === 'savon') {
+      if (v < 0.3) {
+        // un petit tas de mousse, avec trois bulles dessus
+        ctx.fillStyle = '#ffffff';
+        ellipsePath(ctx, 0, -3, 12, 6);
+        ctx.fill();
+        ctx.fillStyle = '#f0e0fa';
+        ellipsePath(ctx, 4, -1, 7, 2.6);
+        ctx.fill();
+        Art.soapBubble(ctx, -4, -11, 4, t + v * 9, 0);
+        Art.soapBubble(ctx, 4, -14 - Math.sin(t * 2 + v * 20) * 1.5, 3, t + v * 7, 0);
+      } else if (v < 0.5) {
+        // un petit canard en plastique jaune, oublié là
+        ctx.rotate(Math.sin(t * 1.6 + v * 30) * 0.06);
+        ctx.fillStyle = '#ffd23a';
+        ellipsePath(ctx, 0, -6, 9, 6);
+        ctx.fill();
+        circlePath(ctx, 5, -13, 4.5);
+        ctx.fill();
+        ctx.fillStyle = '#ff8a1f';
+        ctx.beginPath();
+        ctx.moveTo(9, -14);
+        ctx.lineTo(13, -12.5);
+        ctx.lineTo(9, -11);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#1c1717';
+        circlePath(ctx, 6, -14, 1);
+        ctx.fill();
+      } else if (v < 0.7) {
+        // une petite mare chaude qui fait des bulles
+        ctx.fillStyle = '#7ad8e0';
+        ellipsePath(ctx, 0, -1, 13, 3.5);
+        ctx.fill();
+        for (let k = 0; k < 2; k++) {
+          const ph = (t * 0.7 + k / 2 + v * 5) % 1;
+          Art.soapBubble(ctx, (k ? 5 : -5) + Math.sin(t * 3 + k) * 1.5, -3 - ph * 26, 2 + ph * 3, t + k, 0);
+        }
+      } else {
+        // un bâton à bulles planté dans la mousse
+        ctx.rotate(-0.2 + sway * 0.5);
+        ctx.strokeStyle = '#ff7ab8';
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, -16);
+        ctx.stroke();
+        circlePath(ctx, 0, -21, 5);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(200,240,255,0.35)';
         ctx.fill();
       }
     } else if (theme === 'badge') {

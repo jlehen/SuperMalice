@@ -2129,6 +2129,11 @@ const Art = (() => {
         armF = -2.8 + Math.sin(t * 3) * 0.04; armB = 2.8 - Math.sin(t * 3) * 0.04;
         legF = 0.35 + Math.sin(t * 3) * 0.2; legB = -0.2 - Math.sin(t * 3) * 0.2;
         break;
+      // dans sa bulle de savon (badge) : assise en tailleur, les mains posées contre la bulle, qui flotte
+      case 'bulle':
+        crouch = 6; legF = -1.45 + Math.sin(t * 2) * 0.08; legB = -1.05; legLen = 8;
+        armF = -1.75 + Math.sin(t * 2.4) * 0.12; armB = 1.6; bob = Math.sin(t * 2.2) * 1.2;
+        break;
       // pendue à un pissenlit géant : les bras en l'air, les jambes qui se balancent
       case 'float':
         armF = -2.25 + Math.sin(t * 2.6) * 0.05; armB = -2.0;
@@ -3684,7 +3689,46 @@ const Art = (() => {
     ctx.restore();
   }
 
-  const BADGE_COLORS = { saut: ['#7fd0ff', '#2a7de0'], grappin: ['#d6a6ff', '#7a3ad8'], roulade: ['#b8f07a', '#3fa84a'], bocal: ['#ffd88a', '#e07a1e'] };
+  const BADGE_COLORS = { saut: ['#7fd0ff', '#2a7de0'], grappin: ['#d6a6ff', '#7a3ad8'], roulade: ['#b8f07a', '#3fa84a'], bocal: ['#ffd88a', '#e07a1e'], bulle: ['#ffc6ec', '#e0569e'] };
+
+  // Une bulle de savon (la Bulle de Savon de Malice, et les petites bulles du Défi de la Bulle) : presque transparente,
+  // avec un bord irisé (rose, jaune, vert, bleu) qui tourne doucement, et deux petits reflets de lumière. shake (de 0 à
+  // 1) : elle tremble et se déforme (elle va éclater).
+  function soapBubble(ctx, x, y, r, t, shake) {
+    shake = shake || 0;
+    ctx.save();
+    ctx.translate(x + (shake ? Math.sin(t * 47) * 2.4 * shake : 0), y + (shake ? Math.cos(t * 39) * 1.2 * shake : 0));
+    const wob = Math.sin(t * 3.1) * 0.035 + Math.sin(t * 29) * 0.08 * shake;
+    ctx.scale(1 + wob, 1 - wob);
+    const g = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r);
+    g.addColorStop(0, 'rgba(255,255,255,0.05)');
+    g.addColorStop(0.7, 'rgba(200,235,255,0.10)');
+    g.addColorStop(0.92, 'rgba(255,200,240,0.26)');
+    g.addColorStop(1, 'rgba(180,240,255,0.45)');
+    ctx.fillStyle = g;
+    circlePath(ctx, 0, 0, r);
+    ctx.fill();
+    const lw = Math.max(1, r * 0.07);
+    ctx.lineWidth = lw;
+    const hues = [320, 50, 140, 195];
+    for (let i = 0; i < 4; i++) {
+      const a0 = t * 0.8 + (i * Math.PI) / 2;
+      ctx.strokeStyle = `hsla(${hues[i]},95%,74%,${0.55 + 0.35 * shake})`;
+      ctx.beginPath();
+      ctx.arc(0, 0, r - lw / 2, a0, a0 + Math.PI / 2 + 0.06);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+    ctx.lineWidth = Math.max(0.8, r * 0.025);
+    circlePath(ctx, 0, 0, r);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ellipsePath(ctx, -r * 0.42, -r * 0.5, r * 0.2, r * 0.09, -0.7);
+    ctx.fill();
+    circlePath(ctx, r * 0.5, r * 0.45, Math.max(0.8, r * 0.06));
+    ctx.fill();
+    ctx.restore();
+  }
 
   // Médaille de badge avec ses rubans.
   function badge(ctx, x, y, r, kind, t) {
@@ -3767,6 +3811,24 @@ const Art = (() => {
       ctx.fillStyle = '#ffffff';
       circlePath(ctx, 0.5, -2, 2);
       ctx.fill();
+    } else if (kind === 'bulle') {
+      // un bâton à bulles (son anneau tout rond), et une grosse bulle qui s'envole, avec deux petites
+      ctx.strokeStyle = '#ffe66a';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-17, 19);
+      ctx.lineTo(-9, 8);
+      ctx.stroke();
+      circlePath(ctx, -6, 3, 5.5);
+      ctx.stroke();
+      soapBubble(ctx, 6, -6, 13, 0.6, 0);
+      soapBubble(ctx, -10, -14, 4.5, 2, 0);
+      soapBubble(ctx, 16, 12, 3.5, 4, 0);
+      ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+      ctx.lineWidth = 2;
+      circlePath(ctx, 6, -6, 13);
+      ctx.stroke();
     } else if (kind === 'bocal') {
       // le bocal, avec un éclair au chocolat dedans, et un éclair électrique qui en sort
       ctx.strokeStyle = '#fff59a';
@@ -8984,7 +9046,7 @@ const Art = (() => {
     MALICE, MIMIC_DUR, CUBE_COLORS, COUGHS, SCRAMBLE_BACK, MALICE_SPOTS, spotPop, maliceRainbow, malice, maliceHead, heldBird,
     eyeMonster, rubik, ladybug, tiredFace, sweat, caramelGoo,
     passionFruit, caramel, caramelBlob, chip, chipsBag, star, starShape, candy, lollipop, ball, heart,
-    eclair, sparks, bocal, babyBird, lutinFace, flag, butterfly, mustacheRope, anchorRing, badge,
+    eclair, sparks, bocal, soapBubble, babyBird, lutinFace, flag, butterfly, mustacheRope, anchorRing, badge,
     bat, grumpyBird, gummyBear, candyEye, gem, GEMS, bigBird, birdNest,
     dandelion, dandelionStem, dandelionLeaves, dandelionFlower, dandelionSeed,
     snail, lilyPad, bunny, fish, slimeDrop, mole, moleHill, moleHole, firefly, glow, hedgehog, boar, squirrel, nest,

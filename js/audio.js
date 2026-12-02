@@ -284,6 +284,14 @@ const Sound = (() => {
     wallJump() { tone({ type: 'square', f: 400, f2: 1000, d: 0.12, v: 0.06 }); noise({ filter: 'highpass', f: 2500, d: 0.04, v: 0.15 }); },
     bubble() { [0, 0.07, 0.15].forEach((delay, i) => tone({ type: 'sine', f: 300 + i * 120, f2: 900 + i * 200, d: 0.08, v: 0.15, delay })); },
     bubblePop() { tone({ type: 'sine', f: 700, f2: 1500, d: 0.05, v: 0.2 }); noise({ filter: 'highpass', f: 3000, d: 0.04, v: 0.15 }); },
+    // la Bulle de Savon (badge de Malice) : on souffle dans le bâton à bulles (fffuu, puis la bulle qui gonfle) ; elle va
+    // éclater : un petit « bloup » qui tremble ; pas encore de savon : un tout petit pschitt
+    bulle() {
+      noise({ filter: 'bandpass', f: 1200, f2: 600, d: 0.22, v: 0.12, q: 1.5 });
+      tone({ type: 'sine', f: 260, f2: 720, d: 0.28, v: 0.12, delay: 0.06, vib: 9, vibDepth: 20 });
+    },
+    bulleWarn() { tone({ type: 'sine', f: 520, f2: 380, d: 0.12, v: 0.08, vib: 22, vibDepth: 40 }); },
+    bulleNo() { noise({ filter: 'highpass', f: 2600, f2: 1800, d: 0.08, v: 0.06 }); },
     wave() { noise({ filter: 'lowpass', f: 400, f2: 2200, d: 0.45, v: 0.4 }); },
     // San Goku : « Kaméhaméha ! » (l'énergie qui grossit, puis le rayon qui part)
     kame() {
