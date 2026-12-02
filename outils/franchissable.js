@@ -6,7 +6,8 @@
 //
 // Il simule les sauts de Malice (en marchant, sans courir) depuis chaque endroit où elle peut se tenir, et dit :
 // si l'arrivée est atteinte, quels objets sont hors d'atteinte, et s'il y a des culs-de-sac (des endroits d'où l'on
-// ne peut plus rejoindre l'arrivée). Il signale aussi ce qui devrait être posé par terre et ne l'est pas, et les
+// ne peut plus rejoindre l'arrivée). Il signale aussi ce qui devrait être posé par terre et ne l'est pas, les
+// pissenlits plantés trop loin du bord (on retombe sur la branche dès qu'on les prend, et ils éclatent), et les
 // fleurs T qui n'ont pas leur phrase.
 //
 //   easy (par défaut) : elle saute un peu moins bien qu'en vrai, pour garder de la marge ;
@@ -1398,6 +1399,31 @@ for (let r = 0; r < rows; r++) {
     const ch = grid[r][c];
     if ('EOmlT!GPDRhs'.includes(ch) && !floor(c, r + 1) && !(ch === 'l' && lv.terrier)) console.log(`pas posé par terre : ${ch}@${c},${r}`);
     if (LUTIN.includes(ch) && !floor(c, r + 1) && !stand(c, r + 3) && !stand(c, r + 2) && !stand(c, r - 1)) console.log(`bloc lutin hors d'atteinte ? ${ch}@${c},${r}`);
+  }
+}
+// les pissenlits plantés : en marchant dedans (sans sauter), le petit élan de la prise doit emporter Malice au-delà du
+// bord. Sinon elle retombe sur la branche, le pissenlit éclate, et l'on ne peut s'en servir qu'en sautant dedans.
+// (Dans un courant d'air, pas de souci : il la soulève de là où elle est.)
+{
+  // le petit élan : 300 vers le haut, puis elle redescend à 80 (puffLift et puffFall, voir Player.grabPuff et floatPuff)
+  let hop = 0;
+  for (let vy = -300, y = 0; y < 0 || !hop; hop += DT) {
+    vy = Math.min(vy + G * DT, MAXF);
+    if (vy > 80) vy = Math.max(80, vy - 2800 * DT);
+    y += vy * DT;
+  }
+  const far = 250 * K.glide * hop;
+  // (x : le bord gauche de Malice quand elle retombe à la hauteur de la branche)
+  const lands = (x, r) => floor(Math.floor(x / T), r + 1) || floor(Math.floor((x + W - 1) / T), r + 1);
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (grid[r][c] !== '*' || !floor(c, r + 1)) continue;
+      if (ups.some((z) => c >= z[0] && c <= z[1] && z[2] <= r)) continue;
+      const cx = c * T + T / 2;
+      const right = !solid(c + 1, r) && !lands(cx - 20 - W + far, r);
+      const left = !solid(c - 1, r) && !lands(cx + 20 - far, r);
+      if (!right && !left) console.log(`pissenlit trop loin du bord : *@${c},${r} (en marchant dedans, on retombe par terre et il éclate : le planter sur la dernière case)`);
+    }
   }
 }
 const flowers = lv.map.join('').split('T').length - 1;

@@ -1282,7 +1282,9 @@ comptent alors aussi depuis sa première ligne ; au-dessus, la roche et la glace
 jusqu'en haut du niveau, et en dessous, la roche, la glace et la lave de sa dernière ligne descendent jusqu'en bas.
 Pour vérifier qu'on peut toujours aller jusqu'au bout : `node outils/franchissable.js 0` (0 = le premier
 niveau de `LEVELS`, 1 le suivant…). L'outil essaie tous les sauts de Malice en marchant (et les vols en pissenlit),
-et dit si l'arrivée est atteinte, quels bonbons sont hors d'atteinte, et s'il y a des culs-de-sac. Il connaît le
+et dit si l'arrivée est atteinte, quels bonbons sont hors d'atteinte, et s'il y a des culs-de-sac. Il prévient
+aussi quand un pissenlit est planté trop loin du bord (on le plante sur la dernière case de la branche : sinon,
+dès qu'on le prend en marchant, on retombe sur la branche et il éclate). Il connaît le
 sol, les plateformes, la lave, les ronces, l'eau, les nénuphars, les pissenlits et les courants d'air, et tout ce
 qu'on rencontre dans les mondes 2 à 4 : les champignons qui font rebondir, les plateformes qui bougent et les
 planches des moulins (on suppose qu'on attend le bon moment pour y monter), les lianes, la glace et les éboulis,
