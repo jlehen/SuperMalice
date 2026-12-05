@@ -106,7 +106,8 @@ transparente : on voit à travers, et son texte prend un bord blanc pour rester 
      Il y a un **trou secret** : un lapin sort la tête de l'herbe à côté d'un bloc lutin posé dans le sol…
      en l'écrasant, on tombe dans le terrier des lapins, sous la rivière, plein de bonbons. On en ressort
      plus loin en grimpant sur les racines. Il y en a un deuxième plus loin, aux rapides (encore un bloc lutin sur
-     la berge, à côté d'un lapin) : un tunnel qui passe sous toute la rivière.
+     la berge, à côté d'un lapin) : un tunnel qui passe sous toute la rivière. Sous terre, là où la rivière est
+     juste au-dessus, des gouttes d'eau perlent au plafond et tombent : ploc ! (rien que pour faire joli).
    - 1-4 **La Prairie la Nuit** : le plus dur des quatre. Il fait nuit : on voit où l'on va, mais seulement
      un peu autour de Malice. La grosse lune, les **lucioles** et les grandes **fleurs-lanternes** éclairent
      le chemin (et tout ce qui fait mal brille un peu : on le voit toujours venir). Les lucioles volent en

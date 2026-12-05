@@ -131,6 +131,7 @@
 //  "terrier" : à partir de cette rangée, on est sous terre (les galeries d'un terrier secret, avec des racines) :
 //             la caméra n'y descend que quand Malice y tombe. Le niveau a alors plus de 13 rangées.
 //             Un bloc lutin posé sur un trou qui descend au terrier le cache : on l'écrase pour y entrer.
+//             Là où il n'y a que de la terre entre une galerie et l'eau d'une rivière (_), des gouttes tombent du plafond.
 //  "lapins" : ce que disent les lapins du terrier, dans l'ordre, de gauche à droite.
 //  "pluie" : il pleut (des gouttes qui éclaboussent le sol ; les grenouilles sauteuses adorent ça).
 //  "dark" : il fait noir (on ne voit qu'autour de Malice et de ce qui brille).

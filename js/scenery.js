@@ -3035,6 +3035,70 @@ const Scenery = (() => {
     }
   }
 
+  // Une goutte d'eau, sous la rivière (x : le bord gauche de sa case ; top : le plafond ; bottom : là où elle
+  // s'écrase). Elle perle au plafond, grossit, se décroche, tombe de plus en plus vite, et ploc : trois
+  // gouttelettes sautent, et un petit rond s'efface (dans une flaque, si c'est par terre : puddle).
+  // Chaque goutte a son rythme (v) : elles ne tombent jamais toutes ensemble.
+  function burrowDrip(ctx, x, top, bottom, v, t, puddle) {
+    const G = 1500;
+    const dx = x + 10 + hash(v * 23.1) * (TILE - 20);
+    const swell = 1 + hash(v * 5.7) * 0.8;
+    const fall = Math.sqrt((2 * Math.max(8, bottom - top - 8)) / G);
+    const splash = 0.45;
+    const period = swell + fall + splash + 0.7 + hash(v * 9.3) * 2.6;
+    const k = (t + v * 41) % period;
+    ctx.save();
+    // le plafond est mouillé, là où elle perle
+    ctx.fillStyle = 'rgba(30,70,120,0.4)';
+    ellipsePath(ctx, dx, top - 1, 11, 4);
+    ctx.fill();
+    if (puddle) {
+      // la petite flaque, par terre
+      ctx.fillStyle = 'rgba(120,195,240,0.55)';
+      ellipsePath(ctx, dx, bottom + 2, 12, 3);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(240,252,255,0.6)';
+      ellipsePath(ctx, dx - 4, bottom + 1.2, 4, 0.9);
+      ctx.fill();
+    }
+    const drop = (px, py, r, stretch) => {
+      ctx.fillStyle = '#a8e0ff';
+      ctx.strokeStyle = 'rgba(40,110,180,0.55)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(px, py - r * (1.2 + stretch));
+      ctx.quadraticCurveTo(px + r * 1.25, py + r * 0.1, px, py + r);
+      ctx.quadraticCurveTo(px - r * 1.25, py + r * 0.1, px, py - r * (1.2 + stretch));
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      circlePath(ctx, px - r * 0.3, py + r * 0.15, r * 0.3);
+      ctx.fill();
+    };
+    if (k < swell) {
+      // elle perle, et s'allonge juste avant de se décrocher
+      const a = k / swell;
+      drop(dx, top + 1 + a * 5, 1.5 + a * 3, a * a * 0.8);
+    } else if (k < swell + fall) {
+      const f = k - swell;
+      drop(dx, top + 6 + 0.5 * G * f * f, 4.5, Math.min(1.3, f * 3));
+    } else if (k < swell + fall + splash) {
+      // ploc !
+      const a = (k - swell - fall) / splash;
+      ctx.strokeStyle = 'rgba(200,240,255,' + (0.9 * (1 - a)).toFixed(3) + ')';
+      ctx.lineWidth = 1.8;
+      ellipsePath(ctx, dx, bottom + 1, 4 + a * 14, 1.2 + a * 3);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(185,232,255,' + (1 - a * a).toFixed(3) + ')';
+      for (const s of [-1, 0, 1]) {
+        const sp = 0.75 + hash(v * 3.1 + s) * 0.5;
+        circlePath(ctx, dx + s * a * 14 * sp, bottom - 1 - (a * 64 - a * a * 70) * (s ? sp : 1.25), 2.2 - a * 0.8);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
   // La lumière du jour qui tombe par un trou, avec des poussières qui flottent dedans.
   function burrowSunbeam(ctx, x, top, bottom, t) {
     const T = TILE;
@@ -6945,7 +7009,7 @@ const Scenery = (() => {
     iceSprite, steamVent: (ctx, x, y, t, v) => Art.steamPuffs(ctx, x, y, t, v), obsidianSprite, railSprite, trestle, hopSign,
     rainbowSprite, bounceSprite, capSprite, capRim, stalkSprite, puddle, drawLavaRun, drawChocoRun, drawBackground, decor, fluffyCloud, cornerRect,
     drawMudRun, mudMist, stilt, cabinSprite, CABIN_H, ropeBridge,
-    trunkSprite, crown, riverBed, drawWaterRun, reeds, burrowCell, burrowSunbeam, burrowLantern,
+    trunkSprite, crown, riverBed, drawWaterRun, reeds, burrowCell, burrowDrip, burrowSunbeam, burrowLantern,
     moonPos, glowFlower, glowFlowerShine, vine, oakFacade, hideout,
   };
 })();

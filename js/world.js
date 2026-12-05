@@ -2579,6 +2579,7 @@ class World {
     ctx.translate(-camX, -camY);
     this.drawBridges(ctx, camX);
     this.drawPuddles(ctx, camX);
+    this.drawBurrowDrips(ctx, camX, camY);
     this.drawSlime(ctx);
     if (this.vents.length) this.drawVents(ctx, camX);
     this.drawReeds(ctx, false);
@@ -3017,6 +3018,18 @@ class World {
       const ch = this.tileAt(c, r);
       return r >= top && !isSolidCh(ch) && ch !== WATER && !this.hiddenShaft(c, r);
     };
+    // sous la rivière, le plafond est mouillé : il n'y a que de la terre entre la galerie et l'eau du dessus
+    const wet = (c, r) => {
+      let a = r - 1;
+      while (a > 0 && this.tiles[a][c] === '#' && !this.hiddenShaft(c, a)) a--;
+      return a < r - 1 && this.tiles[a][c] === WATER;
+    };
+    // une goutte qui tombe de ce plafond : là où elle s'écrase (la terre, un bloc, une racine où l'on marche)
+    const land = (c, r) => {
+      let b = r + 1;
+      while (b < this.rows && open(c, b) && !isLedgeCh(this.tiles[b][c])) b++;
+      return { v: hash2(c * 7.9, r * 3.3), r: b, puddle: this.tileAt(c, b) === '#' };
+    };
     const dirt = Scenery.THEMES[this.theme].dirt;
     const cols = [];
     for (let c = 0; c < this.cols; c++) {
@@ -3025,10 +3038,12 @@ class World {
         if (open(c, r)) {
           // (par terre : seulement sur la terre, pas sur un bloc lutin)
           const floor = this.tileAt(c, r + 1) === '#';
+          const ceil = !open(c, r - 1) && r > top;
           cells.push({
             r, open: true, v: hash2(c * 1.3, r * 2.1),
-            o: { ceil: !open(c, r - 1) && r > top, floor, surface: r === top },
+            o: { ceil, floor, surface: r === top },
             lantern: floor && r !== top && hash2(c * 3.7, r) <= 0.34 ? hash2(c, r * 5) : -1,
+            drip: ceil && !isLedgeCh(this.tiles[r][c]) && wet(c, r) && hash2(c * 5.3, r * 1.9) < 0.5 ? land(c, r) : null,
           });
         } else if (this.tiles[r][c] === '#' || this.hiddenShaft(c, r)) {
           const hidden = this.hiddenShaft(c, r);
@@ -3096,6 +3111,24 @@ class World {
     for (let c = c0; c <= c1; c++) {
       for (const k of cols[c].cells) {
         if (k.open && k.lantern >= 0 && seen(k)) Scenery.burrowLantern(ctx, c * T + T / 2, (k.r + 1) * T, k.lantern, this.t);
+      }
+    }
+  }
+
+  // Sous la rivière, des gouttes d'eau perlent au plafond du terrier et tombent : ploc ! (voir burrowCells : là où il
+  // n'y a que de la terre entre la galerie et l'eau du dessus). Dessinées devant la terre, derrière tout ce qui bouge.
+  drawBurrowDrips(ctx, camX, camY) {
+    if (!this.terrier || camY + VIEW_H <= (this.terrier - 2) * TILE) return;
+    const T = TILE;
+    const c0 = Math.max(0, Math.floor(camX / T) - 1);
+    const c1 = Math.min(this.cols - 1, Math.ceil((camX + VIEW_W) / T) + 1);
+    const r0 = Math.floor(camY / T) - 1;
+    const r1 = Math.ceil((camY + VIEW_H) / T) + 1;
+    const cols = this.burrowCells();
+    for (let c = c0; c <= c1; c++) {
+      for (const k of cols[c].cells) {
+        // (une goutte se voit encore quand son plafond est sorti de l'écran par le haut)
+        if (k.drip && k.r <= r1 && k.drip.r >= r0) Scenery.burrowDrip(ctx, c * T, k.r * T, k.drip.r * T, k.drip.v, this.t, k.drip.puddle);
       }
     }
   }
