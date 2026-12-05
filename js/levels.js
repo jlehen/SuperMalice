@@ -800,7 +800,7 @@ const LEVELS = [
     terrier: 13,
     talk: [
       "Bienvenue à la Rivière aux Nénuphars\u00a0! Saute de nénuphar en nénuphar… et ne tombe pas dans l'eau\u00a0: brrr, elle est toute froide\u00a0!",
-      "Un escargot\u00a0! Il laisse de la bave qui brille\u00a0: dessus, ça glisse, et tu n'arrives plus à t'arrêter\u00a0! Saute-lui sur la coquille.",
+      "Un escargot\u00a0! Il laisse de la bave qui brille\u00a0: dessus, tes pieds patinent\u00a0! Tu avances moins vite, et tu as du mal à t'arrêter. Saute-lui sur la coquille.",
       "Regarde bien les nénuphars\u00a0: ceux qui ont une fleur sont solides. Les autres sont grignotés\u00a0: ils tremblent, puis ils coulent\u00a0! Ne reste pas dessus\u00a0!",
       "Psst… les lapins ont creusé un terrier secret, plein de bonbons. Mais où est l'entrée\u00a0?",
       "La grande rivière\u00a0! Le rondin est plein de bave d'escargot\u00a0: ça glisse\u00a0! Ne t'arrête pas dessus, saute vite au nénuphar suivant.",

@@ -100,9 +100,10 @@ transparente : on voit à travers, et son texte prend un bord blanc pour rester 
      Si on tombe dans l'eau : plouf ! Malice ressort sur le dernier endroit bien solide où elle était, toute
      mouillée, avec un cœur en moins (avec l'étoile, elle ricoche sur l'eau ; la **Sirène** et le **Pingouin**
      nagent, eux). Les **escargots** avancent tout doucement et laissent une traînée de bave qui brille :
-     dessus, on glisse, on garde son élan et on a du mal à s'arrêter (attention près de l'eau !). La bave sèche
-     au bout d'un moment. Quand on saute sur un escargot, il rentre dans sa coquille… et pouf ! Le caramel et
-     les chips marchent aussi (et sur la bave, la glissade du Pingouin va encore plus loin).
+     dessus, on dérape : les pieds patinent, on avance moins vite (arrivée lancée, Malice ralentit petit à petit)
+     et on a du mal à s'arrêter (attention près de l'eau !). La bave sèche au bout d'un moment. Quand on saute
+     sur un escargot, il rentre dans sa coquille… et pouf ! Le caramel et les chips marchent aussi (et sur la
+     bave, la glissade du Pingouin va encore plus loin).
      Il y a un **trou secret** : un lapin sort la tête de l'herbe à côté d'un bloc lutin posé dans le sol…
      en l'écrasant, on tombe dans le terrier des lapins, sous la rivière, plein de bonbons. On en ressort
      plus loin en grimpant sur les racines. Il y en a un deuxième plus loin, aux rapides (encore un bloc lutin sur

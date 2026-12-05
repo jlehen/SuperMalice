@@ -47,9 +47,13 @@ const PHYS = {
   puffRun: 250,
   puffLift: 300,
   puffRise: 140,
-  // bave d'escargot : on n'accroche plus, on garde son élan (accélération et freinage tout petits)
+  // bave d'escargot : on n'accroche plus (accélération et freinage tout petits), et les pieds patinent : on n'avance
+  // plus qu'à slimeTop fois sa vitesse. Arrivée plus vite que ça, elle dérape et ralentit petit à petit (slimeDec).
   slimeAcc: 520,
   slimeDec: 280,
+  slimeTop: 0.6,
+  // (ses pieds qui patinent tournent comme si elle courait à cette vitesse)
+  slimeSpin: 560,
   // rivière : on reste un petit moment sous l'eau (on ne voit que des bulles), puis on ressort sur la berge ;
   // la Sirène et le Pingouin nagent, enfoncés de swimDepth dans l'eau
   diveTime: 0.6,
@@ -365,6 +369,7 @@ class Player {
     this.safe = { x: x + this.w / 2, y: y + this.h, pad: null };
     this.slick = false;
     this.slipT = 0;
+    this.spinning = false;
     // le Glacier Fumant : sur une plaque de glace (icy), en l'air après avoir sauté de la glace (iceAir : elle garde son
     // élan), et le prochain « chhh » de la glace quand elle dérape (iceT)
     this.icy = false;
@@ -521,6 +526,8 @@ class Player {
     }
     // la bave d'escargot sous les pieds : ça glisse ! (pas sur un nénuphar)
     this.slick = this.onGround && !this.platform && !this.swim && w.slimeUnder(this);
+    // (spinning : ses pieds patinent dessus, quand elle pousse dans le sens où elle va, ou pour démarrer)
+    this.spinning = false;
     // une plaque de glace sous les pieds : ça glisse aussi ! (en l'air après avoir sauté de la glace, elle garde son
     // élan ; en arrivant sur un sol ordinaire, sur le nuage de Goku ou contre un mur, elle accroche de nouveau)
     this.icy = this.onGround && !this.platform && !this.swim && !!w.ice && w.iceUnder(this);
@@ -662,8 +669,16 @@ class Player {
       if (this.onGround) acc = dir ? PHYS.accGround : PHYS.decGround;
       else acc = dir ? PHYS.accAir : PHYS.decAir;
       if (dir && Math.sign(this.vx) === -dir) acc *= 1.6;
-      // sur la bave, on n'accroche plus : on démarre doucement, et on a du mal à s'arrêter
-      if (this.slick) acc = dir ? PHYS.slimeAcc : PHYS.slimeDec;
+      // sur la bave, on n'accroche plus : on démarre doucement, on a du mal à s'arrêter, et les pieds patinent
+      // (elle avance moins vite ; arrivée lancée, elle dérape et ralentit petit à petit jusqu'à cette vitesse-là)
+      if (this.slick) {
+        acc = dir ? PHYS.slimeAcc : PHYS.slimeDec;
+        target *= PHYS.slimeTop;
+        if (dir && Math.sign(this.vx) !== -dir) {
+          this.spinning = true;
+          if (Math.abs(this.vx) > Math.abs(target)) acc = PHYS.slimeDec;
+        }
+      }
       // sur la glace aussi, et on y garde son élan, même en sautant (mais pas pendant qu'elle a mal : elle s'arrête
       // tout de suite, sinon un coup la ferait glisser jusque dans la lave)
       const iceTop = top * ICE_PHYS.top;
@@ -690,6 +705,7 @@ class Player {
       if (dir) this.facing = dir;
     }
     this.slipping = (this.slick || (this.icy && this.hurtT <= 0)) && Math.abs(this.vx) > 60 && Math.sign(this.vx) !== dir;
+    if (this.icy) this.spinning = false;
     if (this.slipping) {
       if (this.icy) this.iceFx(dt);
       else this.slipFx(dt);
@@ -874,8 +890,12 @@ class Player {
     if (this.onGround && !wasGround && w.def.grimpe && this.y + this.h > this.groundY + 4 * TILE) this.fellDown();
     if (this.onGround) this.groundY = this.y + this.h;
 
-    if (this.onGround && Math.abs(this.vx) > 10) {
-      this.ph += dt * Math.abs(this.vx) * 0.052;
+    // (contre un mur ou au bord du niveau, elle n'avance plus : ses pieds ne patinent pas, elle reste là sans bruit)
+    if (this.spinning && (!this.onGround || Math.abs(this.vx) < 1 || this.x <= 0 || this.x + this.w >= w.width)) this.spinning = false;
+    if (this.spinning) this.slipFx(dt, dir);
+    if (this.onGround && (Math.abs(this.vx) > 10 || this.spinning)) {
+      // (sur la bave, ses pieds patinent : ils tournent bien plus vite qu'elle n'avance)
+      this.ph += dt * (this.spinning ? PHYS.slimeSpin : Math.abs(this.vx)) * 0.052;
       if (Math.random() < dt * (this.running ? 14 : 6) && Math.abs(this.vx) > 200) {
         w.spawn({ type: 'dust', x: this.cx - this.facing * 8, y: this.y + this.h, vx: -this.facing * 30, vy: -20, life: 0.3, size: 4 });
       }
@@ -1115,15 +1135,21 @@ class Player {
     }
   }
 
-  // Elle glisse sur la bave : des petites gouttes brillantes, et un « fwiii » de temps en temps.
-  slipFx(dt) {
+  // Elle glisse sur la bave : des petites gouttes brillantes, et un « fwiii » toutes les 0,45 secondes.
+  // (spin : de quel côté elle pousse quand ses pieds patinent ; ils envoient les gouttes derrière elle, et le
+  // « fwiii » continue tant qu'elle avance dessus)
+  slipFx(dt, spin) {
     const w = this.world;
     this.slipT -= dt;
     if (this.slipT <= 0) {
       this.slipT = 0.45;
       Sound.sfx.slip();
     }
-    if (Math.random() < dt * 22) {
+    if (spin) {
+      if (Math.random() < dt * 26) {
+        w.spawn({ type: 'dot', x: this.cx - spin * rand(4, 12), y: this.y + this.h - 2, vx: -spin * rand(90, 230), vy: rand(-170, -50), g: 900, life: 0.4, size: rand(1.8, 3), color: choose(['#d8ffc8', '#ffffff', '#b8f0a0']) });
+      }
+    } else if (Math.random() < dt * 22) {
       w.spawn({ type: 'dot', x: this.cx + rand(-8, 8), y: this.y + this.h - 2, vx: -Math.sign(this.vx) * rand(20, 90) + this.vx * 0.2, vy: rand(-140, -40), g: 900, life: 0.4, size: rand(1.8, 3), color: choose(['#d8ffc8', '#ffffff', '#b8f0a0']) });
     }
   }
@@ -2672,6 +2698,8 @@ class Player {
     else if (!this.onGround) pose = this.vy < 0 ? 'jump' : 'fall';
     else if (this.throwAnim > 0) pose = 'throw';
     else if (this.slipping) pose = 'slip';
+    // sur la bave, ses pieds patinent : elle court sur place, ou presque
+    else if (this.spinning) pose = 'run';
     // sur les éboulis : elle glisse comme sur une planche de surf (et au bas de la pente, elle dérape pareil)
     else if (this.slope || this.skid) pose = 'surf';
     else if (Math.abs(this.vx) > 15) pose = Math.abs(this.vx) > PHYS.run + 20 ? 'run' : 'walk';
